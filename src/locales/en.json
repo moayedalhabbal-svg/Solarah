@@ -489,7 +489,13 @@
     "noEquipmentFits": "No inverter and panel in our library work together for this case. Try a different panel, supply type or number of panels.",
     "offGridTooLarge": "This demand is larger than the off-grid inverters in our library can serve. It needs an engineer and probably a generator.",
     "shadingUnknown": "Choose a shading level.",
-    "calculation": "The calculation could not finish. Check your connection and try again."
+    "calculation": "The calculation could not finish. Check your connection and try again.",
+    "auth": {
+      "name": "Enter your name.",
+      "email": "Enter a full email address, such as name@example.com.",
+      "password": "Enter your password.",
+      "passwordLength": "Use at least {{count}} characters."
+    }
   },
   "result": {
     "never": "not within 25 years",
@@ -952,5 +958,103 @@
     "note": "Numbers are as they were on the day you saved. Opening a design calculates it again.",
     "design": "Design",
     "again": "Open again"
+  },
+  "sunPath": {
+    "title": "Path of the sun",
+    "intro": "Where the sun is in the sky at any place, on any date from 1900 to 2100. It helps you judge which way panels should face and what could shade them.",
+    "date": "Date",
+    "zone": "Time zone",
+    "zoneHint": "We do not know the legal time at this place, so this is estimated from its longitude. Choose the right zone if it is wrong.",
+    "incomplete": "Choose a place and a valid date to see the sun.",
+    "heading": "{{place}}, {{date}}",
+    "summary": "The sun rises at {{sunrise}} and sets at {{sunset}}. It is highest at {{noon}}, {{height}} above the horizon, in the direction: {{direction}}.",
+    "polarDay": "The sun does not set on this date.",
+    "polarNight": "The sun does not rise on this date.",
+    "sunrise": "Sunrise",
+    "sunset": "Sunset",
+    "noon": "Solar noon (sun at its highest)",
+    "length": "Length of the day",
+    "lengthValue": "{{hours}} h {{minutes}} min",
+    "peak": "Greatest height above the horizon",
+    "now": "Sun now",
+    "nowValue": "{{height}}, {{direction}}",
+    "below": "Below the horizon",
+    "clock": "Times are clock time in {{zone}}, including daylight saving when it applies.",
+    "sky": "The sun across the sky",
+    "skyHow": "Seen from above. The edge is the horizon and the centre is straight overhead.",
+    "chosenDay": "Chosen date",
+    "june": "21 June",
+    "december": "21 December",
+    "ringMeans": "The ring marks the sun now, when it is up.",
+    "heights": "Height of the sun at each hour",
+    "heightsUnit": "Degrees above the horizon, by clock time",
+    "time": "Time",
+    "height": "Height above the horizon",
+    "azimuth": "Direction, clockwise from north",
+    "azimuthValue": "{{degrees}} ({{direction}})",
+    "compass": {
+      "0": "N",
+      "90": "E",
+      "180": "S",
+      "270": "W"
+    },
+    "trust": "How exact this is",
+    "method": "The position comes from the NOAA Solar Calculator equations. We compared it with NREL's Solar Position Algorithm for Cairo, Sydney, Quito, Singapore and Tromsø, at both solstices and both equinoxes of 2025.",
+    "compared": "Value",
+    "largest": "Largest difference",
+    "riseSet": "Sunrise and sunset",
+    "seconds_one": "{{value}} second",
+    "seconds_other": "{{value}} seconds",
+    "limits": "Sunrise and sunset are for a flat horizon at sea level with an average atmosphere. Hills, buildings and weather are not included, and can change them by several minutes.",
+    "clockFixed": "Times are in {{zone}}, without daylight saving."
+  },
+  "auth": {
+    "title": {
+      "signin": "Sign in",
+      "signup": "Create an account",
+      "forgot": "Reset your password",
+      "newPassword": "Choose a new password"
+    },
+    "intro": {
+      "signin": "Open the designs you saved.",
+      "signup": "An account is free. You only need one to save designs.",
+      "forgot": "Enter your email address. We will send you a link to choose a new password.",
+      "newPassword": "You followed a reset link. Choose the password you want to use from now on."
+    },
+    "submit": {
+      "signin": "Sign in",
+      "signup": "Create account",
+      "forgot": "Send the link",
+      "newPassword": "Save password"
+    },
+    "google": "Continue with Google",
+    "or": "or",
+    "name": "Full name",
+    "email": "Email",
+    "password": "Password",
+    "newPassword": "New password",
+    "passwordHint": "At least {{count}} characters.",
+    "busy": "Please wait…",
+    "forgot": "Forgot your password?",
+    "toSignup": "No account yet? Create one",
+    "toSignin": "Back to sign in",
+    "back": "Back to sign in",
+    "skip": "Use the calculator without an account",
+    "verifyTitle": "Check your email",
+    "verifyText": "If this address has no account yet, we sent it a link that finishes the sign-up:",
+    "resetTitle": "Check your email",
+    "resetText": "If this address has an account, we sent it a link to choose a new password:",
+    "spam": "It can take a few minutes. Look in the spam folder too.",
+    "errors": {
+      "invalid_credentials": "The email or password is not right.",
+      "email_not_confirmed": "This address is not confirmed yet. Open the link we sent when you signed up.",
+      "weak_password": "This password is too easy to guess. Try a longer one.",
+      "same_password": "This is already your password. Choose a different one.",
+      "over_email_send_rate_limit": "Too many emails were sent recently. Try again in an hour.",
+      "over_request_rate_limit": "Too many attempts. Wait a few minutes and try again.",
+      "email_address_invalid": "This email address was not accepted. Check it for typing mistakes.",
+      "offline": "The account service cannot be reached. Check your connection and try again. The calculator works without it.",
+      "other": "Something went wrong and nothing was changed. Please try again."
+    }
   }
 }

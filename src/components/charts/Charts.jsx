@@ -8,15 +8,15 @@ const MAX_BAR = 24
 
 /** Clean axis values that cover min to max. */
 export function niceTicks(min, max, count = 4) {
-  const span = max - min || 1
+  const span = max - min > 1e-6 ? max - min : 1
   const raw = span / count, power = 10 ** Math.floor(Math.log10(raw))
   const step = [1, 2, 2.5, 5, 10].map(m => m * power).find(s => s >= raw - 1e-12)
   const ticks = []
-  for (let v = Math.floor(min / step) * step; v < max + step - 1e-9; v += step) ticks.push(Math.abs(v) < step / 1e6 ? 0 : v)
+  for (let v = Math.floor(min / step) * step; v < max + step * (1 - 1e-6); v += step) ticks.push(Math.abs(v) < step / 1e6 ? 0 : v)
   return ticks
 }
 
-function Figure({ title, unit, summary, legend, table, children }) {
+export function Figure({ title, unit, summary, legend, table, children }) {
   const { t } = useTranslation()
   const id = useId()
   return (
@@ -37,7 +37,7 @@ function Figure({ title, unit, summary, legend, table, children }) {
         <div className={styles.scroll}>
           <table>
             <thead><tr>{table.head.map(h => <th key={h} scope="col">{h}</th>)}</tr></thead>
-            <tbody>{table.rows.map(row => <tr key={row[0]}>{row.map((cell, i) => (i ? <td key={i}>{cell}</td> : <th key={i} scope="row">{cell}</th>))}</tr>)}</tbody>
+            <tbody>{table.rows.map((row, r) => <tr key={r}>{row.map((cell, i) => (i ? <td key={i}>{cell}</td> : <th key={i} scope="row">{cell}</th>))}</tr>)}</tbody>
           </table>
         </div>
       </details>
@@ -70,7 +70,7 @@ export function StackedColumns({ title, unit, summary, labels, series, line, for
   }
   const all = line ? [...shown, { ...line, line: true }] : shown
   return (
-    <Figure title={title} unit={unit} summary={summary} legend={all}
+    <Figure title={title} unit={unit} summary={summary} legend={all.length > 1 ? all : null}
       table={{ head: [corner, ...all.map(s => s.label)], rows: labels.map((l, i) => [l, ...all.map(s => format(s.values[i]))]) }}>
       <div ref={ref} dir="ltr" className={styles.plot}>
         <svg viewBox={`0 0 ${width} ${height}`} width={width} height={height} role="img" aria-label={`${title}. ${summary ?? ''}`} tabIndex={0} onKeyDown={move} onBlur={() => setActive(null)} onPointerLeave={() => setActive(null)}
@@ -89,7 +89,7 @@ export function StackedColumns({ title, unit, summary, labels, series, line, for
             let base = 0
             const parts = shown.filter(s => s.values[i] > 0)
             return (
-              <g key={label}>
+              <g key={i}>
                 {parts.map((s, k) => {
                   const from = base
                   base += s.values[i]

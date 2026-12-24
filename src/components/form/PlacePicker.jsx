@@ -10,7 +10,7 @@ import styles from './form.module.css'
 const inRange = (text, limit) => { const v = readNumber(text); return v !== null && Math.abs(v) <= limit ? v : null }
 
 /** City search, device location or typed coordinates. Calls onPick(place). */
-export default function PlacePicker({ place, onPick, problem }) {
+export default function PlacePicker({ place, onPick, problem, forWeather = true }) {
   const { t, i18n } = useTranslation()
   const id = useId()
   const arabic = i18n.language === 'ar'
@@ -33,7 +33,7 @@ export default function PlacePicker({ place, onPick, problem }) {
   }
   const typeCoordinate = key => e => {
     const next = { ...coordinates, [key]: e.target.value }
-    setCoordinates(next)
+    setCoordinates(next); setText('')
     const lat = inRange(next.lat, 90), lon = inRange(next.lon, 180)
     onPick(lat === null || lon === null ? null : placeAt(lat, lon))
   }
@@ -93,7 +93,7 @@ export default function PlacePicker({ place, onPick, problem }) {
             <NumberField label={t('form.latitude')} value={coordinates.lat} onChange={typeCoordinate('lat')} placeholder="30.05" />
             <NumberField label={t('form.longitude')} value={coordinates.lon} onChange={typeCoordinate('lon')} placeholder="31.25" />
           </div>
-          <p className={styles.hint}>{t('form.coordinatesHint')} {t('form.coordinatesPrivacy')}</p>
+          <p className={styles.hint}>{t('form.coordinatesHint')} {forWeather && t('form.coordinatesPrivacy')}</p>
         </>
       )}
       <FieldError problem={problem} />

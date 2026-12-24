@@ -1,0 +1,77 @@
+{
+ "source": "pvlib 0.16.2: SPA sun position, Perez 1990 sky, physical reflection model, Sandia cell temperature with wind",
+ "weather": "The NASA POWER typical years in public/data/cities",
+ "module": "LONGi LR5-72HTH-580M, open rack",
+ "rows": [
+  {
+   "city": "cairo",
+   "tiltDeg": 25,
+   "azimuthDeg": 180,
+   "poaKwhPerM2": 2268.5,
+   "dcKwhPerKwp": 1784.8
+  },
+  {
+   "city": "alexandria",
+   "tiltDeg": 25,
+   "azimuthDeg": 180,
+   "poaKwhPerM2": 2168.9,
+   "dcKwhPerKwp": 1718.9
+  },
+  {
+   "city": "dubai",
+   "tiltDeg": 25,
+   "azimuthDeg": 180,
+   "poaKwhPerM2": 2152.0,
+   "dcKwhPerKwp": 1672.2
+  },
+  {
+   "city": "riyadh",
+   "tiltDeg": 25,
+   "azimuthDeg": 180,
+   "poaKwhPerM2": 2309.7,
+   "dcKwhPerKwp": 1793.1
+  },
+  {
+   "city": "berlin",
+   "tiltDeg": 35,
+   "azimuthDeg": 180,
+   "poaKwhPerM2": 1257.4,
+   "dcKwhPerKwp": 1037.9
+  },
+  {
+   "city": "madrid",
+   "tiltDeg": 35,
+   "azimuthDeg": 180,
+   "poaKwhPerM2": 2062.8,
+   "dcKwhPerKwp": 1655.6
+  },
+  {
+   "city": "nairobi",
+   "tiltDeg": 5,
+   "azimuthDeg": 0,
+   "poaKwhPerM2": 2004.3,
+   "dcKwhPerKwp": 1590.3
+  },
+  {
+   "city": "mumbai",
+   "tiltDeg": 20,
+   "azimuthDeg": 180,
+   "poaKwhPerM2": 1904.7,
+   "dcKwhPerKwp": 1478.2
+  },
+  {
+   "city": "sydney",
+   "tiltDeg": 30,
+   "azimuthDeg": 0,
+   "poaKwhPerM2": 1940.0,
+   "dcKwhPerKwp": 1561.4
+  },
+  {
+   "city": "phoenix",
+   "tiltDeg": 30,
+   "azimuthDeg": 180,
+   "poaKwhPerM2": 2481.8,
+   "dcKwhPerKwp": 1933.1
+  }
+ ]
+}
