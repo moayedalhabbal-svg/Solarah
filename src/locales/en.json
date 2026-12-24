@@ -85,7 +85,9 @@
     "privacy": "Privacy",
     "terms": "Terms",
     "rights": "© {{year}} Solarah. All rights reserved.",
-    "updates": "Updates"
+    "updates": "Updates",
+    "soon": "{{name}} (coming soon)",
+    "email": "Email"
   },
   "sunora": {
     "title": "Sunora",
@@ -208,7 +210,7 @@
     "updated": "Last updated: 24 December 2026",
     "draft": "Draft. This text describes what the app does today, but a lawyer has not reviewed it.",
     "contactTitle": "Contact",
-    "noContact": "A contact address has not been published yet.",
+    "noContact": "Our contact email is coming soon.",
     "privacy": {
       "title": "Privacy",
       "sections": [
@@ -1330,5 +1332,48 @@
       "minTilt": "Lowest tilt chosen for flat roofs and ground"
     },
     "symbols": "Symbols"
+  },
+  "demo": {
+    "badge": "Demo",
+    "engineersTitle": "How reviewer profiles will look",
+    "engineersNote": "These are invented examples, not real people. They cannot be contacted, and nobody has been checked or listed yet.",
+    "productsTitle": "How the marketplace will look",
+    "productsNote": "These are invented products with invented prices. Nothing here is for sale, and the calculator does not use them. The real equipment it uses is listed above.",
+    "price": "Example price: {{price}}",
+    "notForSale": "Not for sale",
+    "roles": {
+      "designer": "Solar design engineer",
+      "electrical": "Electrical engineer",
+      "storage": "Battery storage engineer",
+      "industrial": "Industrial solar engineer"
+    },
+    "places": {
+      "cairo": "Cairo, Egypt",
+      "dubai": "Dubai, UAE",
+      "berlin": "Berlin, Germany",
+      "mumbai": "Mumbai, India"
+    },
+    "skills": {
+      "homes": "Homes",
+      "batteries": "Batteries",
+      "business": "Businesses",
+      "grid": "Grid connection",
+      "offgrid": "Off-grid",
+      "factories": "Factories"
+    },
+    "languages": {
+      "ar": "Arabic",
+      "en": "English",
+      "fr": "French",
+      "de": "German",
+      "hi": "Hindi"
+    },
+    "kinds": {
+      "panel": "Solar panel",
+      "inverter": "Inverter",
+      "battery": "Battery",
+      "mount": "Roof mounting kit",
+      "charger": "EV charger"
+    }
   }
 }
