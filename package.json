@@ -10,15 +10,16 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.39.0",
-    "i18next": "^26.3.1",
-    "jspdf": "^2.5.1",
+    "i18next": "^26.7.2",
+    "jspdf": "^4.2.1",
     "lucide-react": "^1.49.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-i18next": "^17.0.8",
-    "react-router-dom": "^6.21.0"
+    "react-router-dom": "^7.18.8"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@vitejs/plugin-react": "^4.2.0",
     "supabase": "^2.117.0",
     "vercel": "^59.17.0",
