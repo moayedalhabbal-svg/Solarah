@@ -57,6 +57,10 @@ export const COST_ASSUMPTIONS = Object.freeze({
   inverterLifeYears: record(12, 'years', null, 'unverified', 'Typical planning value. Warranties are usually 5 to 10 years.'),
 })
 
+// One-time utility fees for connecting solar, in local currency.
+const EGYPT_FEES = record(7000, 'EGP', 'egypteraCirc4', 'medium', 'Net metering file fee of 4,000 plus 3,000 to re-measure the meter, up to 500 kW. The meter itself and larger grid studies cost extra.')
+export const connectionFee = ({ code }) => (code === 'EG' ? EGYPT_FEES : null)
+
 const MIN_QUOTES = 3
 const median = sorted => {
   const m = Math.floor(sorted.length / 2)

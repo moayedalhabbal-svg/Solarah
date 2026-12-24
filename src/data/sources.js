@@ -47,6 +47,13 @@ export const SOURCES = Object.freeze({
   egyptBatteryCost: src('Ases Kahraba, solar and battery guide', 'https://www.aseskahraba.com/en/blog/solar-battery-electrical-integration/', 2026),
   usBatteryCost: src('Electrify Guide and Jouleio home battery price guides', 'https://electrifyguide.com/home-battery-cost-per-kwh-2026-complete-pricing-guide/', 2026),
   nrelEulp: src('NREL End-Use Load Profiles for the U.S. Building Stock, 2021 release, TMY3', 'https://data.openei.org/submissions/4520', 2021),
+  pvlibLosses: src('pvlib, pvwatts_losses defaults (NREL PVWatts loss model)', 'https://github.com/pvlib/pvlib-python/blob/main/pvlib/pvsystem.py', 2026),
+  pvlibThermal: src('pvlib, PVsyst cell temperature parameters', 'https://github.com/pvlib/pvlib-python/blob/main/pvlib/temperature.py', 2026),
+  pvlibIam: src('pvlib, ASHRAE incidence angle modifier', 'https://github.com/pvlib/pvlib-python/blob/main/pvlib/iam.py', 2026),
+  elandPv: src('Eland Cables, Photovoltaic Solar H1Z2Z2-K datasheet (EN 50618)', 'https://www.elandcables.com/media/uluhjuev/photovoltaic-solar-h1z2z2-k-cable-datasheet.pdf', 2026),
+  alfanarLv: src('alfanar LV Power Cables catalogue, CU/XLPE/PVC table p. 43, derating table C.2', 'https://www.alfanar.com/catalogs/cables_wires/LV_power_cables.pdf', 2026),
+  weidmullerFuse: src('Weidmüller PV Fact Sheet 03, DC fuses (quoting IEC 62548:2016)', 'https://www.bimblesolar.com/docs/03_PV-Fact-Sheet-CB-Fuses_EN.pdf', 2023),
+  jordanKurtz: src('Jordan and Kurtz, Photovoltaic Degradation Rates: An Analytical Review', 'https://research-hub.nrel.gov/en/publications/photovoltaic-degradation-rates-an-analytical-review-2/', 2013),
   cecModules: src('CEC module library distributed with NREL SAM', 'https://github.com/NREL/SAM/blob/develop/deploy/libraries/CEC%20Modules.csv', 2026),
 })
 

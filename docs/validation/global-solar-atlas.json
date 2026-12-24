@@ -1,0 +1,97 @@
+{
+ "source": "Global Solar Atlas 2.x API (World Bank Group, ESMAP, Solargis), CC BY 4.0, https://globalsolaratlas.info",
+ "accessed": "2026-12-24",
+ "unit": "kWh/m2 or kWh/kWp per year",
+ "sites": {
+  "Berlin": {
+   "GHI": 1071.3,
+   "DNI": 980.3,
+   "DIF": 561.9,
+   "GTI_opta": 1268.0,
+   "OPTA": 37,
+   "PVOUT_csi": 1070.9,
+   "TEMP": 10.1
+  },
+  "Madrid": {
+   "GHI": 1737.3,
+   "DNI": 2032.5,
+   "DIF": 564.4,
+   "GTI_opta": 2039.9,
+   "OPTA": 35,
+   "PVOUT_csi": 1655.3,
+   "TEMP": 14.4
+  },
+  "Mumbai": {
+   "GHI": 1910.4,
+   "DNI": 1418.1,
+   "DIF": 915.8,
+   "GTI_opta": 2030.9,
+   "OPTA": 22,
+   "PVOUT_csi": 1593.5,
+   "TEMP": 26.8
+  },
+  "Nairobi": {
+   "GHI": 1937.1,
+   "DNI": 1449.5,
+   "DIF": 851.5,
+   "GTI_opta": 1937.4,
+   "OPTA": -1,
+   "PVOUT_csi": 1549.2,
+   "TEMP": 18.9
+  },
+  "Riyadh": {
+   "GHI": 2227.7,
+   "DNI": 2074.2,
+   "DIF": 828.0,
+   "GTI_opta": 2417.8,
+   "OPTA": 26,
+   "PVOUT_csi": 1854.3,
+   "TEMP": 26.1
+  },
+  "Dubai": {
+   "GHI": 2136.8,
+   "DNI": 1839.1,
+   "DIF": 889.4,
+   "GTI_opta": 2315.3,
+   "OPTA": 26,
+   "PVOUT_csi": 1775.4,
+   "TEMP": 28.1
+  },
+  "Alexandria": {
+   "GHI": 2037.0,
+   "DNI": 1979.3,
+   "DIF": 735.9,
+   "GTI_opta": 2229.3,
+   "OPTA": 27,
+   "PVOUT_csi": 1780.3,
+   "TEMP": 20.8
+  },
+  "Cairo": {
+   "GHI": 2104.6,
+   "DNI": 2047.9,
+   "DIF": 755.4,
+   "GTI_opta": 2305.6,
+   "OPTA": 26,
+   "PVOUT_csi": 1807.0,
+   "TEMP": 22.2
+  },
+  "Sydney": {
+   "GHI": 1645.1,
+   "DNI": 1772.8,
+   "DIF": 589.3,
+   "GTI_opta": 1879.9,
+   "OPTA": 32,
+   "PVOUT_csi": 1531.3,
+   "TEMP": 17.8
+  },
+  "Phoenix": {
+   "GHI": 2127.1,
+   "DNI": 2727.2,
+   "DIF": 477.6,
+   "GTI_opta": 2451.9,
+   "OPTA": 32,
+   "PVOUT_csi": 1894.9,
+   "TEMP": 23.3
+  }
+ }
+}
