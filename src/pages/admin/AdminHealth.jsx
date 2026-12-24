@@ -4,28 +4,25 @@ import { supabase } from '../../lib/supabase'
 export default function AdminHealth() {
   const [health, setHealth] = useState({
     dbLatency: null,
+    dbError: null,
     aiLatency: null,
     emailStatus: 'checking',
     buildTime: import.meta.env.VITE_BUILD_TIME || 'Unknown',
     tableSizes: {},
     errorLogs: []
   })
-  const [loading, setLoading] = useState(true)
-
   const checkHealth = async () => {
-    setLoading(true)
-    
     // DB Ping
     const t0 = performance.now()
-    await supabase.from('profiles').select('id').limit(1)
+    const { error: dbError } = await supabase.from('profiles').select('id').limit(1)
     const dbLatency = Math.round(performance.now() - t0)
 
     // Table Sizes (estimation via count)
     const tables = ['profiles', 'reports', 'bookings', 'waitlist', 'affiliate_clicks', 'engineers']
     const sizes = {}
     for (const t of tables) {
-      const { count } = await supabase.from(t).select('*', { count: 'exact', head: true })
-      sizes[t] = count || 0
+      const { count, error } = await supabase.from(t).select('*', { count: 'exact', head: true })
+      sizes[t] = error ? null : count
     }
 
     // Email Status
@@ -42,12 +39,12 @@ export default function AdminHealth() {
     setHealth(prev => ({
       ...prev,
       dbLatency,
+      dbError: dbError?.message || null,
       tableSizes: sizes,
       emailStatus,
       errorLogs: errorLogs || []
     }))
     
-    setLoading(false)
   }
 
   useEffect(() => {
@@ -62,28 +59,9 @@ export default function AdminHealth() {
         body: { messages: [{ role: 'user', content: 'respond with just the word ok' }] },
       })
       if (error) throw error
-      setHealth(prev => ({ ...prev, aiLatency: `${Math.round(performance.now() - t0)}ms (${data?.text?.trim()})` }))
+      setHealth(prev => ({ ...prev, aiLatency: `${Math.round(performance.now() - t0)}ms (${data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || 'empty reply'})` }))
     } catch (err) {
       setHealth(prev => ({ ...prev, aiLatency: `Error: ${err.message}` }))
-    }
-  }
-
-  const testEmail = async () => {
-    const { data: { user } } = await supabase.auth.getUser()
-    if (!user) return
-    
-    try {
-      // Dummy check, we don't actually trigger real email without the real Edge Function
-      await supabase.from('email_logs').insert([{
-        recipient_email: user.email,
-        email_type: 'test',
-        subject: 'Solarah System Test',
-        status: 'sent'
-      }])
-      alert('Test email logged successfully!')
-      checkHealth()
-    } catch (err) {
-      alert('Test failed: ' + err.message)
     }
   }
 
@@ -92,7 +70,8 @@ export default function AdminHealth() {
       const { data, error } = await supabase.from('health_checks').insert([{}]).select()
       if (error) throw error
       if (data && data[0]) {
-        await supabase.from('health_checks').delete().eq('id', data[0].id)
+        const { error: deleteError } = await supabase.from('health_checks').delete().eq('id', data[0].id)
+        if (deleteError) throw deleteError
         alert('DB Write/Delete successful!')
       }
     } catch (err) {
@@ -111,10 +90,10 @@ export default function AdminHealth() {
       {/* Status Cards */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem' }}>
         
-        <div style={{ ...cardStyle, borderTop: '4px solid #10B981' }}>
+        <div style={{ ...cardStyle, borderTop: `4px solid ${health.dbError ? '#EF4444' : '#10B981'}` }}>
           <div style={kpiLabel}>Database (Supabase)</div>
           <div style={kpiVal}>{health.dbLatency !== null ? `${health.dbLatency}ms` : '—'}</div>
-          <div style={{ fontSize: 12, color: '#10B981', display: 'flex', alignItems: 'center', gap: 6 }}><i className="ti ti-check" /> Connected & Fast</div>
+          <div style={{ fontSize: 12, color: health.dbError ? '#FF8A7A' : '#10B981' }}>{health.dbError ? `Query failed: ${health.dbError}` : health.dbLatency === null ? 'Checking...' : 'Query succeeded'}</div>
         </div>
 
         <div style={{ ...cardStyle, borderTop: `4px solid ${health.aiLatency?.includes('Error') ? '#EF4444' : health.aiLatency ? '#10B981' : '#F5A623'}` }}>
@@ -152,7 +131,6 @@ export default function AdminHealth() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 8 }}>
               <button onClick={testAI} style={btnStyle} disabled={health.aiLatency === 'testing'}><i className="ti ti-brain" /> Test AI Proxy</button>
               <button onClick={testDbWrite} style={btnStyle}><i className="ti ti-database" /> Test Database Write</button>
-              <button onClick={testEmail} style={btnStyle}><i className="ti ti-mail" /> Test Email Sending</button>
             </div>
           </div>
 
@@ -163,7 +141,7 @@ export default function AdminHealth() {
               {Object.entries(health.tableSizes).map(([table, count]) => (
                 <div key={table} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
                   <span style={{ color: 'rgba(255,255,255,0.7)' }}>{table}</span>
-                  <span style={{ fontWeight: 600 }}>{count} rows</span>
+                  <span style={{ fontWeight: 600 }}>{count === null ? 'query failed' : `${count} rows`}</span>
                 </div>
               ))}
             </div>

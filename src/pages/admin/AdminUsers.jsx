@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../../lib/supabase'
+import { downloadCsv } from '../../lib/csv'
 import { getReportDesign } from '../../lib/designConsumers'
 
 export default function AdminUsers() {
@@ -68,17 +69,10 @@ export default function AdminUsers() {
   const totalPages = Math.ceil(filtered.length / ITEMS_PER_PAGE)
   const displayed = filtered.slice((page - 1) * ITEMS_PER_PAGE, page * ITEMS_PER_PAGE)
 
-  const handleExport = () => {
-    const csv = [
-      ['ID', 'Name', 'Role', 'Country', 'Joined', 'Reports', 'Bookings'],
-      ...filtered.map(u => [u.id, u.full_name, u.role, u.country, u.created_at, u.repCount, u.bookCount])
-    ].map(row => row.join(',')).join('\n')
-    
-    const blob = new Blob([csv], { type: 'text/csv' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url; a.download = 'solarah_users.csv'; a.click()
-  }
+  const handleExport = () => downloadCsv('solarah_users.csv', [
+    ['ID', 'Name', 'Role', 'Country', 'Joined', 'Reports', 'Bookings'],
+    ...filtered.map(u => [u.id, u.full_name, u.role, u.country, u.created_at, u.repCount, u.bookCount]),
+  ])
 
   const openUser = async (user) => {
     setSelectedUser(user)
@@ -109,7 +103,8 @@ export default function AdminUsers() {
     const confirm = window.prompt('DANGER: Type the user ID to confirm deletion:')
     if (confirm === userId) {
       // Deleting profile cascades or we need edge function to delete auth user.
-      await supabase.from('profiles').delete().eq('id', userId)
+      const { count, error } = await supabase.from('profiles').delete({ count: 'exact' }).eq('id', userId)
+      if (error || !count) window.alert(`The profile was not deleted. ${error?.message || 'The database did not allow it.'}`)
       loadUsers()
     }
   }

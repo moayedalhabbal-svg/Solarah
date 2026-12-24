@@ -4,18 +4,15 @@ import { estimateAffiliateMetrics } from '../../lib/affiliateEstimates'
 
 export default function AdminAffiliates() {
   const [clicks, setClicks] = useState([])
-  const [loading, setLoading] = useState(true)
   const [userSearch, setUserSearch] = useState('')
 
   const loadClicks = async () => {
-    setLoading(true)
     const { data } = await supabase
       .from('affiliate_clicks')
       .select('*, profiles(full_name, id, country)')
       .order('clicked_at', { ascending: false })
     
     setClicks(data || [])
-    setLoading(false)
   }
 
   useEffect(() => {

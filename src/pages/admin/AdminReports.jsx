@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../../lib/supabase'
+import { downloadCsv } from '../../lib/csv'
 import SystemDiagram from '../../components/SystemDiagram'
 import { generatePDF } from '../../lib/pdf'
 import { getReportDesign } from '../../lib/designConsumers'
@@ -41,22 +42,13 @@ export default function AdminReports() {
     )
   })
 
-  const handleExport = () => {
-    const csv = [
-      ['ID', 'User', 'Sector', 'Size kWp', 'Region', 'City', 'Cost USD', 'Savings', 'Savings Currency', 'Created At'],
-      ...filtered.map(r => {
-        const design = getReportDesign(r, 'admin-report')
-        return [
-          r.id, r.profiles?.full_name || 'Unknown', r.sector, design.systemKW, r.region, r.city, design.systemCost, design.annualSavings, design.savingsCurrency || 'USD', r.created_at
-        ]
-      })
-    ].map(row => row.join(',')).join('\n')
-    
-    const blob = new Blob([csv], { type: 'text/csv' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url; a.download = 'solarah_reports.csv'; a.click()
-  }
+  const handleExport = () => downloadCsv('solarah_reports.csv', [
+    ['ID', 'User', 'Sector', 'Size kWp', 'Region', 'City', 'Cost USD', 'Savings', 'Savings Currency', 'Created At'],
+    ...filtered.map(r => {
+      const design = getReportDesign(r, 'admin-report')
+      return [r.id, r.profiles?.full_name || 'Unknown', r.sector, design.systemKW, r.region, r.city, design.systemCost, design.annualSavings, design.savingsCurrency || 'USD', r.created_at]
+    }),
+  ])
 
   const handlePDF = async (e, report) => {
     e.stopPropagation()

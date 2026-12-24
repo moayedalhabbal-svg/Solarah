@@ -1,17 +1,18 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../../lib/supabase'
+import { downloadCsv } from '../../lib/csv'
 
 export default function AdminWaitlist() {
   const [waitlist, setWaitlist] = useState([])
   const [loading, setLoading] = useState(true)
   const [sort, setSort] = useState('Newest')
   
-  const [isEmailModalOpen, setIsEmailModalOpen] = useState(false)
-  const [emailProgress, setEmailProgress] = useState(null) // e.g. "Sent 47 of 230 emails..."
+  const [error, setError] = useState('')
 
   const loadWaitlist = async () => {
     setLoading(true)
-    const { data } = await supabase.from('waitlist').select('*')
+    const { data, error: err } = await supabase.from('waitlist').select('*')
+    setError(err ? `Could not load the waitlist: ${err.message}` : '')
     setWaitlist(data || [])
     setLoading(false)
   }
@@ -22,49 +23,16 @@ export default function AdminWaitlist() {
 
   const handleDelete = async (id) => {
     if (window.confirm('Delete this waitlist entry?')) {
+      const { error: err } = await supabase.from('waitlist').delete().eq('id', id)
+      if (err) { setError(`Not deleted: ${err.message}`); return }
       setWaitlist(prev => prev.filter(w => w.id !== id))
-      await supabase.from('waitlist').delete().eq('id', id)
     }
   }
 
-  const handleExport = () => {
-    const csv = [
-      ['ID', 'Name', 'Email', 'Country', 'Joined At'],
-      ...waitlist.map(w => [w.id, w.name, w.email, w.country, w.joined_at])
-    ].map(row => row.join(',')).join('\n')
-    
-    const blob = new Blob([csv], { type: 'text/csv' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url; a.download = 'solarah_waitlist.csv'; a.click()
-  }
-
-  const sendBulkEmail = async (e) => {
-    e.preventDefault()
-    const subject = new FormData(e.target).get('subject')
-    const body = new FormData(e.target).get('body')
-    
-    if (!window.confirm(`Send email to ALL ${waitlist.length} waitlist members?`)) return
-    
-    // Fake batching for UI
-    setEmailProgress(`Sent 0 of ${waitlist.length} emails...`)
-    
-    for (let i = 0; i < waitlist.length; i += 50) {
-      const batch = waitlist.slice(i, i + 50)
-      
-      // We would call Edge function here for the batch
-      // await supabase.functions.invoke('send-email', { body: { recipients: batch.map(b => b.email), subject, text: body }})
-      
-      await new Promise(r => setTimeout(r, 1000)) // simulate network delay
-      setEmailProgress(`Sent ${Math.min(i + 50, waitlist.length)} of ${waitlist.length} emails...`)
-    }
-    
-    setTimeout(() => {
-      setIsEmailModalOpen(false)
-      setEmailProgress(null)
-      alert('Emails sent successfully!')
-    }, 1000)
-  }
+  const handleExport = () => downloadCsv('solarah_waitlist.csv', [
+    ['ID', 'Name', 'Email', 'Country', 'Joined At'],
+    ...waitlist.map(w => [w.id, w.name, w.email, w.country, w.joined_at]),
+  ])
 
   // Analytics
   const now = Date.now()
@@ -106,6 +74,7 @@ export default function AdminWaitlist() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
       
+      {error && <p role="alert" style={{ color: '#FF8A7A' }}>{error}</p>}
       {/* KPI Row */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem' }}>
         <div style={cardStyle}>
@@ -163,7 +132,6 @@ export default function AdminWaitlist() {
           </select>
         </div>
         <div style={{ display: 'flex', gap: 12 }}>
-          <button onClick={() => setIsEmailModalOpen(true)} style={{ ...btnStyle, background: '#8B5CF6', color: '#fff', borderColor: '#8B5CF6', fontWeight: 600 }}><i className="ti ti-mail" /> Bulk Email</button>
           <button onClick={handleExport} style={btnStyle}><i className="ti ti-download" /> Export CSV</button>
         </div>
       </div>
@@ -200,44 +168,6 @@ export default function AdminWaitlist() {
           </table>
         )}
       </div>
-
-      {/* Bulk Email Modal */}
-      {isEmailModalOpen && (
-        <>
-          <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.7)', zIndex: 999 }} onClick={() => setIsEmailModalOpen(false)} />
-          <div style={{
-            position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)',
-            background: '#0B1F3A', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 12,
-            padding: '2rem', width: '100%', maxWidth: 600, zIndex: 1000
-          }}>
-            <h2 style={{ margin: '0 0 1.5rem 0', fontSize: 20 }}>Send Announcement to Waitlist</h2>
-            <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.6)', marginBottom: '1.5rem' }}>
-              This will send an email to all {waitlist.length} members on the waitlist.
-            </p>
-            <form onSubmit={sendBulkEmail}>
-              <label style={{ display: 'block', fontSize: 12, marginBottom: 4, color: 'rgba(255,255,255,0.6)' }}>Subject</label>
-              <input name="subject" style={{ ...inputStyle, width: '100%', marginBottom: 12 }} required placeholder="Solarah is now live in your country!" />
-              
-              <label style={{ display: 'block', fontSize: 12, marginBottom: 4, color: 'rgba(255,255,255,0.6)' }}>Message Body (Markdown supported)</label>
-              <textarea name="body" style={{ ...inputStyle, width: '100%', height: 150, marginBottom: 12, resize: 'vertical' }} required placeholder="We are excited to announce..." />
-
-              {emailProgress && (
-                <div style={{ marginBottom: 12, fontSize: 13, color: '#F5A623', background: 'rgba(245,166,35,0.1)', padding: 12, borderRadius: 8 }}>
-                  <i className="ti ti-loader" style={{ marginRight: 8 }} /> {emailProgress}
-                </div>
-              )}
-
-              <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-end', marginTop: '1.5rem' }}>
-                <button type="button" onClick={() => setIsEmailModalOpen(false)} style={{ ...btnStyle, background: 'transparent' }} disabled={!!emailProgress}>Cancel</button>
-                <button type="submit" style={{ ...btnStyle, background: '#8B5CF6', color: '#fff', fontWeight: 600, borderColor: '#8B5CF6' }} disabled={!!emailProgress}>
-                  <i className="ti ti-send" /> Send {waitlist.length} Emails
-                </button>
-              </div>
-            </form>
-          </div>
-        </>
-      )}
-
     </div>
   )
 }
