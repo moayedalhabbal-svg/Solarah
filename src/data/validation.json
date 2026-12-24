@@ -1,0 +1,294 @@
+{
+ "sun": {
+  "cases": 20,
+  "altitudeDeg": 0.006,
+  "azimuthDeg": 0.004,
+  "seconds": 4
+ },
+ "yield": [
+  {
+   "city": "cairo",
+   "sameWeather": {
+    "ours": 1758,
+    "theirs": 1785,
+    "diff": -0.015,
+    "sunlightDiff": -0.018
+   },
+   "pvwatts": {
+    "ours": 1688,
+    "theirs": 1566,
+    "diff": 0.078,
+    "sunlightDiff": 0.089,
+    "ratio": 0.758,
+    "theirRatio": 0.766,
+    "stationKm": 18
+   },
+   "atlas": {
+    "tilt": 25,
+    "theirTilt": 26,
+    "horizontal": {
+     "ours": 2083,
+     "theirs": 2105,
+     "diff": -0.01
+    },
+    "ours": 1688,
+    "theirs": 1807,
+    "diff": -0.066
+   }
+  },
+  {
+   "city": "alexandria",
+   "sameWeather": {
+    "ours": 1687,
+    "theirs": 1719,
+    "diff": -0.018,
+    "sunlightDiff": -0.02
+   },
+   "pvwatts": null,
+   "atlas": {
+    "tilt": 26,
+    "theirTilt": 27,
+    "horizontal": {
+     "ours": 1988,
+     "theirs": 2037,
+     "diff": -0.024
+    },
+    "ours": 1620,
+    "theirs": 1780,
+    "diff": -0.09
+   }
+  },
+  {
+   "city": "dubai",
+   "sameWeather": {
+    "ours": 1651,
+    "theirs": 1672,
+    "diff": -0.013,
+    "sunlightDiff": -0.018
+   },
+   "pvwatts": {
+    "ours": 1584,
+    "theirs": 1765,
+    "diff": -0.103,
+    "sunlightDiff": -0.106,
+    "ratio": 0.75,
+    "theirRatio": 0.747,
+    "stationKm": 106
+   },
+   "atlas": {
+    "tilt": 22,
+    "theirTilt": 26,
+    "horizontal": {
+     "ours": 2048,
+     "theirs": 2137,
+     "diff": -0.042
+    },
+    "ours": 1584,
+    "theirs": 1775,
+    "diff": -0.108
+   }
+  },
+  {
+   "city": "riyadh",
+   "sameWeather": {
+    "ours": 1770,
+    "theirs": 1793,
+    "diff": -0.013,
+    "sunlightDiff": -0.016
+   },
+   "pvwatts": {
+    "ours": 1698,
+    "theirs": 1765,
+    "diff": -0.038,
+    "sunlightDiff": -0.043,
+    "ratio": 0.748,
+    "theirRatio": 0.744,
+    "stationKm": 13
+   },
+   "atlas": {
+    "tilt": 22,
+    "theirTilt": 26,
+    "horizontal": {
+     "ours": 2242,
+     "theirs": 2228,
+     "diff": 0.007
+    },
+    "ours": 1698,
+    "theirs": 1854,
+    "diff": -0.084
+   }
+  },
+  {
+   "city": "berlin",
+   "sameWeather": {
+    "ours": 1007,
+    "theirs": 1038,
+    "diff": -0.03,
+    "sunlightDiff": -0.031
+   },
+   "pvwatts": {
+    "ours": 966,
+    "theirs": 864,
+    "diff": 0.118,
+    "sunlightDiff": 0.122,
+    "ratio": 0.793,
+    "theirRatio": 0.796,
+    "stationKm": 5
+   },
+   "atlas": {
+    "tilt": 38,
+    "theirTilt": 37,
+    "horizontal": {
+     "ours": 1051,
+     "theirs": 1071,
+     "diff": -0.019
+    },
+    "ours": 967,
+    "theirs": 1071,
+    "diff": -0.097
+   }
+  },
+  {
+   "city": "madrid",
+   "sameWeather": {
+    "ours": 1633,
+    "theirs": 1656,
+    "diff": -0.014,
+    "sunlightDiff": -0.019
+   },
+   "pvwatts": {
+    "ours": 1567,
+    "theirs": 1401,
+    "diff": 0.118,
+    "sunlightDiff": 0.113,
+    "ratio": 0.775,
+    "theirRatio": 0.771,
+    "stationKm": 13
+   },
+   "atlas": {
+    "tilt": 35,
+    "theirTilt": 35,
+    "horizontal": {
+     "ours": 1726,
+     "theirs": 1737,
+     "diff": -0.006
+    },
+    "ours": 1568,
+    "theirs": 1655,
+    "diff": -0.053
+   }
+  },
+  {
+   "city": "nairobi",
+   "sameWeather": {
+    "ours": 1590,
+    "theirs": 1590,
+    "diff": 0,
+    "sunlightDiff": -0.003
+   },
+   "pvwatts": {
+    "ours": 1510,
+    "theirs": 1391,
+    "diff": 0.086,
+    "sunlightDiff": 0.092,
+    "ratio": 0.764,
+    "theirRatio": 0.769,
+    "stationKm": 3
+   },
+   "atlas": {
+    "tilt": 0,
+    "theirTilt": 0,
+    "horizontal": {
+     "ours": 2118,
+     "theirs": 1937,
+     "diff": 0.093
+    },
+    "ours": 1534,
+    "theirs": 1549,
+    "diff": -0.01
+   }
+  },
+  {
+   "city": "mumbai",
+   "sameWeather": {
+    "ours": 1469,
+    "theirs": 1478,
+    "diff": -0.007,
+    "sunlightDiff": -0.013
+   },
+   "pvwatts": null,
+   "atlas": {
+    "tilt": 22,
+    "theirTilt": 22,
+    "horizontal": {
+     "ours": 1903,
+     "theirs": 1910,
+     "diff": -0.004
+    },
+    "ours": 1410,
+    "theirs": 1594,
+    "diff": -0.115
+   }
+  },
+  {
+   "city": "sydney",
+   "sameWeather": {
+    "ours": 1537,
+    "theirs": 1561,
+    "diff": -0.016,
+    "sunlightDiff": -0.02
+   },
+   "pvwatts": {
+    "ours": 1475,
+    "theirs": 1415,
+    "diff": 0.043,
+    "sunlightDiff": 0.05,
+    "ratio": 0.776,
+    "theirRatio": 0.781,
+    "stationKm": 7
+   },
+   "atlas": {
+    "tilt": 32,
+    "theirTilt": 32,
+    "horizontal": {
+     "ours": 1693,
+     "theirs": 1645,
+     "diff": 0.029
+    },
+    "ours": 1476,
+    "theirs": 1531,
+    "diff": -0.036
+   }
+  },
+  {
+   "city": "phoenix",
+   "sameWeather": {
+    "ours": 1922,
+    "theirs": 1933,
+    "diff": -0.006,
+    "sunlightDiff": -0.012
+   },
+   "pvwatts": {
+    "ours": 1845,
+    "theirs": 1791,
+    "diff": 0.03,
+    "sunlightDiff": 0.02,
+    "ratio": 0.753,
+    "theirRatio": 0.745,
+    "stationKm": 1
+   },
+   "atlas": {
+    "tilt": 31,
+    "theirTilt": 32,
+    "horizontal": {
+     "ours": 2130,
+     "theirs": 2127,
+     "diff": 0.001
+    },
+    "ours": 1846,
+    "theirs": 1895,
+    "diff": -0.026
+   }
+  }
+ ]
+}

@@ -1,162 +1,145 @@
-import React, { useState, useEffect } from 'react'
-import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
-import { useAdminCheck } from './lib/useAdminCheck'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { Link, Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
-import Sunora from './components/Sunora'
-import Landing from './pages/Landing'
-import Calculator from './pages/Calculator'
-import Engineers from './pages/Engineers'
-import Products from './pages/Products'
-import Auth from './pages/Auth'
-import Waitlist from './pages/Waitlist'
-import Dashboard from './pages/Dashboard'
-import SunPath from './pages/SunPath'
-import SystemDesign from './pages/SystemDesign'
-import Admin from './pages/Admin'
-import { supabase, signOut, getUserProfile } from './lib/supabase'
+import { DesignProvider } from './lib/DesignContext.jsx'
+import { useAdminCheck } from './lib/useAdminCheck'
+import page from './styles/page.module.css'
 
-// ── Auth guard: requires login, redirects to /login if not ────────────
+// Every page is its own file, downloaded when it is opened.
+const PAGES = {
+  '/': () => import('./pages/Landing'),
+  '/calculator': () => import('./pages/Calculator'),
+  '/system-design': () => import('./pages/SystemDesign'),
+  '/report': () => import('./pages/Report'),
+  '/sun-path': () => import('./pages/SunPath'),
+  '/methodology': () => import('./pages/Methodology'),
+  '/engineers': () => import('./pages/Engineers'),
+  '/products': () => import('./pages/Products'),
+  '/login': () => import('./pages/Auth'),
+  '/updates': () => import('./pages/Updates'),
+  '/privacy': () => import('./pages/Legal'),
+  '/dashboard': () => import('./pages/Dashboard'),
+  '/admin': () => import('./pages/Admin'),
+}
+/** Starts downloading the first page while the language file is still on its way. */
+export const preload = path => { PAGES[path]?.().catch(() => {}) }
+
+const [Landing, Calculator, SystemDesign, Report, SunPath, Methodology, Engineers, Products, Auth, Updates, Legal, Dashboard, Admin] = Object.values(PAGES).map(load => lazy(load))
+const NotFound = lazy(() => import('./pages/NotFound'))
+const Sunora = lazy(() => import('./components/Sunora'))
+
+const TITLES = {
+  '/calculator': 'nav.calculator', '/system-design': 'result.title', '/sun-path': 'nav.sunPath', '/methodology': 'nav.methodology', '/engineers': 'nav.engineers',
+  '/products': 'nav.products', '/login': 'nav.signIn', '/updates': 'footer.updates', '/privacy': 'footer.privacy', '/terms': 'footer.terms', '/dashboard': 'nav.dashboard',
+}
+
+function Spinner() {
+  const { t } = useTranslation()
+  return <div className="page-spinner" role="status" aria-label={t('app.loading')}><span /></div>
+}
+
 function RequireAuth({ user, children }) {
-  if (!user) return <Navigate to="/login" replace />
-  return children
+  if (user === undefined) return <Spinner />
+  return user ? children : <Navigate to="/login" replace />
 }
 
-function RequireAdmin({ children }) {
-  const { isAdmin, loading } = useAdminCheck()
-  const [user, setUser] = useState(null)
-  const [userLoading, setUserLoading] = useState(true)
-
-  useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => {
-      setUser(data?.user || null)
-      setUserLoading(false)
-    })
-  }, [])
-
-  if (loading || userLoading) {
-    return (
-      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <div style={{
-          width: 36, height: 36, border: '3px solid rgba(255,255,255,0.1)',
-          borderTopColor: '#F5A623', borderRadius: '50%',
-          animation: 'spin 0.8s linear infinite',
-        }} />
-        <style>{`@keyframes spin { to { transform: rotate(360deg) } }`}</style>
-      </div>
-    )
-  }
-
+function RequireAdmin({ user, children }) {
+  const { t } = useTranslation()
+  const { isAdmin, loading } = useAdminCheck(user)
+  if (loading) return <Spinner />
   if (!user) return <Navigate to="/login" replace state={{ returnUrl: '/admin' }} />
-  if (!isAdmin) {
-    return (
-      <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center' }}>
-        <h1 style={{ fontSize: 24, marginBottom: 16, color: '#fff' }}>Access Denied</h1>
-        <p style={{ color: 'rgba(255,255,255,0.5)', marginBottom: 24 }}>You do not have permission to view this page.</p>
-        <button className="btn-primary" onClick={() => window.location.href = '/'}>Return Home</button>
-      </div>
-    )
-  }
-
-  return children
-}
-
-// ── Save report banner for unauthenticated users ──────────────────────
-function SaveBanner({ user }) {
-  if (user) return null
+  if (isAdmin) return children
   return (
-    <div style={{
-      position: 'fixed', bottom: 80, left: '50%', transform: 'translateX(-50%)',
-      background: 'rgba(245,166,35,0.15)', border: '0.5px solid rgba(245,166,35,0.3)',
-      borderRadius: 10, padding: '8px 20px', zIndex: 900,
-      display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#F5A623',
-      backdropFilter: 'blur(12px)', whiteSpace: 'nowrap',
-    }}>
-      <i className="ti ti-bookmark" aria-hidden="true" />
-      <a href="/login" style={{ color: '#F5A623', fontWeight: 600, textDecoration: 'underline' }}>Sign in</a> to save this report
-    </div>
+    <main className={page.wrap}>
+      <h1>{t('app.deniedTitle')}</h1>
+      <p>{t('app.deniedText')}</p>
+      <p><Link to="/">{t('nav.home')}</Link></p>
+    </main>
   )
 }
 
-export default function App() {
-  const [user, setUser] = useState(null)
-  const [profile, setProfile] = useState(null)
-  const [authLoading, setAuthLoading] = useState(true)
-  const location = useLocation()
-
+/** undefined while unknown, null when signed out. The page is drawn without waiting for the answer. */
+function useSession() {
+  const [user, setUser] = useState(undefined)
+  // True after a password reset link is opened, until a new password is chosen.
+  const [recovering, setRecovering] = useState(false)
   useEffect(() => {
-    // Check existing session
-    supabase.auth.getUser().then(({ data }) => {
-      setUser(data?.user || null)
-      if (data?.user) {
-        getUserProfile(data.user.id).then(({ data: p }) => setProfile(p))
-      }
-      setAuthLoading(false)
-    })
-    // Listen for auth state changes
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
-      const u = session?.user || null
-      setUser(u)
-      if (u) {
-        getUserProfile(u.id).then(({ data: p }) => setProfile(p))
-      } else {
-        setProfile(null)
-      }
-      setAuthLoading(false)
-    })
-    return () => listener?.subscription?.unsubscribe()
+    let stop, gone = false
+    import('./lib/supabase').then(({ supabase }) => {
+      if (gone) return
+      const { data } = supabase.auth.onAuthStateChange((event, session) => {
+        if (event === 'PASSWORD_RECOVERY') setRecovering(true)
+        setUser(session?.user ?? null)
+      })
+      stop = () => data.subscription.unsubscribe()
+    }).catch(() => setUser(null))
+    return () => { gone = true; stop?.() }
   }, [])
+  return { user, setUser, recovering, setRecovering }
+}
+
+/** A new page starts at its top, has its own title, and is announced to screen readers. */
+function useNewPage(pathname) {
+  const { t } = useTranslation()
+  const content = useRef(null)
+  const shown = useRef(pathname)
+  useEffect(() => {
+    if (pathname !== '/report') document.title = TITLES[pathname] ? `${t(TITLES[pathname])} | ${t('app.brand')}` : t('app.title')
+  }, [pathname, t])
+  useEffect(() => {
+    const before = shown.current
+    shown.current = pathname
+    if (before === pathname || pathname.startsWith('/admin/')) return
+    window.scrollTo({ top: 0, behavior: 'instant' })
+    content.current?.focus({ preventScroll: true })
+  }, [pathname])
+  return content
+}
+
+export default function App() {
+  const { t } = useTranslation()
+  const { user, setUser, recovering, setRecovering } = useSession()
+  const { pathname } = useLocation()
+  const content = useNewPage(pathname)
 
   const handleSignOut = async () => {
+    const { signOut } = await import('./lib/supabase')
     await signOut()
     setUser(null)
-    setProfile(null)
   }
 
-  // Show loading spinner while checking session — prevents flash of unauthenticated content
-  if (authLoading) {
-    return (
-      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <div style={{
-          width: 36, height: 36, border: '3px solid rgba(255,255,255,0.1)',
-          borderTopColor: '#F5A623', borderRadius: '50%',
-          animation: 'spin 0.8s linear infinite',
-        }} />
-        <style>{`@keyframes spin { to { transform: rotate(360deg) } }`}</style>
-      </div>
-    )
-  }
+  // The report is a printable sheet, so it has no menus around it.
+  const onPaper = pathname === '/report'
 
   return (
-    <>
-      <Navbar user={user} onSignOut={handleSignOut} />
-      <Routes>
-        <Route path="/"            element={<Landing />} />
-        <Route path="/calculator"  element={<Calculator user={user} />} />
-        <Route path="/engineers"   element={<Engineers user={user} />} />
-        <Route path="/products"    element={<Products user={user} />} />
-        <Route path="/login"       element={<Auth onAuth={setUser} />} />
-        <Route path="/waitlist"    element={<Waitlist />} />
-        <Route path="/dashboard"   element={
-          <RequireAuth user={user}>
-            <Dashboard user={user} />
-          </RequireAuth>
-        } />
-        <Route path="/sun-path"    element={<SunPath />} />
-        <Route path="/system-design" element={
-          <>
-            <SystemDesign />
-            {location.pathname === '/system-design' && <SaveBanner user={user} />}
-          </>
-        } />
-        <Route path="/admin/*" element={
-          <RequireAdmin>
-            <Admin user={user} />
-          </RequireAdmin>
-        } />
-      </Routes>
-      <Footer />
-      <Sunora />
-    </>
+    <DesignProvider>
+      {!onPaper && <a className="skip" href="#content">{t('app.skip')}</a>}
+      {!onPaper && <Navbar user={user} onSignOut={handleSignOut} />}
+      <div id="content" ref={content} tabIndex={-1} className="content">
+        <Suspense fallback={<Spinner />}>
+          <Routes>
+            <Route path="/" element={<Landing />} />
+            <Route path="/calculator" element={<Calculator />} />
+            <Route path="/system-design" element={<SystemDesign user={user} />} />
+            <Route path="/report" element={<Report />} />
+            <Route path="/sun-path" element={<SunPath />} />
+            <Route path="/methodology" element={<Methodology />} />
+            <Route path="/engineers" element={<Engineers user={user} />} />
+            <Route path="/products" element={<Products />} />
+            <Route path="/login" element={<Auth onAuth={setUser} recovering={recovering} onRecovered={() => setRecovering(false)} />} />
+            <Route path="/updates" element={<Updates />} />
+            <Route path="/waitlist" element={<Navigate to="/updates" replace />} />
+            <Route path="/privacy" element={<Legal page="privacy" />} />
+            <Route path="/terms" element={<Legal page="terms" />} />
+            <Route path="/dashboard" element={<RequireAuth user={user}><Dashboard user={user} /></RequireAuth>} />
+            <Route path="/admin/*" element={<RequireAdmin user={user}><Admin /></RequireAdmin>} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Suspense>
+      </div>
+      {!onPaper && <><Footer /><Suspense fallback={null}><Sunora /></Suspense></>}
+    </DesignProvider>
   )
 }

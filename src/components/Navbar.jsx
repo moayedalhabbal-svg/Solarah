@@ -1,116 +1,50 @@
-import { useState } from 'react'
-import { useNavigate, useLocation } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { Link, NavLink } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { Menu, X } from 'lucide-react'
 import { useAdminCheck } from '../lib/useAdminCheck'
 import LanguageSwitcher from './LanguageSwitcher'
 import styles from './Navbar.module.css'
 
+const PAGES = [['/calculator', 'calculator'], ['/sun-path', 'sunPath'], ['/methodology', 'methodology'], ['/engineers', 'engineers'], ['/products', 'products']]
+
 export default function Navbar({ user, onSignOut }) {
-  const { isAdmin } = useAdminCheck()
-  const navigate = useNavigate()
-  const { pathname } = useLocation()
+  const { isAdmin } = useAdminCheck(user)
   const { t } = useTranslation()
-  const [menuOpen, setMenuOpen] = useState(false)
+  const [open, setOpen] = useState(false)
+  const toggle = useRef(null)
+  const close = () => setOpen(false)
 
-  const links = [
-    { path: '/',           label: t('nav.home'),       icon: 'ti-home'          },
-    { path: '/calculator', label: t('nav.calculator'), icon: 'ti-calculator'    },
-    { path: '/sun-path',   label: t('nav.sunPath'),    icon: 'ti-sun'           },
-    { path: '/engineers',  label: t('nav.engineers'),  icon: 'ti-users'         },
-    { path: '/products',   label: t('nav.products'),   icon: 'ti-shopping-cart' },
-  ]
+  useEffect(() => {
+    if (!open) return
+    const onKey = e => { if (e.key === 'Escape') { setOpen(false); toggle.current?.focus() } }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open])
 
-  const go = (path) => { navigate(path); setMenuOpen(false) }
-
+  const link = ([path, name]) => <NavLink key={path} to={path} className={styles.link} onClick={close}>{t(`nav.${name}`)}</NavLink>
   return (
-    <nav className={styles.nav}>
+    <header className={styles.header}>
       <div className={styles.bar}>
-        <div className={styles.logo} onClick={() => go('/')}>
-          Solar<span>ah</span>
-        </div>
-
-        {/* Desktop links */}
-        <div className={styles.links}>
-          {links.map(l => (
-            <button
-              key={l.path}
-              className={`${styles.link} ${pathname === l.path ? styles.active : ''}`}
-              onClick={() => go(l.path)}
-            >
-              <i className={`ti ${l.icon}`} aria-hidden="true" />
-              {l.label}
-            </button>
-          ))}
-        </div>
-
-        {/* Desktop right side */}
-        <div className={styles.right}>
-          <LanguageSwitcher />
-          {user ? (
-            <>
-              {isAdmin && (
-                <button className={styles.link} onClick={() => go('/admin')} style={{ color: '#ef4444' }}>
-                  <i className="ti ti-shield" aria-hidden="true" /> Admin
-                </button>
-              )}
-              <button className={styles.link} onClick={() => go('/dashboard')}>
-                <i className="ti ti-layout-dashboard" aria-hidden="true" /> {t('nav.dashboard')}
-              </button>
-              <button className={styles.signout} onClick={onSignOut}>{t('nav.signOut')}</button>
-            </>
-          ) : (
-            <>
-              <button className={styles.link} onClick={() => go('/login')}>{t('nav.signIn')}</button>
-              <button className="btn-primary" onClick={() => go('/calculator')}>
-                {t('nav.getReport')} ↗
-              </button>
-            </>
-          )}
-        </div>
-
-        {/* Mobile hamburger */}
-        <button className={styles.hamburger} onClick={() => setMenuOpen(o => !o)} aria-label="Toggle menu">
-          <i className={`ti ${menuOpen ? 'ti-x' : 'ti-menu-2'}`} aria-hidden="true" />
+        <Link to="/" className={styles.logo} onClick={close} aria-label={`Solarah, ${t('nav.home')}`}>Solar<span>ah</span></Link>
+        <button ref={toggle} type="button" className={styles.toggle} aria-expanded={open} aria-controls="menu" aria-label={t(open ? 'nav.closeMenu' : 'nav.openMenu')} onClick={() => setOpen(o => !o)}>
+          {open ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
         </button>
+        <nav id="menu" className={styles.menu} data-open={open} aria-label={t('nav.menu')}>
+          <div className={styles.links}>{PAGES.map(link)}</div>
+          {/* Until the sign-in check answers, the space is kept but nothing is shown. */}
+          <div className={styles.account} data-waiting={user === undefined || undefined}>
+            <LanguageSwitcher className={styles.link} />
+            {user ? (
+              <>
+                {isAdmin && link(['/admin', 'admin'])}
+                {link(['/dashboard', 'dashboard'])}
+                <button type="button" className={styles.link} onClick={() => { close(); onSignOut() }}>{t('nav.signOut')}</button>
+              </>
+            ) : link(['/login', 'signIn'])}
+          </div>
+        </nav>
       </div>
-
-      {/* Mobile dropdown menu */}
-      {menuOpen && (
-        <div className={styles.mobileMenu}>
-          {links.map(l => (
-            <button key={l.path} className={`${styles.mobileLink} ${pathname === l.path ? styles.mobileActive : ''}`} onClick={() => go(l.path)}>
-              <i className={`ti ${l.icon}`} aria-hidden="true" /> {l.label}
-            </button>
-          ))}
-          <div className={styles.mobileDivider} />
-          <LanguageSwitcher mobile />
-          <div className={styles.mobileDivider} />
-          {user ? (
-            <>
-              {isAdmin && (
-                <button className={styles.mobileLink} onClick={() => go('/admin')} style={{ color: '#ef4444' }}>
-                  <i className="ti ti-shield" aria-hidden="true" /> Admin
-                </button>
-              )}
-              <button className={styles.mobileLink} onClick={() => go('/dashboard')}>
-                <i className="ti ti-layout-dashboard" aria-hidden="true" /> {t('nav.dashboard')}
-              </button>
-              <button className={styles.mobileLink} onClick={() => { onSignOut(); setMenuOpen(false) }}>
-                <i className="ti ti-logout" aria-hidden="true" /> {t('nav.signOut')}
-              </button>
-            </>
-          ) : (
-            <>
-              <button className={styles.mobileLink} onClick={() => go('/login')}>
-                <i className="ti ti-login" aria-hidden="true" /> {t('nav.signIn')}
-              </button>
-              <button className={styles.mobileCta} onClick={() => go('/calculator')}>
-                {t('nav.getReport')} ↗
-              </button>
-            </>
-          )}
-        </div>
-      )}
-    </nav>
+    </header>
   )
 }

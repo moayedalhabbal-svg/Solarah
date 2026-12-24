@@ -1,0 +1,149 @@
+{
+ "bill": 1500,
+ "link": "/system-design?d=eyJ2IjozLCJwbGFjZSI6eyJuYW1lIjoiQ2Fpcm8iLCJuYW1lQXIiOiLYp9mE2YLYp9mH2LHYqSIsImxhdCI6MzAuMDUsImxvbiI6MzEuMjUsInRpbWVab25lIjoiQWZyaWNhL0NhaXJvIiwiY291bnRyeSI6IkVHIn0sImNvdW50cnkiOiJFRyIsImJpbGwiOiIxNTAwIn0",
+ "tariffCountries": 16,
+ "design": {
+  "engineVersion": "3.0.0",
+  "date": "2026-12-24",
+  "systemType": "gridTied",
+  "pvPowerKw": 2.2,
+  "panelCount": 5,
+  "verdict": {
+   "pays": false,
+   "breakEvenPriceFactor": 1.00112,
+   "breakEvenCapex": 96269.8,
+   "generatorAdvised": false
+  },
+  "battery": null,
+  "offGrid": null,
+  "batteryLeftOut": null,
+  "inverter": {
+   "acPowerKw": 3
+  },
+  "array": {
+   "requestedPanels": null
+  },
+  "finance": {
+   "currency": "EGP",
+   "capex": 96400,
+   "annualSaving": 10304.2,
+   "simplePaybackYears": 12.2364,
+   "npv": -130.212,
+   "irr": 0.0698451,
+   "years": 25,
+   "discountRate": 0.07,
+   "lcoePerKwh": 2.70558
+  },
+  "energy": {
+   "selfSufficiency": 0.372514,
+   "selfConsumption": 0.793086,
+   "annualYieldKwh": 3867.55,
+   "exportedKwh": 800.251,
+   "monthly": {
+    "solarToLoad": [
+     183.655,
+     174.494,
+     194.425,
+     232.085,
+     293.352,
+     357.001,
+     374.288,
+     363.53,
+     312.046,
+     240.344,
+     169.232,
+     172.844
+    ],
+    "batteryToLoad": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "imported": [
+     398.875,
+     324.838,
+     283.525,
+     293.582,
+     377.516,
+     599.897,
+     741.034,
+     657.627,
+     481.578,
+     341.753,
+     273.981,
+     392.533
+    ],
+    "unserved": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "exported": [
+     80.6007,
+     85.704,
+     139.939,
+     110.922,
+     73.918,
+     6.52117,
+     0,
+     4.03092,
+     36.3013,
+     81.5461,
+     106.35,
+     74.4177
+    ]
+   }
+  },
+  "demand": {
+   "monthlyKwh": [
+    582.53,
+    499.333,
+    477.951,
+    525.668,
+    670.868,
+    956.898,
+    1115.32,
+    1021.16,
+    793.624,
+    582.097,
+    443.213,
+    565.377
+   ]
+  },
+  "emissions": {
+   "tonnesPerYear": 2.17832
+  },
+  "range": {
+   "low": {
+    "capex": 122800,
+    "annualSaving": 9595.94,
+    "simplePaybackYears": 17.4914,
+    "annualYieldKwh": 3480.79
+   },
+   "high": {
+    "capex": 70000,
+    "annualSaving": 11433.7,
+    "simplePaybackYears": 7.04351,
+    "annualYieldKwh": 4254.3
+   }
+  }
+ }
+}

@@ -1,0 +1,9 @@
+.notice { border-inline-start: 3px solid var(--amber); padding: 4px 14px; margin: 0 0 16px; font-size: var(--type-3); line-height: 1.6; color: var(--text-2); }
+section ul.grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 14px; }
+section .grid > li { display: flex; flex-direction: column; gap: 6px; padding: 16px; background: var(--surface-1); border: 1px dashed var(--line-strong); border-radius: var(--radius); font-size: var(--type-2); line-height: 1.55; color: var(--text-2); }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+.top > svg { color: var(--amber); }
+.badge { padding: 2px 9px; border: 1px solid var(--amber); border-radius: 999px; font-size: var(--type-1); font-weight: 600; color: var(--text-1); }
+.picture { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--surface-0); border: 1px solid var(--line-strong); color: var(--text-2); }
+.name { font-size: var(--type-4); font-weight: 600; color: var(--text-1); }
+.end { margin-top: auto; padding-top: 6px; }

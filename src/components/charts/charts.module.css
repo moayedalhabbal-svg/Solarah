@@ -1,0 +1,38 @@
+.figure { margin: 0 0 28px; min-width: 0; break-inside: avoid; }
+.title { font-size: var(--type-5); font-weight: 600; margin: 0; }
+.unit { font-size: var(--type-2); color: var(--text-2); margin: 2px 0 10px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; list-style: none; padding: 0; margin: 0 0 10px; font-size: var(--type-2); color: var(--text-2); }
+.legend li { display: inline-flex; align-items: center; gap: 6px; }
+.key { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+.lineKey { width: 16px; height: 2px; flex-shrink: 0; }
+.plot { width: 100%; overflow: hidden; }
+.plot svg { display: block; touch-action: pan-y; border-radius: 4px; }
+.plot svg:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.grid { stroke: var(--line); stroke-width: 1; }
+.axis { stroke: var(--text-3); stroke-width: 1; }
+.tick { fill: var(--text-2); }
+.name { fill: var(--text-1); }
+.band { fill: var(--line); }
+.line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.reference { stroke: var(--text-1); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.readout { min-height: 42px; margin: 6px 0 0; font-size: var(--type-2); line-height: 1.5; color: var(--text-2); }
+.readout span { margin-inline-start: 10px; white-space: nowrap; display: inline-block; }
+.readout strong { color: var(--text-1); }
+.summary { font-size: var(--type-3); line-height: 1.6; color: var(--text-2); margin: 4px 0 0; }
+.table { margin-top: 8px; font-size: var(--type-2); color: var(--text-2); }
+.table summary { cursor: pointer; min-height: 32px; display: inline-flex; align-items: center; text-decoration: underline; text-underline-offset: 3px; }
+.scroll { overflow-x: auto; }
+.table table { border-collapse: collapse; min-width: 60%; }
+.table th, .table td { padding: 5px 12px 5px 0; text-align: start; border-bottom: 1px solid var(--line); white-space: nowrap; font-weight: 400; }
+.bars { list-style: none; padding: 0; margin: 0 0 8px; display: grid; gap: 8px; }
+.bars li { display: grid; grid-template-columns: minmax(110px, 34%) 1fr 48px; gap: 10px; align-items: center; font-size: var(--type-2); }
+.barTrack { height: 12px; }
+.bar { display: block; height: 12px; min-width: 2px; background: var(--chart-solar); border-start-end-radius: 4px; border-end-end-radius: 4px; }
+.barValue { text-align: end; color: var(--text-2); }
+@media print {
+  .table, .readout { display: none; }
+  /* The paper is not as wide as the screen the chart was measured on. */
+  .plot svg { width: 100%; height: auto; }
+}
+.ring { stroke: var(--surface-0); stroke-width: 2; }
+.mark { fill: var(--text-1); paint-order: stroke; stroke: var(--surface-0); stroke-width: 3px; }

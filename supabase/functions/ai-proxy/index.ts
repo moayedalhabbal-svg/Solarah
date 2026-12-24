@@ -1,144 +1,95 @@
-import { clientIp, corsHeaders, enforceRateLimits, isAllowedOrigin, jsonResponse } from '../_shared/security.ts'
+// Passes a question about solar energy to Google Gemini. The key stays on the server.
+//   POST { language, facts, messages }  →  { text, provider, model }
+//   GET                                 →  which of the things it depends on work
+import { checkRateLimit, clientIp, corsHeaders, enforceRateLimits, hasOnlyKeys, isAllowedOrigin, isRecord, jsonResponse } from '../_shared/security.ts'
+import { isLanguage, systemPrompt } from './prompt.ts'
 
-const MAX_PROMPT_CHARS = 8000
+const PROVIDER = 'Google Gemini'
+// Checked on 24 December 2026: https://ai.google.dev/gemini-api/docs/deprecations
+// Another model can be chosen with the GEMINI_MODEL setting, without changing this file.
+const model = () => Deno.env.get('GEMINI_MODEL') || 'gemini-3.6-flash'
+const gemini = (path: string, init: RequestInit, seconds: number) => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model()}${path}`, {
+  ...init,
+  headers: { 'Content-Type': 'application/json', 'x-goog-api-key': Deno.env.get('GEMINI_API_KEY')! },
+  signal: AbortSignal.timeout(seconds * 1000),
+})
+
 const MAX_MESSAGES = 20
+const MAX_MESSAGE_CHARS = 4000
+const MAX_TOTAL_CHARS = 16000
+const MAX_FACTS_CHARS = 3000
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
+interface Question { language: string; facts: Record<string, unknown> | null; messages: Array<{ role: string; content: string }> }
 
-function onlyKeys(value: Record<string, unknown>, allowed: string[]): boolean {
-  return Object.keys(value).every(key => allowed.includes(key))
-}
-
-function validImageBody(body: Record<string, unknown>): body is { type: 'image'; prompt: string } {
-  return onlyKeys(body, ['type', 'prompt'])
-    && body.type === 'image'
-    && typeof body.prompt === 'string'
-    && body.prompt.trim().length > 0
-    && body.prompt.length <= MAX_PROMPT_CHARS
-}
-
-function validChatBody(body: Record<string, unknown>): boolean {
-  if (!onlyKeys(body, ['stream', 'system', 'messages'])) return false
-  if (body.stream !== undefined && typeof body.stream !== 'boolean') return false
-  if (body.system !== undefined && typeof body.system !== 'string') return false
+function isQuestion(body: unknown): body is Question {
+  if (!isRecord(body) || !hasOnlyKeys(body, ['language', 'facts', 'messages']) || !isLanguage(body.language)) return false
+  if (body.facts !== null && !(isRecord(body.facts) && JSON.stringify(body.facts).length <= MAX_FACTS_CHARS)) return false
   if (!Array.isArray(body.messages) || body.messages.length === 0 || body.messages.length > MAX_MESSAGES) return false
-
-  let promptSize = typeof body.system === 'string' ? body.system.length : 0
-  for (const message of body.messages) {
-    if (!isRecord(message) || !onlyKeys(message, ['role', 'content'])) return false
-    if (message.role !== 'user' && message.role !== 'assistant') return false
-    if (typeof message.content !== 'string' || !message.content.trim()) return false
-    promptSize += message.content.length
-  }
-  return promptSize <= MAX_PROMPT_CHARS
+  const good = body.messages.every(m => isRecord(m) && hasOnlyKeys(m, ['role', 'content']) && (m.role === 'user' || m.role === 'assistant')
+    && typeof m.content === 'string' && m.content.trim() !== '' && m.content.length <= MAX_MESSAGE_CHARS)
+  return good && body.messages.at(-1).role === 'user' && body.messages.reduce((sum: number, m: { content: string }) => sum + m.content.length, 0) <= MAX_TOTAL_CHARS
 }
 
-function safeUpstreamError(text: string, apiKey: string): void {
-  console.error('Gemini upstream request failed:', text.replaceAll(apiKey, '[REDACTED]'))
+/** Says for each dependency 'ok' or what is wrong, without details that would help an attacker. The log has those. */
+async function health(ip: string) {
+  const test = async (name: string, work: () => Promise<string>) => {
+    try { return await work() } catch (error) { console.error(`Health check, ${name}:`, error); return 'failing' }
+  }
+  const [rateLimits, ai] = await Promise.all([
+    test('rate limits', async () => { await checkRateLimit({ scope: 'ai-proxy:health', subject: ip, windowSeconds: 60, limit: 10 }); return 'ok' }),
+    test('Gemini', async () => {
+      if (!Deno.env.get('GEMINI_API_KEY')) return 'GEMINI_API_KEY is not set'
+      const response = await gemini('', {}, 5)
+      if (response.ok) return 'ok'
+      console.error('Health check, Gemini:', response.status, await response.text())
+      return response.status === 404 ? 'the model does not exist' : [400, 401, 403].includes(response.status) ? 'the key was refused' : 'failing'
+    }),
+  ])
+  return { ok: rateLimits === 'ok' && ai === 'ok', provider: PROVIDER, model: model(), dependencies: { rateLimits, ai } }
 }
 
 Deno.serve(async (req) => {
   const origin = req.headers.get('origin') || ''
   if (!isAllowedOrigin(origin)) return new Response('Forbidden', { status: 403 })
-
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders(origin) })
-  if (req.method !== 'POST') return jsonResponse({ error: 'Method not allowed' }, 405, origin)
+  const reply = (body: Record<string, unknown>, status = 200, headers = {}) => jsonResponse(body, status, origin, headers)
+  if (req.method !== 'GET' && req.method !== 'POST') return reply({ error: 'Method not allowed' }, 405)
 
-  let body: unknown
-  try {
-    body = await req.json()
-  } catch {
-    return jsonResponse({ error: 'Invalid JSON body' }, 400, origin)
+  const question = req.method === 'POST' ? await req.json().catch(() => null) : null
+  if (req.method === 'POST' && !isQuestion(question)) return reply({ error: 'Invalid request' }, 400)
+
+  const ip = clientIp(req)
+  const limit = await enforceRateLimits([
+    { scope: 'ai-proxy:minute', subject: ip, windowSeconds: 60, limit: 20 },
+    { scope: 'ai-proxy:day', subject: ip, windowSeconds: 86400, limit: 200 },
+  ], { fallback: true })
+  if (!limit.allowed) return reply({ error: 'Too many questions. Please try again later.' }, 429, { 'Retry-After': String(limit.retryAfter) })
+
+  if (req.method === 'GET') return reply(await health(ip))
+
+  if (!Deno.env.get('GEMINI_API_KEY')) {
+    console.error('GEMINI_API_KEY is not set')
+    return reply({ error: 'The assistant is not set up' }, 503)
   }
-  if (!isRecord(body)) return jsonResponse({ error: 'Request body must be an object' }, 400, origin)
-
-  const imageRequest = body.type === 'image'
-  if (imageRequest ? !validImageBody(body) : !validChatBody(body)) {
-    return jsonResponse({ error: 'Invalid request shape or prompt exceeds limits' }, 400, origin)
-  }
-
-  let rateLimit
   try {
-    const ip = clientIp(req)
-    rateLimit = await enforceRateLimits([
-      { scope: 'ai-proxy:minute', subject: ip, windowSeconds: 60, limit: 20 },
-      { scope: 'ai-proxy:day', subject: ip, windowSeconds: 86400, limit: 200 },
-    ])
+    const { language, facts, messages } = question as Question
+    const first = messages.findIndex(m => m.role === 'user')  // the greeting on the page is not part of the talk
+    const response = await gemini(':generateContent', {
+      method: 'POST',
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: systemPrompt(language, facts) }] },
+        contents: messages.slice(first).map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] })),
+        generationConfig: { maxOutputTokens: 4096 },
+      }),
+    }, 30)
+    if (!response.ok) throw new Error(`Gemini answered ${response.status}: ${await response.text()}`)
+    const result = await response.json()
+    const candidate = result.candidates?.[0]
+    const text = (candidate?.content?.parts ?? []).filter((p: { thought?: boolean }) => !p.thought).map((p: { text?: string }) => p.text ?? '').join('').trim()
+    if (!text || candidate.finishReason !== 'STOP') throw new Error(`Gemini gave no complete answer: ${candidate?.finishReason ?? result.promptFeedback?.blockReason}`)
+    return reply({ text, provider: PROVIDER, model: result.modelVersion ?? model() })
   } catch (error) {
-    console.error('AI rate limiting unavailable:', error)
-    return jsonResponse({ error: 'AI service temporarily unavailable' }, 503, origin)
-  }
-  if (!rateLimit.allowed) {
-    return jsonResponse(
-      { error: 'Rate limit exceeded. Please retry later.' },
-      429,
-      origin,
-      { 'Retry-After': String(rateLimit.retryAfter) },
-    )
-  }
-
-  const apiKey = Deno.env.get('GEMINI_API_KEY')
-  if (!apiKey) {
-    console.error('GEMINI_API_KEY is not configured')
-    return jsonResponse({ error: 'AI service is not configured' }, 500, origin)
-  }
-
-  try {
-    if (imageRequest) {
-      const url = 'https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-001:predict'
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-        body: JSON.stringify({
-          instances: [{ prompt: body.prompt }],
-          parameters: { sampleCount: 1 },
-        }),
-      })
-      if (!response.ok) {
-        safeUpstreamError(await response.text(), apiKey)
-        return jsonResponse({ error: 'Image generation failed' }, 502, origin)
-      }
-      return jsonResponse(await response.json(), 200, origin)
-    }
-
-    const chatBody = body as { stream?: boolean; system?: string; messages: Array<{ role: string; content: string }> }
-    const geminiBody: Record<string, unknown> = {
-      contents: chatBody.messages.map(message => ({
-        role: message.role === 'assistant' ? 'model' : 'user',
-        parts: [{ text: message.content }],
-      })),
-    }
-    if (chatBody.system) geminiBody.systemInstruction = { parts: [{ text: chatBody.system }] }
-
-    const endpoint = chatBody.stream ? 'streamGenerateContent?alt=sse' : 'generateContent'
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:${endpoint}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-        body: JSON.stringify(geminiBody),
-      },
-    )
-    if (!response.ok) {
-      safeUpstreamError(await response.text(), apiKey)
-      return jsonResponse({ error: 'AI generation failed' }, 502, origin)
-    }
-
-    if (chatBody.stream) {
-      return new Response(response.body, {
-        headers: {
-          ...corsHeaders(origin),
-          'Content-Type': 'text/event-stream',
-          'Cache-Control': 'no-cache',
-          Connection: 'keep-alive',
-        },
-      })
-    }
-    return jsonResponse(await response.json(), 200, origin)
-  } catch (error) {
-    console.error('AI proxy request failed:', error)
-    return jsonResponse({ error: 'AI service request failed' }, 502, origin)
+    console.error('The question was not answered:', error)
+    return reply({ error: 'The assistant could not answer' }, 502)
   }
 })

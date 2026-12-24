@@ -1,152 +1,86 @@
-import { useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { IMAGES } from '../lib/images'
-import { useReveal } from '../lib/useReveal'
+import { DataTable } from '../components/result/Parts.jsx'
+import { YearChart } from '../components/result/Energy.jsx'
+import Summary from '../components/result/Summary.jsx'
+import example from '../data/example.json'
+import validation from '../data/validation.json'
+import { useFormat } from '../lib/format.js'
+import result from '../components/result/result.module.css'
 import styles from './Landing.module.css'
 
-function RevealBlock({ children, className = '', delay = 0 }) {
-  const [ref, visible] = useReveal()
-  return (
-    <div ref={ref} className={`${styles.reveal} ${visible ? styles.revealOn : ''} ${className}`} style={{ transitionDelay: `${delay}ms` }}>
-      {children}
-    </div>
-  )
+const FROM = ['weather', 'tariff', 'gear', 'cost']
+
+/** Lowest and highest difference from another tool, over the cities that have one. */
+const spread = key => {
+  const all = validation.yield.flatMap(city => city[key]?.diff ?? [])
+  return [Math.min(...all), Math.max(...all)]
 }
 
 export default function Landing() {
-  const navigate = useNavigate()
   const { t } = useTranslation()
-
-  const STATS = [
-    { val: t('landing.stat1Val'), label: t('landing.stat1Label') },
-    { val: t('landing.stat2Val'), label: t('landing.stat2Label') },
-    { val: t('landing.stat3Val'), label: t('landing.stat3Label') },
-    { val: t('landing.stat4Val'), label: t('landing.stat4Label') },
+  const f = useFormat()
+  const l = (key, values) => t(`landing.${key}`, values)
+  const list = key => <ul className={styles.list}>{t(`landing.${key}`, { returnObjects: true }).map(item => <li key={item}>{item}</li>)}</ul>
+  const between = key => {
+    const [low, high] = spread(key)
+    return l('range', { low: f.change(low), high: f.change(high) })
+  }
+  const { design } = example
+  const { sun } = validation
+  const checks = [
+    ['sun', l('check.sunIs', { degrees: Math.hypot(sun.altitudeDeg, sun.azimuthDeg).toFixed(3), seconds: sun.seconds })],
+    ['yield', between('sameWeather')],
+    ['weather', between('pvwatts')],
+    ['bill', l('check.billIs')],
   ]
-
-  const STEPS = [
-    { n: '01', icon: 'ti-home-bolt',        title: t('landing.step1Title'), desc: t('landing.step1Desc') },
-    { n: '02', icon: 'ti-calculator',       title: t('landing.step2Title'), desc: t('landing.step2Desc') },
-    { n: '03', icon: 'ti-file-description', title: t('landing.step3Title'), desc: t('landing.step3Desc') },
-    { n: '04', icon: 'ti-users',            title: t('landing.step4Title'), desc: t('landing.step4Desc') },
-  ]
-
-  const FEATURES = [
-    { icon: 'ti-map-pin',       title: t('landing.feat1Title'), desc: t('landing.feat1Desc') },
-    { icon: 'ti-shopping-cart', title: t('landing.feat2Title'), desc: t('landing.feat2Desc') },
-    { icon: 'ti-chart-line',    title: t('landing.feat3Title'), desc: t('landing.feat3Desc') },
-    { icon: 'ti-file-download', title: t('landing.feat4Title'), desc: t('landing.feat4Desc') },
-    { icon: 'ti-video',         title: t('landing.feat5Title'), desc: t('landing.feat5Desc') },
-    { icon: 'ti-language',      title: t('landing.feat6Title'), desc: t('landing.feat6Desc') },
-  ]
-
   return (
-    <div className={styles.page}>
-      {/* ── Photographic hero ── */}
-      <section className={styles.hero}>
-        <img src={IMAGES.heroSolarRoof} alt="" className={styles.heroImg} />
-        <div className={styles.heroOverlay} />
-        <div className={styles.heroContent}>
-          <div className="badge"><i className="ti ti-bolt" aria-hidden="true" /> {t('landing.badge')}</div>
-          <h1 className={styles.h1}>
-            {t('landing.h1Line1')}<br /><em>{t('landing.h1Line2')}</em>
-          </h1>
-          <p className={styles.heroSub}>{t('landing.heroSub')}</p>
-          <div className={styles.heroBtns}>
-            <button className={styles.btnPrimary} onClick={() => navigate('/calculator')}>
-              <i className="ti ti-solar-panel" aria-hidden="true" /> {t('landing.designBtn')} ↗
-            </button>
-            <button className={styles.btnGhost} onClick={() => navigate('/engineers')}>
-              <i className="ti ti-users" aria-hidden="true" /> {t('landing.meetEngineers')}
-            </button>
-          </div>
-        </div>
+    <main className={styles.page}>
+      <h1 className={styles.title}>{l('title')}</h1>
+      <p className={styles.intro}>{l('intro')}</p>
+      <div className={styles.actions}>
+        <Link className="btn-primary" to="/calculator">{l('start')}</Link>
+        <Link className="btn-secondary" to="/methodology">{l('method')}</Link>
+        <span className={styles.free}>{l('free')}</span>
+      </div>
+
+      <section className={styles.example} aria-labelledby="example">
+        <h2 id="example">{l('exampleTitle', { bill: f.money(example.bill, design.finance.currency) })}</h2>
+        <Summary design={design} />
+        <YearChart design={design} />
+        <p className={result.small}>{l('exampleNote', { version: design.engineVersion, date: f.date(design.date) })}</p>
+        <p><Link className={styles.more} to={example.link}>{l('exampleOpen')}</Link></p>
       </section>
 
-      {/* Stats strip */}
-      <div className={styles.statsBar}>
-        {STATS.map(s => (
-          <div key={s.label} className={styles.stat}>
-            <div className={styles.statNum}>{s.val}</div>
-            <div className={styles.statLabel}>{s.label}</div>
-          </div>
-        ))}
+      <section className={result.section} aria-labelledby="get">
+        <h2 id="get" className={result.heading}>{l('getTitle')}</h2>
+        {list('get')}
+      </section>
+
+      <section className={result.section} aria-labelledby="check">
+        <h2 id="check" className={result.heading}>{l('checkTitle')}</h2>
+        <p className={result.intro}>{l('checkIntro')}</p>
+        <DataTable caption={l('checkTitle')} columns={t('landing.checkHead', { returnObjects: true })} rows={checks.map(([id, value]) => [l(`check.${id}`), l(`check.${id}With`), value])} />
+        <p className={styles.after}>{l('checkNote')}</p>
+        <p><Link className={styles.more} to="/methodology#checked">{l('checkMore')}</Link></p>
+      </section>
+
+      <section className={result.section} aria-labelledby="from">
+        <h2 id="from" className={result.heading}>{l('fromTitle')}</h2>
+        <dl className={styles.from}>
+          {FROM.map(id => <div key={id}><dt>{l(`from.${id}`)}</dt><dd>{l(`from.${id}Is`, { count: example.tariffCountries })}</dd></div>)}
+        </dl>
+      </section>
+
+      <section className={result.section} aria-labelledby="limits">
+        <h2 id="limits" className={result.heading}>{l('limitTitle')}</h2>
+        {list('limits')}
+      </section>
+
+      <div className={styles.actions}>
+        <Link className="btn-primary" to="/calculator">{l('start')}</Link>
+        <Link className={styles.more} to="/updates">{l('updates')}</Link>
       </div>
-
-      <div className={styles.wrap}>
-        {/* How it works */}
-        <RevealBlock>
-          <section className={styles.section}>
-            <div className="section-label">{t('landing.howItWorksLabel')}</div>
-            <h2 className={styles.h2}>{t('landing.howItWorksTitle1')}<br />{t('landing.howItWorksTitle2')}</h2>
-            <p className={styles.sectionSub}>{t('landing.howItWorksSub')}</p>
-            <div className={styles.stepsGrid}>
-              {STEPS.map((s, i) => (
-                <RevealBlock key={s.n} delay={i * 80} className={styles.stepWrap}>
-                  <div className={styles.step}>
-                    <div className={styles.stepNum}>{s.n}</div>
-                    <div className={styles.stepIcon}><i className={`ti ${s.icon}`} aria-hidden="true" /></div>
-                    <h3 className={styles.stepTitle}>{s.title}</h3>
-                    <p className={styles.stepDesc}>{s.desc}</p>
-                  </div>
-                </RevealBlock>
-              ))}
-            </div>
-          </section>
-        </RevealBlock>
-
-        <div className={styles.divider} />
-
-        {/* Photo break */}
-        <RevealBlock>
-          <div className={styles.photoBreak}>
-            <img src={IMAGES.installerWorking} alt="" />
-            <div className={styles.photoBreakText}>
-              <div className={styles.photoBreakQuote}>"{t('landing.quote')}"</div>
-            </div>
-          </div>
-        </RevealBlock>
-
-        <div className={styles.divider} />
-
-        {/* Features */}
-        <RevealBlock>
-          <section className={styles.section}>
-            <div className="section-label">{t('landing.featuresLabel')}</div>
-            <h2 className={styles.h2}>{t('landing.featuresTitle1')}<br />{t('landing.featuresTitle2')}</h2>
-            <p className={styles.sectionSub}>{t('landing.featuresSub')}</p>
-            <div className={styles.featGrid}>
-              {FEATURES.map((f, i) => (
-                <RevealBlock key={f.title} delay={i * 60}>
-                  <div className={styles.feat}>
-                    <i className={`ti ${f.icon}`} aria-hidden="true" style={{ color: '#F5A623', fontSize: 20, flexShrink: 0, marginTop: 2 }} />
-                    <div>
-                      <div className={styles.featTitle}>{f.title}</div>
-                      <div className={styles.featDesc}>{f.desc}</div>
-                    </div>
-                  </div>
-                </RevealBlock>
-              ))}
-            </div>
-          </section>
-        </RevealBlock>
-      </div>
-
-      {/* Photographic CTA */}
-      <RevealBlock>
-        <section className={styles.ctaSection}>
-          <img src={IMAGES.ctaSunset} alt="" className={styles.ctaImg} />
-          <div className={styles.ctaOverlay} />
-          <div className={styles.ctaContent}>
-            <div className="badge" style={{ marginBottom: '1rem' }}><i className="ti ti-mail" aria-hidden="true" /> {t('landing.earlyAccess')}</div>
-            <h2 className={styles.ctaTitle}>{t('landing.ctaTitle1')}<br /><em>{t('landing.ctaTitle2')}</em></h2>
-            <p className={styles.ctaSub}>{t('landing.ctaSub')}</p>
-            <button className={styles.btnPrimary} onClick={() => navigate('/waitlist')}>
-              <i className="ti ti-mail" aria-hidden="true" /> {t('landing.joinWaitlist')} ↗
-            </button>
-          </div>
-        </section>
-      </RevealBlock>
-    </div>
+    </main>
   )
 }

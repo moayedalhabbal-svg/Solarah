@@ -1,8 +1,15 @@
 import { useState, useRef, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { formatPayback } from '../lib/calculator'
-import { buildSafeDesignSummary, getAiDesignFacts, hasOnlyDesignNumbers } from '../lib/aiDesignContext'
+import { ArrowUp, Sparkles, X } from 'lucide-react'
+import { aiFacts, hasOnlyKnownNumbers } from '../lib/aiFacts.js'
+import { useDesign } from '../lib/DesignContext.jsx'
+import { useFormat } from '../lib/format.js'
+import { verdictLines } from '../lib/verdict.js'
 import styles from './Sunora.module.css'
+
+// The server refuses longer talks and longer messages. See supabase/functions/ai-proxy.
+const HISTORY = 8
+const MAX_CHARS = 4000
 
 export default function Sunora() {
   const { t, i18n } = useTranslation()
@@ -12,14 +19,10 @@ export default function Sunora() {
   ])
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
-  const [designFacts, setDesignFacts] = useState(null)
+  const { design } = useDesign()
+  const f = useFormat()
   const scrollRef = useRef(null)
-
-  useEffect(() => {
-    const handleDesignUpdate = event => setDesignFacts(event.detail)
-    window.addEventListener('solarah:design-updated', handleDesignUpdate)
-    return () => window.removeEventListener('solarah:design-updated', handleDesignUpdate)
-  }, [])
+  const bubble = useRef(null)
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' })
@@ -32,24 +35,6 @@ export default function Sunora() {
     t('sunora.suggestion4'),
   ]
 
-  const langName = i18n.language === 'ar' ? 'Arabic' : 'English'
-  const SYSTEM_CONTEXT = `You are Sunora, the AI assistant for Solarah — a global renewable energy advisory platform.
-
-What Solarah does:
-- Free PV (solar) system calculator: users enter location, energy consumption, and budget, and get a complete system design (panel count, inverter size, battery capacity)
-- Two calculator modes: Expert mode (full technical calculator with kWp, system type, battery DoD, etc.) and Beginner mode (simplified 3-question flow using a monthly bill in USD, country, and budget preference — outputs plain-English results with panel count, annual savings in USD, payback timeline, and a CO₂ estimate). Both modes use the same engineering calculations underneath.
-- AI-generated written analysis for every system design
-- Downloadable branded PDF reports
-- Sun Path Tracker: an interactive solar position tool that shows the sun's path across the sky for any location and date, with real-time altitude, azimuth, sunrise/sunset times, and an hourly intensity chart
-- Engineer marketplace: users can book free virtual consultations with certified solar engineers
-- Product recommendations: panels, inverters, batteries with direct purchase links (Solarah earns a small affiliate commission)
-- Fully global — works for any country/region, not limited to one market
-- Free to use; engineer consultations are free with a generated report
-
-IMPORTANT: Always respond in ${langName}, regardless of what language the user writes in.
-
-Your job: answer user questions about solar energy, how Solarah works, help them understand their report results, and guide them toward using the calculator or booking an engineer. Be warm, concise, and genuinely helpful — like a knowledgeable friend, not a corporate bot. Keep answers under 100 words unless the question needs more. Bills, tariffs, costs, savings, and stored report currency are USD-only; never imply local-currency conversion. If payback is null, say exactly: "${formatPayback(null)}" If a user asks about their results and seems confused by technical terms, gently ask if they used beginner or expert mode, and explain accordingly. Do not invent or recalculate report metrics, and do not convert CO₂ estimates into tree/car equivalents. Calculator resource, tariff, cost, and emissions assumptions are not independently verified; explain this limitation when relevant. If you don't know something specific about their exact system, suggest they check their report or talk to an engineer.`
-
   const send = async (text) => {
     const userMsg = text ?? input
     if (!userMsg.trim()) return
@@ -59,53 +44,18 @@ Your job: answer user questions about solar energy, how Solarah works, help them
     setLoading(true)
 
     try {
-      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
-      const designContext = designFacts
-        ? `\n\nAuthoritative computed design values: ${JSON.stringify(designFacts)}. Use ONLY these values for numerical claims; never invent or recalculate figures.`
-        : '\n\nNo computed design is available. Avoid numerical claims and invite the user to run the calculator for system-specific figures.'
-      const res = await fetch(`${supabaseUrl}/functions/v1/ai-proxy`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
-        },
-        body: JSON.stringify({
-          stream: true,
-          system: SYSTEM_CONTEXT + designContext,
-          messages: newMessages.map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: m.text }))
-        })
+      const { askAssistant } = await import('../lib/supabase')
+      const facts = design ? aiFacts(design) : null
+      const answer = await askAssistant({
+        language: i18n.language === 'ar' ? 'ar' : 'en', facts,
+        messages: newMessages.slice(-HISTORY).map(m => ({ role: m.role, content: m.text.slice(0, MAX_CHARS) })),
       })
-      
-      if (!res.ok) {
-        throw new Error(`API error: ${res.status}`)
-      }
-      
-      const reader = res.body.getReader()
-      const dec = new TextDecoder()
-      let buf = '', full = ''
-      
-      while (true) {
-        const { done, value } = await reader.read()
-        if (done) break
-        buf += dec.decode(value, { stream: true })
-        const lines = buf.split('\n'); buf = lines.pop()
-        
-        for (const line of lines) {
-          if (!line.startsWith('data: ')) continue
-          const d = line.slice(6); if (d === '[DONE]') break
-          try {
-            const j = JSON.parse(d)
-            const textDelta = j.candidates?.[0]?.content?.parts?.[0]?.text
-            if (textDelta) full += textDelta
-          } catch { }
-        }
-      }
-      const reply = designFacts
-        ? full.trim() && hasOnlyDesignNumbers(full, designFacts) ? full : buildSafeDesignSummary(designFacts)
-        : full.trim() && hasOnlyDesignNumbers(full, {}) ? full : t('sunora.errorMsg')
-      if (reply !== full) console.warn('Sunora response included unsupported figures; using a safe response')
-      setMessages(m => [...m, { role: 'assistant', text: reply }])
-    } catch {
+      let reply = { text: t('sunora.noNumbers') }
+      if (hasOnlyKnownNumbers(answer.text, facts ?? {})) reply = { text: answer.text, source: t('sunora.byAi', answer) }
+      else if (design) reply = { text: [t('sunora.safe'), ...verdictLines(design, t, f)].join('\n\n'), source: t('sunora.byCalculator') }
+      setMessages(m => [...m, { role: 'assistant', ...reply }])
+    } catch (error) {
+      console.warn('The assistant did not answer:', error.message)
       setMessages(m => [...m, { role: 'assistant', text: t('sunora.errorMsg') }])
     }
     setLoading(false)
@@ -114,31 +64,32 @@ Your job: answer user questions about solar energy, how Solarah works, help them
   return (
     <>
       <button
-        className={`${styles.bubble} ${open ? styles.bubbleOpen : ''}`}
+        ref={bubble}
+        type="button"
+        className={styles.bubble}
         onClick={() => setOpen(o => !o)}
-        aria-label={open ? 'Close Sunora assistant' : 'Open Sunora assistant'}
+        aria-expanded={open}
+        aria-label={t(open ? 'sunora.close' : 'sunora.open')}
       >
-        {open ? <i className="ti ti-x" aria-hidden="true" /> : <i className="ti ti-sparkles" aria-hidden="true" />}
+        {open ? <X aria-hidden="true" /> : <Sparkles aria-hidden="true" />}
       </button>
 
       {open && (
-        <div className={styles.panel}>
+        <section className={styles.panel} aria-label={t('sunora.title')} onKeyDown={e => { if (e.key === 'Escape') { setOpen(false); bubble.current?.focus() } }}>
           <div className={styles.header}>
-            <div className={styles.headerIcon}><i className="ti ti-sparkles" aria-hidden="true" /></div>
-            <div>
-              <div className={styles.headerTitle}>{t('sunora.title')}</div>
-              <div className={styles.headerSub}>{t('sunora.subtitle')}</div>
-            </div>
+            <h2>{t('sunora.title')}</h2>
+            <p>{t('sunora.subtitle')}</p>
           </div>
 
-          <div className={styles.body} ref={scrollRef}>
+          <div className={styles.body} ref={scrollRef} role="log" tabIndex={0} aria-label={t('sunora.title')}>
             {messages.map((m, i) => (
               <div key={i} className={`${styles.msg} ${m.role === 'user' ? styles.msgUser : styles.msgBot}`}>
                 {m.text}
+                {m.source && <p className={styles.source}>{m.source}</p>}
               </div>
             ))}
             {loading && (
-              <div className={`${styles.msg} ${styles.msgBot}`}>
+              <div className={`${styles.msg} ${styles.msgBot}`} aria-label={t('app.loading')} role="status">
                 <span className={styles.dot} /><span className={styles.dot} /><span className={styles.dot} />
               </div>
             )}
@@ -153,16 +104,18 @@ Your job: answer user questions about solar energy, how Solarah works, help them
 
           <div className={styles.inputRow}>
             <input
+              maxLength={2000}
+              aria-label={t('sunora.placeholder')}
               placeholder={t('sunora.placeholder')}
               value={input}
               onChange={e => setInput(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && send()}
             />
-            <button className={styles.sendBtn} onClick={() => send()} disabled={loading} aria-label="Send message">
-              <i className="ti ti-arrow-up" aria-hidden="true" />
+            <button className={styles.sendBtn} onClick={() => send()} disabled={loading} aria-label={t('sunora.send')}>
+              <ArrowUp size={18} aria-hidden="true" />
             </button>
           </div>
-        </div>
+        </section>
       )}
     </>
   )

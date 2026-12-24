@@ -1,62 +1,14 @@
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { setLanguage } from '../i18n'
-import styles from './LanguageSwitcher.module.css'
+import { Languages } from 'lucide-react'
+import { LANGUAGES, setLanguage } from '../i18n'
 
-const LANGS = [
-  { code: 'en', label: 'English', native: 'English' },
-  { code: 'ar', label: 'Arabic',  native: 'العربية' },
-]
-
-export default function LanguageSwitcher({ mobile = false }) {
+/** One button that names the other language in that language. */
+export default function LanguageSwitcher({ className }) {
   const { i18n } = useTranslation()
-  const [open, setOpen] = useState(false)
-  const current = LANGS.find(l => l.code === i18n.language) || LANGS[0]
-
-  const choose = (code) => {
-    setLanguage(code)
-    setOpen(false)
-  }
-
-  if (mobile) {
-    return (
-      <div className={styles.mobileWrap}>
-        {LANGS.map(l => (
-          <button
-            key={l.code}
-            className={`${styles.mobileOption} ${current.code === l.code ? styles.mobileActive : ''}`}
-            onClick={() => choose(l.code)}
-          >
-            {l.native}
-          </button>
-        ))}
-      </div>
-    )
-  }
-
+  const other = LANGUAGES.find(l => l.code !== i18n.language) ?? LANGUAGES[0]
   return (
-    <div className={styles.wrap}>
-      <button className={styles.trigger} onClick={() => setOpen(o => !o)} aria-label="Change language">
-        <i className="ti ti-language" aria-hidden="true" />
-        {current.code.toUpperCase()}
-      </button>
-      {open && (
-        <>
-          <div className={styles.backdrop} onClick={() => setOpen(false)} />
-          <div className={styles.menu}>
-            {LANGS.map(l => (
-              <button
-                key={l.code}
-                className={`${styles.option} ${current.code === l.code ? styles.active : ''}`}
-                onClick={() => choose(l.code)}
-              >
-                {l.native}
-                {current.code === l.code && <i className="ti ti-check" aria-hidden="true" />}
-              </button>
-            ))}
-          </div>
-        </>
-      )}
-    </div>
+    <button type="button" className={className} lang={other.code} onClick={() => setLanguage(other.code)}>
+      <Languages size={16} aria-hidden="true" /> {other.name}
+    </button>
   )
 }
