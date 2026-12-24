@@ -1,10 +1,12 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { signIn, signUp, signInWithGoogle, resetPassword } from '../lib/supabase'
 import styles from './Auth.module.css'
 
 export default function Auth({ onAuth }) {
   const navigate = useNavigate()
+  // Set by the page that asked for a sign-in, never by the address bar.
+  const next = useLocation().state?.returnUrl ?? '/dashboard'
   const [mode, setMode] = useState('signin') // 'signin' | 'signup' | 'forgot' | 'verify'
   const [form, setForm] = useState({ name: '', email: '', password: '' })
   const [error, setError] = useState('')
@@ -34,7 +36,7 @@ export default function Auth({ onAuth }) {
     // If signup returned a session (email confirm is off), log in directly
     if (mode === 'signup' && data?.session) {
       onAuth(data.user)
-      navigate('/dashboard')
+      navigate(next)
       return
     }
 
@@ -45,7 +47,7 @@ export default function Auth({ onAuth }) {
     }
 
     onAuth(data.user)
-    navigate('/dashboard')
+    navigate(next)
   }
 
   const handleGoogleSignIn = async () => {

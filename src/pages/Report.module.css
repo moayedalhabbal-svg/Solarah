@@ -1,0 +1,22 @@
+/* White paper: the same components with light colours. Chart colours checked for colour blindness on white. */
+.sheet {
+  --surface-0: #fff; --surface-1: #fff; --surface-2: #F3F4F6;
+  --text-1: #111827; --text-2: #374151; --text-3: #4B5563;
+  --line: #E5E7EB; --line-strong: #9CA3AF; --amber: #8A5700;
+  --good: #166534; --warn: #8A5700; --danger: #B42318;
+  --chart-solar: #B87400; --chart-battery: #008A70; --chart-grid: #6F5BD6; --chart-export: #D4511A; --chart-line: #111827;
+  background: #fff; color: var(--text-1); min-height: 100vh; print-color-adjust: exact; -webkit-print-color-adjust: exact;
+}
+.bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 14px 20px; background: #F3F4F6; border-bottom: 1px solid var(--line-strong); }
+.bar p { font-size: 14px; color: var(--text-2); margin: 0; }
+.bar :global(.btn-primary) { background: #F5A623; }
+.body { max-width: 740px; margin: 0 auto; padding: 32px 20px 60px; }
+.brand { font-weight: 700; font-size: 18px; margin: 0 0 20px; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px 24px; margin: 0 0 20px; }
+.fields dt { font-size: 13px; color: var(--text-2); }
+.fields dd { margin: 0; font-size: 15px; font-weight: 600; }
+@page { size: A4; margin: 14mm; }
+@media print {
+  .bar { display: none; }
+  .body { max-width: none; padding: 0; }
+}

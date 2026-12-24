@@ -1,13 +1,15 @@
 import { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
 import { ErrorNote } from './ui'
 import { downloadCsv } from '../../lib/csv'
-import SystemDiagram from '../../components/SystemDiagram'
-import { generatePDF } from '../../lib/pdf'
-import { getReportDesign } from '../../lib/designConsumers'
-import { formatPayback } from '../../lib/calculator'
+import { readReport } from '../../lib/reports.js'
+
+const money = (value, currency) => (value === null || value === undefined ? '—' : `${currency} ${Math.round(value).toLocaleString('en-GB')}`)
+const payback = years => (years === null || years === undefined ? 'Not repaid in 25 years' : `${years} years`)
 
 export default function AdminReports() {
+  const navigate = useNavigate()
   const [reports, setReports] = useState([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
@@ -37,35 +39,30 @@ export default function AdminReports() {
 
   // Filtered
   const filtered = reports.filter(r => {
-    const design = getReportDesign(r, 'admin-report')
+    const design = readReport(r)
     return (
       (sector === 'All' || r.sector === sector) &&
       (region === 'All' || (r.region || '').includes(region) || region === (r.region || 'Unknown')) &&
-      (design.systemKW || 0) <= sizeMax
+      (sizeMax === 1000 || (design.pvPowerKw || 0) <= sizeMax)
     )
   })
 
   const handleExport = () => downloadCsv('solarah_reports.csv', [
-    ['ID', 'User', 'Sector', 'Size kWp', 'Region', 'City', 'Cost USD', 'Savings', 'Savings Currency', 'Created At'],
+    ['ID', 'User', 'Sector', 'Size kWp', 'Region', 'City', 'Cost', 'Cost currency', 'Saving a year', 'Saving currency', 'Created At'],
     ...filtered.map(r => {
-      const design = getReportDesign(r, 'admin-report')
-      return [r.id, r.profiles?.full_name || 'Unknown', r.sector, design.systemKW, r.region, r.city, design.systemCost, design.annualSavings, design.savingsCurrency || 'USD', r.created_at]
+      const design = readReport(r)
+      return [r.id, r.profiles?.full_name || 'Unknown', r.sector, design.pvPowerKw, r.region, r.city, design.cost, design.costCurrency, design.saving, design.savingCurrency, r.created_at]
     }),
   ])
 
-  const handlePDF = async (e, report) => {
+  const open = (e, answers) => {
     e.stopPropagation()
-    const design = getReportDesign(report, 'admin-report')
-    if (design.reportSource !== 'recomputed') {
-      alert('This report lacks current-version reproducible inputs; regenerate it from the calculator before exporting a PDF.')
-      return
-    }
-    await generatePDF(report.design_inputs, design, report.ai_analysis)
+    navigate('/system-design', { state: { answers, kind: 'saved' } })
   }
 
   const btnStyle = { background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', padding: '6px 12px', borderRadius: 6, color: '#fff', fontSize: 13, cursor: 'pointer' }
   const inputStyle = { background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(255,255,255,0.1)', padding: '6px 12px', borderRadius: 6, color: '#fff', fontSize: 13 }
-  const selectedDesign = selectedReport ? getReportDesign(selectedReport, 'admin-report') : null
+  const selectedDesign = selectedReport ? readReport(selectedReport) : null
 
   return (
     <div style={{ position: 'relative' }}>
@@ -103,29 +100,27 @@ export default function AdminReports() {
                 <th style={{ padding: '12px 16px' }}>Sector</th>
                 <th style={{ padding: '12px 16px' }}>Size</th>
                 <th style={{ padding: '12px 16px' }}>Location</th>
-                <th style={{ padding: '12px 16px' }}>Financials (USD)</th>
+                <th style={{ padding: '12px 16px' }}>Price and payback</th>
                 <th style={{ padding: '12px 16px' }}>Created</th>
                 <th style={{ padding: '12px 16px', textAlign: 'right' }}>Actions</th>
               </tr>
             </thead>
             <tbody>
               {filtered.map(r => {
-                const design = getReportDesign(r, 'admin-report')
+                const design = readReport(r)
                 return (
                 <tr key={r.id} style={{ borderTop: '1px solid rgba(255,255,255,0.05)', cursor: 'pointer' }} onClick={() => setSelectedReport(r)}>
                   <td style={{ padding: '12px 16px', fontWeight: 600 }}>{r.profiles?.full_name || 'Anonymous'}</td>
                   <td style={{ padding: '12px 16px', textTransform: 'capitalize' }}>{r.sector}</td>
-                  <td style={{ padding: '12px 16px' }}>{design.systemKW ?? '—'} kWp<br/><span style={{ fontSize: 11, color: 'rgba(255,255,255,0.4)' }}>{design.batteryKWh ?? '—'} kWh batt</span></td>
+                  <td style={{ padding: '12px 16px' }}>{design.pvPowerKw ?? '—'} kWp<br/><span style={{ fontSize: 11, color: 'rgba(255,255,255,0.4)' }}>{design.batteryKwh ?? '—'} kWh battery</span></td>
                   <td style={{ padding: '12px 16px' }}>{r.city}<br/><span style={{ fontSize: 11, color: 'rgba(255,255,255,0.4)' }}>{r.region}</span></td>
                   <td style={{ padding: '12px 16px' }}>
-                    <div style={{ color: '#10B981' }}>USD {Math.round(design.systemCost || 0).toLocaleString()}</div>
-                    <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.4)' }}>{formatPayback(design.payback)}</div>
+                    <div style={{ color: '#10B981' }}>{money(design.cost, design.costCurrency)}</div>
+                    <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.4)' }}>{payback(design.paybackYears)}</div>
                   </td>
                   <td style={{ padding: '12px 16px', color: 'rgba(255,255,255,0.5)' }}>{new Date(r.created_at).toLocaleDateString()}</td>
                   <td style={{ padding: '12px 16px', textAlign: 'right' }}>
-                    <button onClick={(e) => handlePDF(e, r)} style={{ ...btnStyle, padding: '4px 8px', color: '#F5A623', borderColor: 'rgba(245,166,35,0.3)' }} title="Regenerate PDF">
-                      <i className="ti ti-file-type-pdf" />
-                    </button>
+                    {design.answers && <button onClick={e => open(e, design.answers)} style={{ ...btnStyle, padding: '4px 10px' }}>Open</button>}
                   </td>
                 </tr>
                 )
@@ -155,26 +150,17 @@ export default function AdminReports() {
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', fontSize: 13 }}>
                   <div><span style={{ color: 'rgba(255,255,255,0.5)' }}>User:</span> {selectedReport.profiles?.full_name || 'Anonymous'}</div>
                   <div><span style={{ color: 'rgba(255,255,255,0.5)' }}>Sector:</span> {selectedReport.sector}</div>
-                  <div><span style={{ color: 'rgba(255,255,255,0.5)' }}>System Size:</span> {selectedDesign.systemKW ?? '—'} kWp</div>
-                  <div><span style={{ color: 'rgba(255,255,255,0.5)' }}>Daily Load:</span> {selectedDesign.dailyKWh ?? '—'} kWh</div>
-                  <div><span style={{ color: 'rgba(255,255,255,0.5)' }}>Panels:</span> {selectedDesign.panels ?? '—'}</div>
-                  <div><span style={{ color: 'rgba(255,255,255,0.5)' }}>Battery:</span> {selectedDesign.batteryKWh ?? '—'} kWh</div>
-                  <div><span style={{ color: 'rgba(255,255,255,0.5)' }}>Cost (USD):</span> USD {selectedDesign.systemCost?.toLocaleString() ?? '—'}</div>
-                  <div><span style={{ color: 'rgba(255,255,255,0.5)' }}>Savings/yr ({selectedDesign.savingsCurrency || 'USD'}):</span> {selectedDesign.savingsCurrency || 'USD'} {selectedDesign.annualSavings?.toLocaleString() ?? '—'}</div>
+                  <div><span style={{ color: 'rgba(255,255,255,0.5)' }}>System Size:</span> {selectedDesign.pvPowerKw ?? '—'} kWp</div>
+                  <div><span style={{ color: 'rgba(255,255,255,0.5)' }}>Daily Load:</span> {selectedDesign.dailyKwh ?? '—'} kWh</div>
+                  <div><span style={{ color: 'rgba(255,255,255,0.5)' }}>Panels:</span> {selectedDesign.panelCount ?? '—'}</div>
+                  <div><span style={{ color: 'rgba(255,255,255,0.5)' }}>Battery:</span> {selectedDesign.batteryKwh ?? '—'} kWh</div>
+                  <div><span style={{ color: 'rgba(255,255,255,0.5)' }}>Price:</span> {money(selectedDesign.cost, selectedDesign.costCurrency)}</div>
+                  <div><span style={{ color: 'rgba(255,255,255,0.5)' }}>Saving a year:</span> {money(selectedDesign.saving, selectedDesign.savingCurrency)}</div>
                 </div>
               </div>
-              {selectedDesign.reportSource !== 'recomputed' && <div style={{ marginBottom: '1rem', color: '#F5A623', fontSize: 12 }}>Saved snapshot: original inputs are missing or use a different assumptions version; values are not recalculated.</div>}
+              {!selectedDesign.answers && <div style={{ marginBottom: '1rem', color: '#F5A623', fontSize: 13 }}>Made with an older version of the calculator. The numbers are as saved and the design cannot be opened.</div>}
 
-              <h3 style={{ fontSize: 14, color: '#F5A623', textTransform: 'uppercase', letterSpacing: 1, marginBottom: '1rem' }}>System Diagram</h3>
-              <div style={{ background: '#fff', borderRadius: 8, padding: 16, height: 300, overflow: 'hidden' }}>
-                <div style={{ transform: 'scale(0.5)', transformOrigin: 'top left', width: '200%', height: '200%' }}>
-                  <SystemDiagram
-                    specs={selectedDesign}
-                    state={selectedDesign.reportSource === 'recomputed' ? selectedReport.design_inputs : undefined}
-                    sector={selectedReport.sector}
-                  />
-                </div>
-              </div>
+              {selectedDesign.answers && <button onClick={e => open(e, selectedDesign.answers)} style={btnStyle}>Open the design and its drawings</button>}
 
               {selectedReport.ai_analysis && (
                 <div style={{ marginTop: '1.5rem' }}>

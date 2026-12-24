@@ -16,6 +16,25 @@
   --radius:  12px;
   --radius-sm: 8px;
   --radius-lg: 16px;
+
+  /* Surfaces and text. Text colours meet WCAG AA on every surface. */
+  --surface-0: #0B1F3A;
+  --surface-1: #122848;
+  --surface-2: #1A3459;
+  --text-1: #F3F6FA;
+  --text-2: #B9C5D6;
+  --text-3: #94A4BA;
+  --line: rgb(255 255 255 / 12%);
+  --line-strong: rgb(255 255 255 / 26%);
+  --good: #5FD08F;
+  --warn: #F5B84A;
+  --danger: #FF9C8F;
+  /* Charts, checked for colour blindness on surface-1. */
+  --chart-solar: #D28E05;
+  --chart-battery: #00A888;
+  --chart-grid: #9887EF;
+  --chart-export: #E76624;
+  --chart-line: #F3F6FA;
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -215,3 +234,9 @@ html[dir="rtl"] .ltr-always {
   display: inline-block;
 }
 
+
+.page-spinner { min-height: 60vh; display: grid; place-items: center; }
+.page-spinner span { width: 36px; height: 36px; border: 3px solid var(--line-strong); border-top-color: var(--amber); border-radius: 50%; animation: page-spin 0.8s linear infinite; }
+@keyframes page-spin { to { transform: rotate(360deg); } }
+
+@media print { html, body { background: #fff; } }

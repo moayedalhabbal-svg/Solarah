@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { lazy, Suspense, useState, useEffect } from 'react'
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { useAdminCheck } from './lib/useAdminCheck'
 import Navbar from './components/Navbar'
@@ -14,9 +14,12 @@ import Legal from './pages/Legal'
 import NotFound from './pages/NotFound'
 import Dashboard from './pages/Dashboard'
 import SunPath from './pages/SunPath'
-import SystemDesign from './pages/SystemDesign'
-import Admin from './pages/Admin'
+import { DesignProvider } from './lib/DesignContext.jsx'
 import { supabase, signOut } from './lib/supabase'
+
+const SystemDesign = lazy(() => import('./pages/SystemDesign'))
+const Report = lazy(() => import('./pages/Report'))
+const Admin = lazy(() => import('./pages/Admin'))
 
 // ── Auth guard: requires login, redirects to /login if not ────────────
 function RequireAuth({ user, children }) {
@@ -37,16 +40,7 @@ function RequireAdmin({ children }) {
   }, [])
 
   if (loading || userLoading) {
-    return (
-      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <div style={{
-          width: 36, height: 36, border: '3px solid rgba(255,255,255,0.1)',
-          borderTopColor: '#F5A623', borderRadius: '50%',
-          animation: 'spin 0.8s linear infinite',
-        }} />
-        <style>{`@keyframes spin { to { transform: rotate(360deg) } }`}</style>
-      </div>
-    )
+    return <Spinner />
   }
 
   if (!user) return <Navigate to="/login" replace state={{ returnUrl: '/admin' }} />
@@ -63,21 +57,8 @@ function RequireAdmin({ children }) {
   return children
 }
 
-// ── Save report banner for unauthenticated users ──────────────────────
-function SaveBanner({ user }) {
-  if (user) return null
-  return (
-    <div style={{
-      position: 'fixed', bottom: 80, left: '50%', transform: 'translateX(-50%)',
-      background: 'rgba(245,166,35,0.15)', border: '0.5px solid rgba(245,166,35,0.3)',
-      borderRadius: 10, padding: '8px 20px', zIndex: 900,
-      display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#F5A623',
-      backdropFilter: 'blur(12px)', whiteSpace: 'nowrap',
-    }}>
-      <i className="ti ti-bookmark" aria-hidden="true" />
-      <a href="/login" style={{ color: '#F5A623', fontWeight: 600, textDecoration: 'underline' }}>Sign in</a> to save this report
-    </div>
-  )
+function Spinner() {
+  return <div className="page-spinner" role="status" aria-label="Loading"><span /></div>
 }
 
 export default function App() {
@@ -107,52 +88,43 @@ export default function App() {
 
   // Show loading spinner while checking session — prevents flash of unauthenticated content
   if (authLoading) {
-    return (
-      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <div style={{
-          width: 36, height: 36, border: '3px solid rgba(255,255,255,0.1)',
-          borderTopColor: '#F5A623', borderRadius: '50%',
-          animation: 'spin 0.8s linear infinite',
-        }} />
-        <style>{`@keyframes spin { to { transform: rotate(360deg) } }`}</style>
-      </div>
-    )
+    return <Spinner />
   }
 
+  // The report is a printable sheet, so it has no menus around it.
+  const onPaper = location.pathname === '/report'
+
   return (
-    <>
-      <Navbar user={user} onSignOut={handleSignOut} />
-      <Routes>
-        <Route path="/"            element={<Landing />} />
-        <Route path="/calculator"  element={<Calculator user={user} />} />
-        <Route path="/engineers"   element={<Engineers user={user} />} />
-        <Route path="/products"    element={<Products />} />
-        <Route path="/login"       element={<Auth onAuth={setUser} />} />
-        <Route path="/updates"     element={<Updates />} />
-        <Route path="/waitlist"    element={<Navigate to="/updates" replace />} />
-        <Route path="/privacy"     element={<Legal page="privacy" />} />
-        <Route path="/terms"       element={<Legal page="terms" />} />
-        <Route path="*"            element={<NotFound />} />
-        <Route path="/dashboard"   element={
-          <RequireAuth user={user}>
-            <Dashboard user={user} />
-          </RequireAuth>
-        } />
-        <Route path="/sun-path"    element={<SunPath />} />
-        <Route path="/system-design" element={
-          <>
-            <SystemDesign />
-            {location.pathname === '/system-design' && <SaveBanner user={user} />}
-          </>
-        } />
-        <Route path="/admin/*" element={
-          <RequireAdmin>
-            <Admin user={user} />
-          </RequireAdmin>
-        } />
-      </Routes>
-      <Footer />
-      <Sunora />
-    </>
+    <DesignProvider>
+      {!onPaper && <Navbar user={user} onSignOut={handleSignOut} />}
+      <Suspense fallback={<Spinner />}>
+        <Routes>
+          <Route path="/"            element={<Landing />} />
+          <Route path="/calculator"  element={<Calculator />} />
+          <Route path="/engineers"   element={<Engineers user={user} />} />
+          <Route path="/products"    element={<Products />} />
+          <Route path="/login"       element={<Auth onAuth={setUser} />} />
+          <Route path="/updates"     element={<Updates />} />
+          <Route path="/waitlist"    element={<Navigate to="/updates" replace />} />
+          <Route path="/privacy"     element={<Legal page="privacy" />} />
+          <Route path="/terms"       element={<Legal page="terms" />} />
+          <Route path="*"            element={<NotFound />} />
+          <Route path="/dashboard"   element={
+            <RequireAuth user={user}>
+              <Dashboard user={user} />
+            </RequireAuth>
+          } />
+          <Route path="/sun-path"    element={<SunPath />} />
+          <Route path="/system-design" element={<SystemDesign user={user} />} />
+          <Route path="/report" element={<Report />} />
+          <Route path="/admin/*" element={
+            <RequireAdmin>
+              <Admin user={user} />
+            </RequireAdmin>
+          } />
+        </Routes>
+      </Suspense>
+      {!onPaper && <><Footer /><Sunora /></>}
+    </DesignProvider>
   )
 }

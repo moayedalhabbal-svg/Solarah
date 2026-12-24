@@ -7,7 +7,7 @@ The full brief is `SOLARAH_MASTER_PROMPT.md`, kept on disk but not committed bec
 Never push to `main`, merge, run SQL on the live database, or deploy. Push only `revision/v3`, at the end of a stage.
 
 ## Status
-**Stages 0 to 2 complete. Current stage: 3 (rebuild the engine)**
+**Stages 0 to 3 complete. Current stage: 4 (prove it).**
 
 ### Done
 - Uncommitted work saved on local branch `backup/before-v3` (not pushed).
@@ -33,8 +33,20 @@ Stage 2 (`src/data/`, tested in `src/data/__tests__`)
 - Tariffs with real bracket rules, export rules, exchange rates, costs, grid emissions, 4 modules, 11 inverters, 5 batteries, load shapes. `src/engine/bill.js` turns them into bills and reproduces the 12 bills in the Egyptian regulator's statement.
 - `docs/validation/pvwatts-reference.json`: PVWatts yields saved before any engine code existed, for Stage 4.
 
+Stage 3, engine (`src/engine/`, tested in `src/engine/__tests__`)
+- `computeDesign(inputs, { resource, date, rates, quotes })` returns one frozen result: 8,760-hour simulation, strings from datasheets, inverter and battery choice, cables, roof layout, cash flow, checks, ranges, sensitivity, alternatives.
+- Reference cases A to M live in `cases.js`; hand-calculated tests, invariants and two country sweeps pass.
+- `docs/validation/global-solar-atlas.json` holds a second yield reference for Stage 4.
+
+Stage 3, screens
+- New: 4-step form, one results page at `/system-design` (summary, options, energy, checks, sources with live editing, money, drawings, parts list), printable `/report`, saved designs page. All in English and Arabic.
+- Old calculator, PDF generator, diagram, assembly, roadmap and yield chart files deleted, with jsPDF and about 390 unused texts. They are in git at `56c639f` if Stage 5 needs their wording.
+- `src/components/__tests__/screens.test.jsx` draws every reference case in both languages and fails on a missing text, NaN, null or undefined.
+- Checked in Chrome at 390, 768 and 1440 px, English and Arabic, with Supabase mocked: full form, errors, live price change, share link, broken link, reload, save, reopen, admin pages, 11-page PDF. No label overlaps in any drawing.
+- `send-email` accepts any three-letter currency. Until Mouayad deploys it, the "design saved" email is refused for designs not in USD. Saving itself is not affected.
+
 ### Next
-- Stage 3: `src/engine/` modules, then connect the screens, PDF and AI to the new result. The new data is not used by any screen yet. `src/engine/sun.js` is written.
+- Stage 4: `VALIDATION.md`, sun position against NOAA, sun path page, Playwright journeys.
 
 ## Decisions
 - The master prompt stays out of git: the repo is public and the prompt describes live database weaknesses.
@@ -54,6 +66,14 @@ Stage 2 (`src/data/`, tested in `src/data/__tests__`)
 - No verified tariff: Australia, India, Kenya, UAE industry, Morocco and Canada and South Africa industry. The user types a price. Kenya's only document found is a proposal, not an approved tariff.
 - Costs are whole-system price ranges. No current source for a split by component was found, so none is shown. Real quotes go in `src/data/installerQuotes.js` and replace the ranges once there are three.
 - Factories have no default consumption, because no source supports one. The user gives a bill or meter data.
+
+- One results page at `/system-design`; `/calculator` is only the form. The PDF becomes a print page at `/report` that uses the same components and the browser's own "Save as PDF", because jsPDF cannot reliably mix Arabic with numbers. jsPDF will be removed.
+- lucide-react is the one icon set. Arabic text uses Western digits, to match bills and datasheets.
+- Share links carry the answers without the name; meter data becomes 12 monthly totals. Saved reports keep the answers and are recalculated when opened.
+- Money is in real terms: 25 years, 7% real discount rate, no price rise, 0.5% panel ageing a year. All four can be changed in expert mode.
+- The engine does not suggest PV below 1.8 kWp, nor a battery above 90 kW of site size, where the library has no suitable product.
+- Appliance wattages and the "air conditioning only on days averaging 22 °C or more" rule are UNVERIFIED planning values.
+- Yield compared with PVWatts: performance ratio agrees within about 1%. Annual differences come from the weather data, so no formula was changed.
 
 ## Data to check again
 - Saudi rates change on 1 January 2027 (already in the data). UK cap changes every three months. Exchange rates are from 24 December 2026.

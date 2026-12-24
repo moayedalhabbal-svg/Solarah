@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { supabase } from '../../lib/supabase'
 import { ErrorNote } from './ui'
 import { downloadCsv } from '../../lib/csv'
-import { getReportDesign } from '../../lib/designConsumers'
+import { readReport } from '../../lib/reports.js'
 
 export default function AdminUsers() {
   const [users, setUsers] = useState([])
@@ -233,11 +233,11 @@ export default function AdminUsers() {
                     {userDetails.reports.length === 0 ? <div style={{ fontSize: 13, color: 'rgba(255,255,255,0.4)' }}>No reports</div> : (
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                         {userDetails.reports.map(r => {
-                          const design = getReportDesign(r, 'admin-user-report')
+                          const design = readReport(r)
                           return (
                             <div key={r.id} style={{ padding: 12, background: 'rgba(255,255,255,0.03)', borderRadius: 8, fontSize: 13 }}>
-                              <div style={{ fontWeight: 600 }}>{design.systemKW ?? '—'} kWp {r.sector}</div>
-                              <div style={{ color: 'rgba(255,255,255,0.5)' }}>{new Date(r.created_at).toLocaleDateString()} · {r.region || 'Unknown location'}{design.reportSource === 'recomputed' ? '' : ' · saved snapshot'}</div>
+                              <div style={{ fontWeight: 600 }}>{design.pvPowerKw ?? '—'} kWp {r.sector}</div>
+                              <div style={{ color: 'rgba(255,255,255,0.5)' }}>{new Date(r.created_at).toLocaleDateString()} · {r.region || 'Unknown location'}{design.answers ? '' : ' · older version'}</div>
                             </div>
                           )
                         })}

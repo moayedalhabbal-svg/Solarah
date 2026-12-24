@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
+import { writeReport } from './reports.js'
 
 // ── Replace these with your actual Supabase project values ──
 // Get them from: https://supabase.com → your project → Settings → API
@@ -90,77 +91,33 @@ function isMissingReportDesignColumnError(error) {
   return isMissingColumn && /\b(design_inputs|assumptions_version)\b/.test(message)
 }
 
-export async function saveReport(userId, reportData) {
-  const legacyReport = {
-    user_id: userId,
-    sector: reportData.sector || 'residential',
-    region: reportData.region,
-    city: reportData.city,
-    system_kw: reportData.systemKW,
-    panel_count: reportData.panels,
-    inverter_kw: reportData.inverterKW,
-    battery_kwh: reportData.batteryKWh,
-    system_cost: reportData.systemCost,
-    annual_savings: reportData.annualSavings,
-    payback_years: reportData.payback,
-    lifetime_savings: reportData.lifetimeSavings,
-    co2_tonnes: reportData.co2PerYear,
-    currency: 'USD',
-    ai_analysis: reportData.aiText,
-    daily_kwh: reportData.dailyKWh,
-    created_at: new Date().toISOString()
+export async function saveReport(userId, design, answers) {
+  const row = writeReport(userId, design, answers)
+  let result = await supabase.from('reports').insert([row]).select()
+  if (isMissingReportDesignColumnError(result.error)) {
+    // An older database without the two newest columns can still keep the numbers.
+    const numbers = { ...row }
+    delete numbers.design_inputs
+    delete numbers.assumptions_version
+    console.warn('Report design columns are missing, so only the numbers were saved:', result.error)
+    result = await supabase.from('reports').insert([numbers]).select()
   }
-  let saveResult = await supabase
-    .from('reports')
-    .insert([{
-      ...legacyReport,
-      design_inputs: reportData.designInputs || null,
-      assumptions_version: reportData.assumptionsVersion || null,
-    }])
-    .select()
-
-  if (isMissingReportDesignColumnError(saveResult.error)) {
-    console.warn(
-      'Report design columns are missing; retrying save with legacy report columns:',
-      saveResult.error,
-    )
-    saveResult = await supabase
-      .from('reports')
-      .insert([legacyReport])
-      .select()
-    if (saveResult.error) {
-      console.error('Report save failed after retrying without design columns:', saveResult.error)
-    }
-  } else if (saveResult.error) {
-    console.error('Report save failed:', saveResult.error)
-  }
-
-  const { data, error } = saveResult
-
-  // Send "report saved" email for user's first report (fire-and-forget)
-  if (!error && data?.[0]) {
-    const { count } = await supabase
-      .from('reports')
-      .select('*', { count: 'exact', head: true })
-      .eq('user_id', userId)
-    if (count === 1) {
-      const user = await getUser()
-      const email = user?.email
-      const name = user?.user_metadata?.full_name || 'there'
-      if (email) {
-        sendEmail('report_saved', email, {
-          name,
-          systemKW: reportData.systemKW,
-          batteryKWh: reportData.batteryKWh,
-          cost: reportData.systemCost,
-          payback: reportData.payback,
-          currency: 'USD',
-        })
-      }
-    }
-  }
-
+  const { data, error } = result
+  if (error) { console.error('Report save failed:', error); return { data, error } }
+  // The email is a courtesy. A problem with it must not make a stored report look lost.
+  sendFirstReportEmail(userId, row).catch(e => console.warn('Report email was not sent:', e.message))
   return { data, error }
+}
+
+async function sendFirstReportEmail(userId, row) {
+  const { count } = await supabase.from('reports').select('*', { count: 'exact', head: true }).eq('user_id', userId)
+  if (count !== 1) return
+  const user = await getUser()
+  if (!user?.email) return
+  await sendEmail('report_saved', user.email, {
+    name: user.user_metadata?.full_name || 'there',
+    systemKW: row.system_kw, batteryKWh: row.battery_kwh, cost: row.system_cost, payback: row.payback_years, currency: row.currency,
+  })
 }
 
 export async function getUserReports(userId) {
