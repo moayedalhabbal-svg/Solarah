@@ -77,7 +77,7 @@ function validateData(type: string, value: unknown): value is Record<string, any
       && isFiniteNonNegative(data.batteryKWh)
       && isFiniteNonNegative(data.cost)
       && (data.payback === null || isFiniteNonNegative(data.payback))
-      && data.currency === 'USD'
+      && typeof data.currency === 'string' && /^[A-Z]{3}$/.test(data.currency)
   }
   return false
 }
