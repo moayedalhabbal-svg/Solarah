@@ -77,9 +77,11 @@ export function toEngineInputs(a) {
     connection: a.connection, goal: offGrid ? undefined : a.goal,
     battery: expert && !offGrid && a.goal !== 'backup' ? a.battery : 'auto',
     backup: a.goal === 'backup' && !offGrid ? { powerKw: readNumber(a.backupKw), hours: readNumber(a.backupHours) } : null,
-    phases: a.phases ? Number(a.phases) : null, roof, shading: a.shading,
-    tiltDeg: readNumber(a.tilt), azimuthDeg: readNumber(a.azimuth),
+    roof, shading: a.shading,
+    // Fields that the form does not show in this mode must not change the result.
+    ...((expert || a.roofType === 'pitched') && { tiltDeg: readNumber(a.tilt), azimuthDeg: readNumber(a.azimuth) }),
     ...(expert && {
+      phases: a.phases ? Number(a.phases) : null,
       moduleId: a.moduleId || null, panelCount: readNumber(a.panelCount),
       lengths: { dcM: readNumber(a.dcLength), acM: readNumber(a.acLength) },
       discountRate: percent(a.discountRate), escalation: percent(a.escalation),

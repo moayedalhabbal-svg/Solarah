@@ -75,14 +75,14 @@ export function normalise(raw) {
       roof: roof && { type, widthM: roof.widthM, depthM: roof.depthM, setbackM: fill(roof.setbackM, 0.5, 'setback') },
       surface: type,
       mounting: type === 'pitched' ? 'roof' : 'open',
-      // On a flat roof null means "the best tilt", which is a result rather than a guess.
-      tiltDeg: type === 'pitched' ? fill(raw.tiltDeg, DEFAULT_PITCH_DEG, 'roofPitch') : raw.tiltDeg ?? null,
+      // On a flat roof null means that the engine looks for the best tilt.
+      tiltDeg: type === 'pitched' ? fill(raw.tiltDeg, DEFAULT_PITCH_DEG, 'roofPitch') : fill(raw.tiltDeg, null, 'tilt'),
       azimuthDeg: type === 'pitched' ? fill(raw.azimuthDeg, equator, 'roofDirection') : raw.azimuthDeg ?? equator,
       shading: SHADING[raw.shading ?? 'none'].value,
       lengths: Object.fromEntries(Object.entries(DEFAULT_LENGTHS).map(([k, v]) => [k, fill(raw.lengths?.[k], v, `length.${k}`)])),
       discountRate: raw.discountRate ?? FINANCE.realDiscountRate.value,
       escalation: raw.escalation ?? FINANCE.realTariffEscalation.value,
-      panelCount: raw.panelCount ?? null,
+      panelCount: isNumber(raw.panelCount) ? Math.round(raw.panelCount) : null,
       assumed,
     },
   }

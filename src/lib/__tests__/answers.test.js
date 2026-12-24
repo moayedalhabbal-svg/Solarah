@@ -6,6 +6,18 @@ import { firstBadStep, stepProblems } from '../validateAnswers.js'
 const place = { name: 'Cairo', nameAr: 'القاهرة', lat: 30.04, lon: 31.24, timeZone: 'Africa/Cairo', country: 'EG' }
 const complete = { ...DEFAULT_ANSWERS, name: 'Family home', place, country: 'EG', bill: '1500' }
 
+describe('fields hidden by the simple form', () => {
+  const inputs = change => toEngineInputs({ ...DEFAULT_ANSWERS, phases: '3', tilt: '80', azimuth: '0', panelCount: '7', ...change })
+  it('do not change the result', () => {
+    const hidden = inputs({ mode: 'simple' })
+    for (const key of ['phases', 'tiltDeg', 'azimuthDeg', 'panelCount']) expect(hidden[key] ?? null).toBe(null)
+  })
+  it('count when they are shown', () => {
+    expect(inputs({ mode: 'expert' })).toMatchObject({ phases: 3, tiltDeg: 80, azimuthDeg: 0, panelCount: 7 })
+    expect(inputs({ mode: 'simple', roofType: 'pitched' })).toMatchObject({ tiltDeg: 80, azimuthDeg: 0 })
+  })
+})
+
 describe('readNumber', () => {
   it.each([['1500', 1500], ['1,500.5', 1500.5], ['١٥٠٠٫٥', 1500.5], ['۱۲', 12], [' 7 ', 7], ['', null], ['abc', null], ['1.2.3', null], [null, null]])('reads %s as %s', (text, value) => {
     expect(readNumber(text)).toBe(value)

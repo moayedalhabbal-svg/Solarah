@@ -429,7 +429,7 @@
     "roofSizeHint": "The free rectangle, without tanks, stairs and shaded corners.",
     "pitch": "Roof slope (degrees)",
     "tilt": "Panel tilt (degrees)",
-    "tiltHint": "Empty means the best tilt for this place.",
+    "tiltHint": "Empty means the tilt with the most energy in a year, but at least 10°, so that rain can clean the panels.",
     "pitchHint": "Empty means 20 degrees.",
     "direction": "Direction the panels face",
     "directionBest": "Best: {{direction}}",
@@ -596,7 +596,7 @@
       "payback": "Payback",
       "npv": "Gain over 25 years",
       "covered": "Use covered",
-      "chosen": "Our suggestion",
+      "chosen": "Best match",
       "why": "Why",
       "reasons": {
         "chosen_lowestCost": "Best result over 25 years of all sizes tried.",
@@ -797,7 +797,13 @@
     "attention_one": "One design check needs a look",
     "attention_other": "{{count}} design checks need a look",
     "problem_one": "One design check found a problem",
-    "problem_other": "{{count}} design checks found a problem"
+    "problem_other": "{{count}} design checks found a problem",
+    "rangeSame": "the same in every case we tried",
+    "best": {
+      "gridTied": "The best option we found is {{panels}} ({{kwp}}) with {{inverter}} of grid-tied inverter power and no battery.",
+      "hybrid": "The best option we found is {{panels}} ({{kwp}}) with {{inverter}} of hybrid inverter power and a {{battery}} battery.",
+      "offGrid": "The best option we found is {{panels}} ({{kwp}}) with {{inverter}} of off-grid inverter power and a {{battery}} battery."
+    }
   },
   "checks": {
     "coldVoltage": "Highest string voltage on the coldest day is {{value}}. The limit is {{limit}}.",
@@ -967,7 +973,8 @@
     "setback": "Clear edge",
     "roofPitch": "Roof slope",
     "lengths": "Cable lengths: DC, AC",
-    "rateValue": "1 USD = {{rate}} {{currency}} on {{date}}"
+    "rateValue": "1 USD = {{rate}} {{currency}} on {{date}}",
+    "tilt": "Tilt of the panels"
   },
   "dash": {
     "title": "Your saved designs",
@@ -1319,7 +1326,8 @@
       "dcDrop": "Voltage drop target, DC",
       "acDrop": "Voltage drop target, AC",
       "batteryDrop": "Voltage drop target, battery",
-      "batteryAge": "Longest battery life, years"
+      "batteryAge": "Longest battery life, years",
+      "minTilt": "Lowest tilt chosen for flat roofs and ground"
     },
     "symbols": "Symbols"
   }

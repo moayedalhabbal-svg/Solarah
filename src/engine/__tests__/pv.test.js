@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { MODULES } from '../../data/equipment.js'
+import { computeDesign } from '../design.js'
 import { optimalTilt, planeOfArray, pvOutput } from '../pv.js'
+import { CASES, dataFor } from './cases.js'
 import { HOURS } from '../calendar.js'
 import { cityYear } from './cases.js'
 
@@ -48,4 +50,21 @@ describe('PV output', () => {
     expect(optimalTilt(cityYear('sydney')).azimuthDeg).toBe(0)
     expect(optimalTilt(cityYear('berlin')).tiltDeg).toBeGreaterThan(30)
   })
+  it('is the best tilt for the direction the panels really face', () => {
+    for (const [city, azimuthDeg] of [['cairo', 270], ['berlin', 225], ['berlin', 0], ['sydney', 90]]) {
+      const resource = cityYear(city)
+      const yearly = tiltDeg => planeOfArray(resource, { tiltDeg, azimuthDeg }).effective.reduce((a, b) => a + b, 0)
+      const all = Array.from({ length: 66 }, (_, t) => yearly(t))
+      expect(yearly(optimalTilt(resource, azimuthDeg).tiltDeg)).toBeGreaterThan(Math.max(...all) * 0.999)
+    }
+  })
+})
+
+describe('the tilt chosen for a flat roof', () => {
+  const design = (place, change) => computeDesign({ ...CASES[place].inputs, ...change }, dataFor(place))
+  it('is never flatter than the 10° at which rain still cleans the glass', () => {
+    expect(design('J').array).toMatchObject({ tiltDeg: 10, tiltChosen: true })
+    expect(design('G', { azimuthDeg: 270, tiltDeg: null }).array.tiltDeg).toBe(10)
+  })
+  it('gives way to the tilt that the user typed', () => expect(design('G', { tiltDeg: 3 }).array).toMatchObject({ tiltDeg: 3, tiltChosen: false }))
 })

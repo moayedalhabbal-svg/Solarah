@@ -1,6 +1,6 @@
 // The one public entry point: computeDesign(inputs, data).
 // Every screen, the PDF and the AI helper read this result and calculate nothing themselves.
-import { BATTERY, FINANCE, UNCERTAINTY } from '../data/assumptions.js'
+import { BATTERY, FINANCE, OPTICS, UNCERTAINTY } from '../data/assumptions.js'
 import { batteryCostPerKwh, connectionFee, COST_ASSUMPTIONS, omCostPerKwYear, pvCostPerKw } from '../data/costs.js'
 import { convert, RATES } from '../data/currency.js'
 import { exportRuleFor } from '../data/exportRules.js'
@@ -45,8 +45,7 @@ function deepFreeze(value) {
 /** Everything about the site that does not depend on the system size. */
 function prepare(inputs, { resource, date, rates = RATES, quotes = INSTALLER_QUOTES }) {
   const offsetHours = standardOffsetHours(inputs.timeZone, inputs.lon)
-  const best = inputs.tiltDeg === null ? optimalTilt(resource) : null
-  const tiltDeg = inputs.tiltDeg ?? best.tiltDeg
+  const tiltDeg = inputs.tiltDeg ?? Math.max(OPTICS.minTiltDeg.value, optimalTilt(resource, inputs.azimuthDeg).tiltDeg)
   const { azimuthDeg, module } = inputs
   const pv = pvOutput(resource, { tiltDeg, azimuthDeg, mounting: inputs.mounting, module, shading: inputs.shading })
   const site = { sector: inputs.sector, businessType: inputs.businessType, shiftPattern: inputs.shiftPattern, country: inputs.country.code, lat: inputs.lat }
@@ -285,7 +284,7 @@ function describe(ctx, chosen, set) {
     pvPowerKw: system.pvPowerKw, panelCount: system.panelCount, module,
     array: {
       requestedPanels: ctx.panelCount,
-      tiltDeg: ctx.tiltDeg, azimuthDeg: ctx.azimuthDeg, mounting: ctx.mounting, surface: ctx.surface, areaM2: system.panelCount * module.lengthM * module.widthM,
+      tiltDeg: ctx.tiltDeg, tiltChosen: ctx.assumed.includes('tilt'), azimuthDeg: ctx.azimuthDeg, mounting: ctx.mounting, surface: ctx.surface, areaM2: system.panelCount * module.lengthM * module.widthM,
       weightKg: system.panelCount * module.weightKg, roof: ctx.roof, fit: ctx.fit, roofLimited, panels: ctx.fit ? placePanels(ctx.fit, ctx.roof, system.panelCount) : [],
     },
     inverter: { model: choice.inverter, units: choice.units, acPowerKw: choice.acPowerKw, dcAcRatio: choice.dcAcRatio, ratioReason: choice.ratioReason, layouts: choice.layouts, coldVocV, hotVmpV },

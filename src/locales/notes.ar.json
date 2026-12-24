@@ -85,5 +85,6 @@
   "Fee for studying the technical file and measurements, up to 500 kW. The two-way meter costs extra.": "رسوم دراسة الملف الفني والقياسات حتى 500 ك.و. وتُضاف تكلفة العداد ثنائي الاتجاه.",
   "Fee for studying the technical file and measurements, above 500 kW. The two-way meter costs extra.": "رسوم دراسة الملف الفني والقياسات فوق 500 ك.و. وتُضاف تكلفة العداد ثنائي الاتجاه.",
   "Hours from United States buildings, scaled to your use. Habits elsewhere differ.": "ساعات من مبانٍ في الولايات المتحدة، معدّلة حسب استهلاكك. تختلف العادات في أماكن أخرى.",
-  "No verified export rate for this country, so exports count as zero.": "لا يوجد سعر تصدير مؤكد لهذا البلد، لذلك تُحسب الكهرباء المصدّرة بصفر."
+  "No verified export rate for this country, so exports count as zero.": "لا يوجد سعر تصدير مؤكد لهذا البلد، لذلك تُحسب الكهرباء المصدّرة بصفر.",
+  "Lowest tilt we choose ourselves. Rain cleans flatter panels less well": "أقل ميل نختاره بأنفسنا. ينظف المطر الألواح الأقل ميلًا بدرجة أضعف"
 }

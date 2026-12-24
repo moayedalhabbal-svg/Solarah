@@ -86,9 +86,8 @@ export function pvOutput(resource, { tiltDeg, azimuthDeg, mounting, module, shad
   return { dcPerKw, irradiationKwhPerM2: irradiation, budget, dcKwhPerKw: energy, maxCellC }
 }
 
-/** Best fixed tilt, facing the equator, for yearly irradiation. Whole degrees. */
-export function optimalTilt(resource) {
-  const azimuthDeg = resource.lat >= 0 ? 180 : 0
+/** Best fixed tilt for yearly irradiation, in whole degrees. Panels face the equator unless told otherwise. */
+export function optimalTilt(resource, azimuthDeg = resource.lat >= 0 ? 180 : 0) {
   const yearly = tiltDeg => planeOfArray(resource, { tiltDeg, azimuthDeg }).effective.reduce((a, b) => a + b, 0)
   let low = 0, high = 65
   while (high - low > 2) {

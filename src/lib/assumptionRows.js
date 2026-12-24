@@ -1,5 +1,5 @@
 // The list behind "What this is based on": every input of a design with its value and source.
-import { BATTERY, FINANCE, SHADING } from '../data/assumptions.js'
+import { BATTERY, FINANCE, OPTICS, SHADING } from '../data/assumptions.js'
 import { AC_CABLES, DC_CABLES } from '../data/cables.js'
 import { COST_ASSUMPTIONS } from '../data/costs.js'
 import { RATES, RATES_DATE } from '../data/currency.js'
@@ -51,8 +51,9 @@ export function assumptionRows(design, { t, f }) {
   if (currency !== 'USD') add('rates', t('assume.rateValue', { rate: f.num(RATES[currency].value, 2), currency, date: f.date(RATES_DATE) }), { source: 'exchangeRate', confidence: 'high', note: '' })
   if (design.emissions) add('emissions', t('units.gco2', { value: f.num(design.emissions.factor.value) }), design.emissions.factor)
   if (array.mounting === 'roof') given('roofPitch', t('units.degrees', { value: f.num(array.tiltDeg) }))
+  else add('tilt', t('units.degrees', { value: f.num(array.tiltDeg) }), array.tiltChosen ? OPTICS.minTiltDeg : USER)
   if (array.roof) given('setback', f.metres(array.roof.setbackM))
-  add('lengths', `${f.metres(lengths.dcM)}, ${f.metres(lengths.acM)}`, design.assumed.includes('length.dcM') || design.assumed.includes('length.acM') ? OURS : USER)
+  add('lengths', f.list([f.metres(lengths.dcM), f.metres(lengths.acM)]), design.assumed.includes('length.dcM') || design.assumed.includes('length.acM') ? OURS : USER)
   add('dcCables', 'H1Z2Z2-K', DC_CABLES)
   add('acCables', 'CU/XLPE', AC_CABLES)
   return rows

@@ -80,12 +80,12 @@ export function stringFuse(module, parallelStrings) {
 /** Everything between the panels and the supply point, for one design. */
 export function sizeElectrical({ module, choice, battery, phases, lengths, airC, coldVocV }) {
   const { inverter, units, layouts } = choice
-  const longest = Math.min(...layouts.flatMap(l => l.trackers.map(t => t.modulesPerString)))
+  const shortest = Math.min(...layouts.flatMap(l => l.trackers.map(t => t.modulesPerString)))
   const parallel = Math.max(...layouts.map(l => l.maxParallel))
   // The battery can be asked for the inverter's full output at its lowest voltage.
   const batteryA = battery && Math.min(inverter.batteryMaxA, inverter.acPowerKw * 1000 / inverter.efficiency / battery.battery.minV)
   return {
-    string: stringCable({ module, lengthM: lengths.dcM, modulesPerString: longest }),
+    string: stringCable({ module, lengthM: lengths.dcM, modulesPerString: shortest }),
     fuse: stringFuse(module, parallel),
     inverterAc: acCable({ currentA: inverter.maxAcA, phases: inverter.phases, lengthM: lengths.acM, airC }),
     mainAc: units > 1 ? acCable({ currentA: inverter.maxAcA * units, phases, lengthM: lengths.mainM ?? lengths.acM, airC }) : null,

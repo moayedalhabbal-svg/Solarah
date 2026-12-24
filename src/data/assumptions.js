@@ -31,6 +31,7 @@ export const THERMAL = Object.freeze({
 export const OPTICS = Object.freeze({
   ashraeB0: record(0.05, 'dimensionless', 'pvlibIam', 'high', 'Reflection at low sun angles'),
   albedo: record(0.2, 'dimensionless', null, 'unverified', 'Ordinary ground or roof. PVWatts uses the same value'),
+  minTiltDeg: record(10, 'degrees', 'trinaManual', 'high', 'Lowest tilt we choose ourselves. Rain cleans flatter panels less well'),
 })
 
 export const FINANCE = Object.freeze({

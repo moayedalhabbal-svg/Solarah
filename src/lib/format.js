@@ -22,8 +22,14 @@ export function makeFormat(language, t) {
   const unit = (value, name) => (value === DASH ? DASH : t(`units.${name}`, { value }))
   return {
     num, estimate,
-    // The word joiner keeps a minus sign on the same line as its amount.
-    money: (value, currency) => show(value, { style: 'currency', currency, currencyDisplay: 'code', maximumSignificantDigits: 3 }).replace('-', '-\u2060'),
+    // The word joiner keeps a minus sign on the same line as its amount. In Arabic the amount is
+    // isolated, so that a negative one is read in the same order as a positive one.
+    money: (value, currency) => {
+      const amount = v => show(v, { style: 'currency', currency, currencyDisplay: 'code', maximumSignificantDigits: 3 })
+      if (language !== 'ar' || !(value <= -1e-6)) return amount(value).replace('-', '-\u2060')
+      return amount(-value).replace(/[\d,.]+/, '\u2066-\u2060$&\u2069')
+    },
+    list: items => items.join(language === 'ar' ? '، ' : ', '),
     price: (value, currency) => show(value, { style: 'currency', currency, currencyDisplay: 'code', minimumFractionDigits: 2, maximumFractionDigits: value < 0.1 ? 4 : 2 }),
     percent: (value, digits = 0) => show(value, { style: 'percent', maximumFractionDigits: digits }),
     /** A signed percentage, for differences. Isolated, so the sign stays in front in Arabic. */

@@ -33,7 +33,7 @@ const FORMULAS = {
 const share = (id, record) => ({ id, record, digits: 1, unit: 'percent' })
 const plain = (id, record) => ({ id, record, unit: 'num' })
 const CONSTANTS = {
-  sun: [plain('method.rows.albedo', OPTICS.albedo), plain('method.rows.b0', OPTICS.ashraeB0), plain('method.rows.uOpen', THERMAL.open), plain('method.rows.uRoof', THERMAL.roof)],
+  sun: [plain('method.rows.albedo', OPTICS.albedo), plain('method.rows.b0', OPTICS.ashraeB0), plain('method.rows.minTilt', OPTICS.minTiltDeg), plain('method.rows.uOpen', THERMAL.open), plain('method.rows.uRoof', THERMAL.roof)],
   losses: Object.entries(LOSSES).map(([name, record]) => share(`result.energy.loss.${name}`, record)),
   cables: [
     plain('method.rows.margin', CABLE_RULES.currentMargin), plain('method.rows.fuse', CABLE_RULES.stringFuse), plain('method.rows.hotRoof', DC_CABLES.hotRoofFactor),
