@@ -24,6 +24,7 @@
 | `/system-design` | `pages/SystemDesign.jsx` | public; `?d=` opens a shared design |
 | `/report` | `pages/Report.jsx` | public; printable, saved as PDF by the browser |
 | `/sun-path` | `pages/SunPath.jsx` | public |
+| `/methodology` | `pages/Methodology.jsx` | public; formulas, constants with sources, validation, limits |
 | `/engineers` | `pages/Engineers.jsx` | public |
 | `/products` | `pages/Products.jsx` | public |
 | `/updates` (also `/waitlist`) | `pages/Updates.jsx` | public |
@@ -33,6 +34,14 @@
 | `/admin/*` | `pages/Admin.jsx`, `pages/admin/*` | admin; the database rules are the real protection |
 
 Any other address shows `pages/NotFound.jsx`.
+
+## Look and loading
+
+- `src/styles/global.css` holds every colour, text size, gap and corner as a CSS variable. The report page swaps them for a set made for white paper.
+- `src/App.jsx` loads each page, and Supabase, only when needed. `src/i18n.js` loads only the language in use.
+- Fonts (Inter, Cairo) and icons (lucide-react) come from npm packages and are served by the site itself.
+- The landing page example is a saved result, `src/data/example.json`. After changing the engine or its data run `npx vite-node scripts/build-example.mjs`; a test fails while it is out of date.
+- `vercel.json` sends every address to the app except `/assets` and `/data`, so a missing file gives a real 404.
 
 ## Tables (`supabase/schema.sql`)
 

@@ -16,7 +16,8 @@ IDs A to F come from the revision brief. N items were found during Stage 0.
 | D1, D2, D3 | Read | fixed: booking removed, replaced by stored review requests |
 | D8 | Read | fixed: Privacy, Terms and 404 pages (legal text is a draft) |
 | D5 | Read | fixed: links carry answers only and are recalculated |
-| D6, D9 | Read | open, Stages 6 and 9 |
+| D9 | Read | fixed: every page loads on demand, first download 98 kB gzipped plus one language |
+| D6 | Read | open, Stage 9 |
 | D11 | Read | fixed: roadmap by size and country, nothing pre-marked, permits only where sourced |
 | D4 | Reproduced for Arabic, curly quote and long dash | fixed: tested in `answers.test.js` |
 | D7 | Reproduced | fixed: `npm ci` works in a clean folder |

@@ -7,7 +7,7 @@ The full brief is `SOLARAH_MASTER_PROMPT.md`, kept on disk but not committed bec
 Never push to `main`, merge, run SQL on the live database, or deploy. Push only `revision/v3`, at the end of a stage.
 
 ## Status
-**Stages 0 to 5 complete. Current stage: 6 (design and product quality).**
+**Stages 0 to 6 complete. Current stage: 7 (Arabic).**
 
 ### Done
 - Uncommitted work saved on local branch `backup/before-v3` (not pushed).
@@ -59,8 +59,18 @@ Stage 5
 - New section "From design to working system" on the results page and in the report: safety first (cited to SMA and Trina manuals), then steps by size and country from `src/lib/roadmap.js`. Permit rules only for Egypt, UAE (Dubai), UK and Germany; elsewhere it says to ask the utility.
 - Egyptian connection fee corrected from the circular: 4,000 EGP up to 500 kW and 30,000 above, not 7,000 for all. Case G payback 13.0 to 12.2 years.
 
+Stage 6
+- Design tokens in `src/styles/global.css`; inline styles removed except those that carry data; smallest text 12 px.
+- Landing page shows a real worked example for a Cairo home, the validation table, the sources and the limits. Stock photos and icon cards are gone.
+- New `/methodology` in both languages, linked from the menu, results and report. Constants are read from the same records the engine uses.
+- Equipment page lists the products the calculator really uses, with datasheet links, instead of a hand-written brand list.
+- Admin pages rebuilt (about 1,250 lines to 690). Fixed there: a failed error-log query was shown as "No recent errors", and another user's reports could stay on screen.
+- Pages, Supabase and languages load on demand: first download 98 kB gzipped, from 356 kB.
+- Lighthouse 12.8 on the local production build, database blocked: landing 92 phone, 100 desktop; calculator 93 phone, 100 desktop; accessibility, best practice and SEO 100. The local server does not compress files, so these are not flattering. Not measured on Vercel.
+- `e2e/access.e2e.js`: axe (WCAG 2.1 A and AA), 12 px minimum and no raw text keys on 13 pages in 2 languages and 10 admin pages, at 390 and 1440 px, plus keyboard paths. `e2e/outage.e2e.js`: weather data, assistant and saved designs down. No test with a real screen reader was made.
+
 ### Next
-- Stage 6: design tokens, legibility, landing page with evidence, `/methodology`, one icon set, lazy routes, accessibility, Lighthouse.
+- Stage 7: Arabic for data notes and formula words, glossary, brand name, right-to-left check, list of texts for Mouayad to proofread.
 
 ## Decisions
 - The master prompt stays out of git: the repo is public and the prompt describes live database weaknesses.
@@ -71,7 +81,7 @@ Stage 5
 - Browser checks block or mock Supabase, so the live database is never touched.
 
 - Booking was removed, not repaired: it needs real engineers with calendars, and there are none. The old tables stay in the database.
-- Product links are counted without a user id. The equipment page names makers only, until the datasheet library exists.
+- Product links are counted without a user id. The equipment page now lists the datasheet library.
 - The calculator shows required sizes instead of invented model names until Stage 3 picks real models.
 - Invented engineers are hidden by the migration, not deleted, because old bookings may refer to them.
 
@@ -91,6 +101,11 @@ Stage 5
 
 - No assembly illustrations: none could be drawn or licensed that match a specific product, so the brief's other option (remove them) was taken. Torque and clearance values point to the maker's manual.
 - Diagram symbols are simplified blocks and the title block says so; they are not claimed to be IEC 60617.
+
+- Fonts are served by the site (`@fontsource-variable/inter`, `@fontsource-variable/cairo`): no visitor address goes to Google, versions are pinned. `@axe-core/playwright` was added for the accessibility test only.
+- Admin pages are in English only: Mouayad is the only user.
+- "Roughly breaks even" is said when the gain is under 1% of the price, because the inputs are far less certain than that.
+- `.shot.tmp.mjs` in the root is a private screenshot helper, ignored by git. Delete it at the end.
 
 ## Data to check again
 - DEWA pages refuse automated reading; the Dubai steps come from search results that quote DEWA's own pages. Read the page by hand once.
