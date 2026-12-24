@@ -52,12 +52,14 @@ export function normalise(raw) {
   if (goal === 'backup' && !(raw.backup?.powerKw > 0 && raw.backup?.hours > 0)) errors.push('backupMissing')
   if (goal === 'backup' && raw.battery === 'no') errors.push('backupNeedsBattery')
 
-  const roof = raw.roof ?? null
+  // Without dimensions the roof type still sets the mounting, but nothing limits the size.
+  const measured = raw.roof?.widthM != null || raw.roof?.depthM != null
+  const roof = measured ? raw.roof : null
   if (roof && !(roof.widthM > 0 && roof.depthM > 0)) errors.push('roofMissing')
   if (raw.shading && !SHADING[raw.shading]) errors.push('shadingUnknown')
 
   if (errors.length) return { errors }
-  const type = roof?.type ?? 'flat'
+  const type = raw.roof?.type ?? 'flat'
   const equator = raw.lat >= 0 ? 180 : 0
   return {
     errors,

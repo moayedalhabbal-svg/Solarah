@@ -293,7 +293,7 @@ function describe(ctx, chosen, set) {
       roundTripEfficiency: battery.roundTripEfficiency, reserveKwh: system.reserveKwh, cyclesPerYear: energy.cyclesPerYear, lifeYears: finance.batteryLifeYears,
       lifeLimitedBy: finance.batteryLifeYears < BATTERY.calendarLifeYears.value ? 'cycles' : 'age',
     },
-    electrical,
+    electrical, lengths: ctx.lengths,
     energy: {
       annualLoadKwh: energy.load, annualYieldKwh, specificYieldKwhPerKw: perKw(annualYieldKwh),
       performanceRatio: perKw(annualYieldKwh) / ctx.pv.irradiationKwhPerM2, irradiationKwhPerM2: ctx.pv.irradiationKwhPerM2,
@@ -326,7 +326,7 @@ function describe(ctx, chosen, set) {
     batteryLeftOut: set.tooLargeForBattery && ctx.battery !== 'no' ? 'siteTooLarge' : null,
     backup: chosen.backup ?? null, offGrid: chosen.offGrid ?? null,
     emissions: ctx.offGrid ? null : avoidedEmissions(ctx.country.code, energy.delivered),
-    checks: designChecks({ module, choice, battery, electrical, coldVocV, hotVmpV, roofLimited, backup: chosen.backup, offGrid: chosen.offGrid, finance: finance.annualSaving === null ? null : finance, country: ctx.country.code, pvPowerKw: system.pvPowerKw }),
+    checks: designChecks({ module, choice, battery, electrical, coldVocV, hotVmpV, roofLimited, roofKnown: Boolean(ctx.roof), backup: chosen.backup, offGrid: chosen.offGrid, finance: finance.annualSaving === null ? null : finance, country: ctx.country.code, pvPowerKw: system.pvPowerKw }),
   }
 }
 
@@ -347,9 +347,9 @@ export function computeDesign(inputs, data) {
   return deepFreeze({
     ok: true, engineVersion: ENGINE_VERSION, date: ctx.date, goal: ctx.goal,
     site: {
-      lat: ctx.lat, lon: ctx.lon, country: ctx.country, sector: ctx.sector, phases: ctx.phases, timeZone: ctx.timeZone, offsetHours: ctx.offsetHours,
+      lat: ctx.lat, lon: ctx.lon, city: ctx.resource.city ?? null, cityKm: ctx.resource.km ?? 0, country: ctx.country, sector: ctx.sector, phases: ctx.phases, timeZone: ctx.timeZone, offsetHours: ctx.offsetHours,
       recordMinC: ctx.resource.recordMinC, recordMaxC: ctx.resource.recordMaxC, maxCellC: ctx.pv.maxCellC, ghiKwhPerM2: ctx.resource.ghi.reduce((a, b) => a + b, 0) / 1000,
-      weatherOrigin: ctx.resource.origin ?? null, shading: ctx.shading,
+      weatherOrigin: ctx.resource.origin ?? null, weatherYears: ctx.resource.years ?? null, shading: ctx.shading,
     },
     demand: { method: ctx.demand.method, annualKwh: ctx.demand.annualKwh, dailyKwh: ctx.demand.dailyKwh, monthlyKwh: ctx.demand.monthlyKwh, peakKw: ctx.demand.peakKw },
     ...describe(ctx, chosen, set),

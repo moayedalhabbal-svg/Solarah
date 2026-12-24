@@ -73,8 +73,11 @@ export function nearestCity(point) {
 }
 
 /** Search by English or Arabic name. */
+// Arabic is often typed without hamza, with ه for ة or ى for ي, or without "ال".
+const plain = text => text.trim().toLowerCase().replace(/[أإآ]/g, 'ا').replaceAll('ة', 'ه').replaceAll('ى', 'ي').replace(/[\u064B-\u0652]/g, '')
+
 export function searchCities(text) {
-  const q = text.trim().toLowerCase()
+  const q = plain(text)
   if (!q) return CITIES
-  return CITIES.filter(x => x.name.toLowerCase().includes(q) || x.nameAr.includes(q))
+  return CITIES.filter(x => plain(x.name).includes(q) || plain(x.nameAr).includes(q))
 }

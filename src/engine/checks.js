@@ -2,14 +2,13 @@
 // These are engineering checks on this design, not a score.
 import { CABLE_RULES } from '../data/cables.js'
 import { DC_AC_RANGE } from './inverter.js'
+import { GRID_STUDY_KW } from './limits.js'
 
-// Above this the utility normally asks for a grid study (Egypt: EgyptERA circular 4 of 2026).
-export const GRID_STUDY_KW = 500
 // The price guides start at 5 kW. Smaller systems cost more per kW than they say.
 const PRICE_GUIDE_FROM_KW = 5
 const SPLIT_PHASE = new Set(['US', 'CA'])
 
-export function designChecks({ module, choice, battery, electrical, coldVocV, hotVmpV, roofLimited, backup, offGrid, finance, country, pvPowerKw }) {
+export function designChecks({ module, choice, battery, electrical, coldVocV, hotVmpV, roofLimited, roofKnown, backup, offGrid, finance, country, pvPowerKw }) {
   const { inverter, layouts } = choice
   const check = (id, status, value = null, limit = null) => ({ id, status, value, limit })
   const within = (value, limit) => (value <= limit ? 'pass' : 'fail')
@@ -24,7 +23,7 @@ export function designChecks({ module, choice, battery, electrical, coldVocV, ho
     check('dcAcRatio', choice.dcAcRatio >= DC_AC_RANGE[0] && choice.dcAcRatio <= DC_AC_RANGE[1] ? 'pass' : 'warn', choice.dcAcRatio, DC_AC_RANGE[1]),
     check('dcVoltageDrop', drop(electrical.string), electrical.string.dropFraction ?? null, CABLE_RULES.maxDcDrop.value),
     check('acVoltageDrop', drop(electrical.inverterAc), electrical.inverterAc.dropFraction ?? null, CABLE_RULES.maxAcDrop.value),
-    check('roofFit', roofLimited ? 'warn' : 'pass'),
+    check('roofFit', roofLimited || !roofKnown ? 'warn' : 'pass', roofKnown ? null : 'unknown'),
   ]
   if (electrical.mainAc) list.push(check('mainCable', drop(electrical.mainAc), electrical.mainAc.dropFraction ?? null, CABLE_RULES.maxAcDrop.value))
   if (battery) {
