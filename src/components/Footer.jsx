@@ -26,7 +26,7 @@ export default function Footer() {
           </ul>
         </nav>
       </div>
-      <p className={styles.rights}>© {new Date().getFullYear()} Solarah. {t('footer.rights')}</p>
+      <p className={styles.rights}>{t('footer.rights', { year: new Date().getFullYear() })}</p>
     </footer>
   )
 }

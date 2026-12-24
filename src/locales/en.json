@@ -16,7 +16,7 @@
   },
   "appError": {
     "title": "Something went wrong",
-    "description": "We could not load this part of Solarah. Please reload the page and try again.",
+    "description": "This part of Solarah could not load. Please reload the page and try again.",
     "reload": "Reload page"
   },
   "landing": {
@@ -84,7 +84,7 @@
     "contact": "Contact",
     "privacy": "Privacy",
     "terms": "Terms",
-    "rights": "All rights reserved.",
+    "rights": "© {{year}} Solarah. All rights reserved.",
     "updates": "Updates"
   },
   "sunora": {
@@ -1164,7 +1164,8 @@
     "loading": "Loading",
     "skip": "Skip to content",
     "deniedTitle": "This page is for administrators",
-    "deniedText": "Your account does not have access to it."
+    "deniedText": "Your account does not have access to it.",
+    "brand": "Solarah"
   },
   "method": {
     "title": "How Solarah calculates",
@@ -1178,6 +1179,13 @@
         "The weather comes from NASA POWER: sunlight and air temperature for every hour. For each month of the year we take the real month between 2005 and 2024 whose sunlight is closest to the 20-year average, and join the twelve into one year of 8,760 hours.",
         "The position of the sun follows the NOAA equations, taken at the middle of each hour. Light on the tilted panels is the sum of four parts: direct light, the bright area around the sun, the rest of the sky (Hay and Davies model) and light reflected from the ground.",
         "Glass reflects more light at low angles (ASHRAE model). Panels lose power as they heat up. Their temperature follows the PVsyst model without wind, which is the cautious choice."
+      ],
+      "symbols": [
+        "G: light on the panel, W/m². DNI, DHI, GHI: direct, scattered and horizontal light.",
+        "θ: angle between the sun and the line straight out of the panel. z: angle of the sun from overhead. β: tilt of the panel.",
+        "ρ: light reflected by the ground. n: day of the year. b₀: reflection factor.",
+        "Tc, Ta: cell and air temperature, °C. η: panel efficiency. U: cooling, W/m²K.",
+        "P: power for each kWp. γ: power change per °C. k: losses, listed below."
       ]
     },
     "losses": {
@@ -1199,6 +1207,11 @@
       "text": [
         "In every hour, sunlight serves the building first, then charges the battery, and only then goes to the grid. The battery serves the building when the sun is not enough. If you asked for backup, that energy stays in the battery.",
         "Steps of one hour hide short peaks, such as a kettle, so the share of solar used directly is slightly overstated."
+      ],
+      "symbols": [
+        "E: solar used directly. L: use in the hour. D: direct current energy from the panels. η: inverter efficiency. Pi: inverter power.",
+        "C: energy into the battery. S: what is left of D at that step. Pb: battery power. F: free capacity. ηb: battery efficiency, in and out.",
+        "X: energy to the grid. R: inverter power still free."
       ]
     },
     "choice": {
@@ -1213,6 +1226,11 @@
       "title": "Strings and inverter limits",
       "text": [
         "Cold raises the voltage of a panel. On the coldest day on record, the string must stay below the limits of the inverter and of the panel. Heat lowers it, and at the hottest panel temperature of the year the string must stay above the inverter minimum. The current of parallel strings must fit each inverter input."
+      ],
+      "symbols": [
+        "N: panels in a string. m: strings on one input. Voc, Vmp, Isc: open-circuit voltage, working voltage and short-circuit current of a panel.",
+        "βv, γ: voltage and power change per °C. Tmin: lowest air temperature on record. Tmax: hottest cell of the year.",
+        "Vmax: the lower of the inverter and panel limits. Vmin: inverter minimum. Imax: input limit."
       ]
     },
     "cables": {
@@ -1220,6 +1238,11 @@
       "text": [
         "The breaker is the next standard size above 1.25 times the current. The cable must carry at least the breaker rating in the hottest air on record, and keep the voltage drop below the target. String fuses are included only when the other strings could push back more current than the panel allows.",
         "Cable tables come from manufacturers. National wiring rules override them, and a qualified person must check the result."
+      ],
+      "symbols": [
+        "ΔV: voltage drop, first for direct current and single phase, then for three phases. L: length one way. I: current. r: resistance per metre.",
+        "Iz: table current of the cable. kT: temperature factor. In: breaker rating.",
+        "Last line: when string fuses are needed. n: strings in parallel. If: largest fuse the panel allows."
       ]
     },
     "money": {
@@ -1228,6 +1251,11 @@
         "The saving is your yearly bill without solar minus the bill with it. Both are calculated month by month from the rate table. Power sent to the grid counts only as the rules of your country allow, and as zero where no current rule could be confirmed.",
         "All amounts are in today's prices. Upkeep, one or more inverter replacements and worn-out batteries are subtracted. Electricity is assumed to rise only with inflation, which is cautious where prices are rising faster.",
         "The price of a system comes from published ranges for the country or region. It is the least certain input, so the result shows a low and a high case."
+      ],
+      "symbols": [
+        "NPV: gain in today’s money. LCOE: cost of one kWh. y: year. d: discount rate.",
+        "A: price of the system. S: saving. M: upkeep. R: replacements. E: energy delivered.",
+        "Payback: the first point after which the running total stays above zero."
       ]
     },
     "carbon": {
@@ -1286,6 +1314,7 @@
       "acDrop": "Voltage drop target, AC",
       "batteryDrop": "Voltage drop target, battery",
       "batteryAge": "Longest battery life, years"
-    }
+    },
+    "symbols": "Symbols"
   }
 }

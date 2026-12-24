@@ -86,7 +86,7 @@ function useNewPage(pathname) {
   const content = useRef(null)
   const shown = useRef(pathname)
   useEffect(() => {
-    if (pathname !== '/report') document.title = TITLES[pathname] ? `${t(TITLES[pathname])} | Solarah` : t('app.title')
+    if (pathname !== '/report') document.title = TITLES[pathname] ? `${t(TITLES[pathname])} | ${t('app.brand')}` : t('app.title')
   }, [pathname, t])
   useEffect(() => {
     const before = shown.current

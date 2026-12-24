@@ -7,7 +7,7 @@ The full brief is `SOLARAH_MASTER_PROMPT.md`, kept on disk but not committed bec
 Never push to `main`, merge, run SQL on the live database, or deploy. Push only `revision/v3`, at the end of a stage.
 
 ## Status
-**Stages 0 to 6 complete. Current stage: 7 (Arabic).**
+**Stages 0 to 7 complete. Current stage: 8 (PDF report).**
 
 ### Done
 - Uncommitted work saved on local branch `backup/before-v3` (not pushed).
@@ -69,8 +69,15 @@ Stage 6
 - Lighthouse 12.8 on the local production build, database blocked: landing 92 phone, 100 desktop; calculator 93 phone, 100 desktop; accessibility, best practice and SEO 100. The local server does not compress files, so these are not flattering. Not measured on Vercel.
 - `e2e/access.e2e.js`: axe (WCAG 2.1 A and AA), 12 px minimum and no raw text keys on 13 pages in 2 languages and 10 admin pages, at 390 and 1440 px, plus keyboard paths. `e2e/outage.e2e.js`: weather data, assistant and saved designs down. No test with a real screen reader was made.
 
+Stage 7
+- Every page, note and message is in Arabic. Data notes are in `src/locales/notes.ar.json`; a test fails when a note has no Arabic or its numbers differ.
+- Formulas on `/methodology` use symbols only, explained in both languages.
+- `docs/ARABIC_GLOSSARY.md`: one term for each idea, and what Mouayad should proofread. No Arabic speaker has checked the texts yet.
+- Left in Latin letters on purpose: product and source names, standards, currency codes, the logo. Admin pages are English only.
+- Right to left checked on every page in screenshots; charts, diagrams and formulas are not mirrored.
+
 ### Next
-- Stage 7: Arabic for data notes and formula words, glossary, brand name, right-to-left check, list of texts for Mouayad to proofread.
+- Stage 8: report pages for cases A, C, F and off-grid in both modes, looked at one by one; automatic check that report and screen agree.
 
 ## Decisions
 - The master prompt stays out of git: the repo is public and the prompt describes live database weaknesses.

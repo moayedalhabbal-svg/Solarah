@@ -30,9 +30,9 @@ export default function Report() {
   // Browsers use the page title as the file name.
   useEffect(() => {
     const before = document.title
-    document.title = ['Solarah', answers?.name || place].filter(Boolean).join(' - ')
+    document.title = [t('app.brand'), answers?.name || place].filter(Boolean).join(' - ')
     return () => { document.title = before }
-  }, [answers?.name, place])
+  }, [answers?.name, place, t])
 
   if (!design) return <Status {...view} />
   const fields = [['project', answers.name], ['place', t('result.at', { place, sector: t(`form.sectors.${design.site.sector}`) })], ['date', f.date(design.date)], ['version', design.engineVersion]]
@@ -44,7 +44,7 @@ export default function Report() {
         <p>{t('result.reportHow')}</p>
       </div>
       <main className={styles.body}>
-        <p className={styles.brand}>Solarah</p>
+        <p className={styles.brand}>{t('app.brand')}</p>
         <h1 className={result.title}>{t('result.reportTitle')}</h1>
         <dl className={styles.fields}>
           {fields.filter(([, v]) => v).map(([id, value]) => <div key={id}><dt>{t(`result.reportFields.${id}`)}</dt><dd>{value}</dd></div>)}

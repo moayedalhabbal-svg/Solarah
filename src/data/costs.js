@@ -75,7 +75,7 @@ function fromQuotes(country, sector, quotes) {
   const { currency } = matching[0] ?? {}
   if (matching.length < MIN_QUOTES || matching.some(q => q.currency !== currency)) return null
   const perKw = matching.map(q => q.totalPrice / q.pvPowerKw).sort((a, b) => a - b)
-  const at = value => Object.freeze({ value, unit: `${currency}/kW`, source: null, confidence: 'quotes', note: `From ${matching.length} real installer quotes.` })
+  const at = value => Object.freeze({ value, unit: `${currency}/kW`, source: null, confidence: 'quotes', note: 'From real installer quotes, at least three.' })
   return { currency, low: at(perKw[0]), mid: at(median(perKw)), high: at(perKw.at(-1)) }
 }
 

@@ -15,18 +15,19 @@ import result from '../components/result/result.module.css'
 import styles from './Methodology.module.css'
 
 // Formulas are the same in every language. The code beside each one is in src/engine.
+// Symbols only, so they read the same in both languages. `method.*.symbols` explains each one.
 const FORMULAS = {
   sun: [
     'G = DNI·cos θ + DHI·A·cos θ / cos z + DHI·(1 − A)·(1 + cos β) / 2 + GHI·ρ·(1 − cos β) / 2',
-    'A = DNI / (1361 × (1 + 0.033·cos(2π·day / 365)))',
+    'A = DNI / (1361 × (1 + 0.033·cos(2π·n / 365)))',
     'IAM = 1 − b₀·(1 / cos θ − 1)',
-    'T cell = T air + G × 0.9 × (1 − η) / U',
-    'P = G·IAM / 1000 × (1 + γ·(T cell − 25)) × (1 − loss₁) × (1 − loss₂) × …',
+    'Tc = Ta + G × 0.9 × (1 − η) / U',
+    'P = G·IAM / 1000 × (1 + γ·(Tc − 25)) × (1 − k₁) × (1 − k₂) × …',
   ],
-  flow: ['solar to load = min(load, DC·η, inverter power)', 'charge = min(spare DC, battery power, free capacity / √η battery)', 'to grid = min(spare DC·η, spare inverter power)'],
-  strings: ['Voc cold = N × Voc × (1 + β·(T record low − 25)) ≤ min(inverter max, panel max)', 'Vmp hot = N × Vmp × (1 + γ·(T cell max − 25)) ≥ inverter min', 'strings × Isc × 1.25 ≤ input limit'],
-  cables: ['DC, single-phase: ΔV = 2 × L × I × r', 'three-phase: ΔV = √3 × L × I × r', 'table current × temperature factor ≥ breaker ≥ 1.25 × I', 'string fuses only if (n − 1) × 1.25 × Isc > panel limit'],
-  money: ['NPV = −price + Σ (saving − upkeep − replacements) / (1 + d)^year', 'LCOE = Σ costs / (1 + d)^year ÷ Σ kWh / (1 + d)^year', 'payback = first year when the running total stays above zero'],
+  flow: ['E = min(L, D·η, Pi)', 'C = min(S, Pb, F / √ηb)', 'X = min(S·η, R)'],
+  strings: ['N × Voc × (1 + βv·(Tmin − 25)) ≤ Vmax', 'N × Vmp × (1 + γ·(Tmax − 25)) ≥ Vmin', 'm × Isc × 1.25 ≤ Imax'],
+  cables: ['ΔV = 2 × L × I × r', 'ΔV = √3 × L × I × r', 'Iz × kT ≥ In ≥ 1.25 × I', '(n − 1) × 1.25 × Isc > If'],
+  money: ['NPV = −A + Σ (S − M − R) / (1 + d)^y', 'LCOE = (A + Σ (M + R) / (1 + d)^y) / (Σ E / (1 + d)^y)'],
 }
 
 const share = (id, record) => ({ id, record, digits: 1, unit: 'percent' })
@@ -86,6 +87,7 @@ export default function Methodology() {
           <div className={styles.text}>{(id === 'open' ? [] : items(`${id}.text`)).map(p => <p key={p}>{p}</p>)}</div>
           {id === 'open' && <ul className={styles.text}>{items('open.list').map(x => <li key={x}>{x}</li>)}</ul>}
           {FORMULAS[id] && <div className={styles.formulas} dir="ltr" lang="en">{FORMULAS[id].map(x => <code key={x}>{x}</code>)}</div>}
+          {FORMULAS[id] && <ul className={styles.symbols} aria-label={t('method.symbols')}>{items(`${id}.symbols`).map(x => <li key={x}>{x}</li>)}</ul>}
           {CONSTANTS[id] && constants(CONSTANTS[id])}
           {id === 'checked' && <Checked />}
           {id === 'sources' && <AllSources />}

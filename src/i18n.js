@@ -5,6 +5,8 @@ import { initReactI18next } from 'react-i18next'
 // Only the language in use is downloaded. A test checks that both files hold the same texts.
 const STORAGE_KEY = 'solarah-lang'
 const TEXTS = { en: () => import('./locales/en.json'), ar: () => import('./locales/ar.json') }
+// The notes in src/data are written in English. This file holds the same notes in Arabic.
+const NOTES = { ar: () => import('./locales/notes.ar.json') }
 
 export const LANGUAGES = [{ code: 'en', name: 'English' }, { code: 'ar', name: 'العربية' }]
 
@@ -13,7 +15,11 @@ const saved = () => {
 }
 
 async function show(lang) {
-  if (!i18n.hasResourceBundle(lang, 'translation')) i18n.addResourceBundle(lang, 'translation', (await TEXTS[lang]()).default)
+  if (!i18n.hasResourceBundle(lang, 'translation')) {
+    const [texts, notes] = await Promise.all([TEXTS[lang](), NOTES[lang]?.()])
+    i18n.addResourceBundle(lang, 'translation', texts.default)
+    if (notes) i18n.addResourceBundle(lang, 'notes', notes.default)
+  }
   await i18n.changeLanguage(lang)
   document.documentElement.lang = lang
   document.documentElement.dir = i18n.dir(lang)
