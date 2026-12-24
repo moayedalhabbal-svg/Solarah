@@ -7,6 +7,7 @@ import Checks from '../components/result/Checks.jsx'
 import Details from '../components/result/Details.jsx'
 import Energy from '../components/result/Energy.jsx'
 import Money from '../components/result/Money.jsx'
+import NextSteps from '../components/result/NextSteps.jsx'
 import Options from '../components/result/Options.jsx'
 import Status from '../components/result/Status.jsx'
 import Summary from '../components/result/Summary.jsx'
@@ -55,6 +56,7 @@ export default function Report() {
         <Checks design={design} />
         <Money design={design} print />
         <Details design={design} name={answers.name} print />
+        <NextSteps design={design} />
         <Assumptions design={design} />
         <p className={result.small} lang="en" dir="ltr">{NASA_CREDIT}</p>
       </main>

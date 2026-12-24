@@ -889,7 +889,8 @@
       "revision": "Revision",
       "status": "Preliminary: not for construction",
       "symbols": "Simplified blocks, not IEC 60617 symbols"
-    }
+    },
+    "dark": "Dark background"
   },
   "plan": {
     "title": "Panel positions, to scale",
@@ -1055,6 +1056,81 @@
       "email_address_invalid": "This email address was not accepted. Check it for typing mistakes.",
       "offline": "The account service cannot be reached. Check your connection and try again. The calculator works without it.",
       "other": "Something went wrong and nothing was changed. Please try again."
+    }
+  },
+  "next": {
+    "title": "From design to working system",
+    "intro": "The usual order of work for a system of this size and type. No durations are given unless a rule sets one.",
+    "source": "Source:",
+    "steps": {
+      "survey": "Check the site",
+      "quotes": "Compare offers",
+      "permission": "Get permission",
+      "install": "Install",
+      "test": "Test before switching on",
+      "connection": "Connect to the grid",
+      "upkeep": "Look after it"
+    },
+    "points": {
+      "measure": "Have the free area, the slope and the shade measured on site, and compare them with this design.",
+      "strength": "Ask a structural engineer whether the roof can carry about {{kg}} kg of panels, plus the frames, any ballast and the wind.",
+      "ground": "Ask a structural engineer to design the foundations for the soil and the wind. The panels alone weigh about {{kg}} kg.",
+      "board": "Check that the distribution board has room for a {{amps}} breaker and is in good condition.",
+      "three": "Give the same parts list to at least three installers, and ask for the price, the warranties and the test report in writing.",
+      "substitute": "If an installer offers another panel or inverter, the strings must be calculated again. The string length here ({{panels}} panels) is right only for the equipment listed.",
+      "noGrid": "This design is not connected to the grid, so it needs no grid application.",
+      "building": "Ask the municipality or the building owner whether work on the roof or land needs a permit.",
+      "unknown": "We have no checked source for the rules in {{country}}. Ask your electricity company what it requires before you buy anything.",
+      "askUtility": "Ask the grid operator what it requires before you buy anything.",
+      "egCompany": "For net metering, the installer must be on the register of the New and Renewable Energy Authority (NREA). The distribution company checks this.",
+      "egFileSmall": "The technical file goes to the distribution company, which has two weeks to review it. If something is missing, you have one month to complete it.",
+      "egFileMedium": "From 10 to 500 kW, the distribution company first records your highest demand, then reviews the technical file. It has two weeks for this. If something is missing, you have one month to complete it.",
+      "egFileLarge": "Above 500 kW you need a grid impact study, a no-objection letter from the distribution company and the regulator's permits before the technical file is reviewed.",
+      "egLocal": "At least 25% of the project value must be local. NREA approves this through the PV-Hub platform before work starts, and has 15 days to answer.",
+      "egFeeSmall": "The fee for the file and the measurements is 4,000 EGP. The two-way meter costs extra.",
+      "egFeeLarge": "The fee for the file and the measurements is 30,000 EGP. The two-way meter costs extra.",
+      "egStart": "Wait for the letter that allows construction. You then have six months to build.",
+      "egInspect": "Tell the distribution company when the work is finished. It compares the plant with the file. Remarks must be corrected within three weeks.",
+      "egMeter": "The company then takes power quality measurements and installs the meters. Net metering starts after that.",
+      "egMonitor": "Below 100 kW, the rules require a contract with the qualified company for remote performance monitoring, and a yearly report.",
+      "egMaintain": "From 100 kW, the rules require a maintenance contract with the qualified company after its warranty ends, and a yearly report.",
+      "aeContractor": "In Dubai, choose a consultant or contractor enrolled with DEWA. They apply for you.",
+      "aeDesign": "DEWA must approve the design. You then receive an estimate of the connection fee.",
+      "aeOther": "Other emirates have their own electricity companies and rules. We have not checked them.",
+      "aeInspect": "The contractor tells DEWA that the work is ready, then arranges the inspection, the connection agreement and the meter.",
+      "gbNotify": "An inverter of this size can be connected first and notified afterwards (G98), if it is the only generator on the site.",
+      "gbApply": "This size needs an application to the network operator before installation (G98 or G99). Wait for its approval.",
+      "gbReport": "The network operator must receive the commissioning papers within 28 days. The installer usually sends them, but the owner is responsible.",
+      "deRegister": "Register the system in the Marktstammdatenregister within one month of switching on. Without it, feed-in payments are withheld.",
+      "deBattery": "Register the battery there as a separate unit.",
+      "qualified": "All electrical work must be done by a qualified electrician. This page is not a wiring manual.",
+      "torque": "Tighten clamps and bolts to the values in the manuals of the panel and the frame, because they differ. JinkoSolar, for example, gives 16 to 20 N·m for an M8 bolt.",
+      "dry": "Do not work when the panel connections are wet, and never stand on a panel.",
+      "click": "Push the plugs together until they click, then check each one.",
+      "drawings": "Wire the strings as in the table and the single-line diagram on this page.",
+      "tests": "Ask for these tests: earth continuity, polarity, voltage and current of every string, insulation resistance, and the safety functions. They are listed in IEC 62446-1.",
+      "expected": "A string of {{panels}} panels should show about {{volts}} with no load, in full sun at a cell temperature of 25 °C. Hot panels show less.",
+      "papers": "Keep the test report, the datasheets, the final drawings and the warranties together.",
+      "wait": "Do not run the system connected to the grid until the electricity company allows it.",
+      "compare": "Compare the energy it makes with this estimate, about {{kwh}} in the first year. A large gap can mean dirt, shade or a fault.",
+      "clean": "Clean the glass with plain water early in the morning or late in the afternoon, without chemicals. Do not touch a panel with broken glass."
+    },
+    "safety": {
+      "title": "Solar cables can kill. Read this first.",
+      "who": "Only a qualified electrician may open the inverter or touch the wiring.",
+      "live": "Strings are live whenever there is light, up to {{volts}} in this design.",
+      "liveWhy": "Switching off the inverter or opening an isolator does not change this: the panels and their cables keep their voltage. Touching a live DC cable can kill.",
+      "load": "Never pull a solar plug apart while current is flowing.",
+      "loadWhy": "It can cause an electric arc and a shock.",
+      "order": "This is the order SMA gives for making its inverters safe to work on:",
+      "breaker": "Switch off the AC breaker and lock it, so that nobody can switch it on again.",
+      "switch": "Turn the DC switch of the inverter to off, and lock it where required.",
+      "lights": "Wait until all lights on the inverter are out.",
+      "clamp": "Measure with a current clamp that no current flows in the DC cables.",
+      "unplug": "Only then release the DC plugs.",
+      "prove": "Prove that the inverter inputs and the AC terminals are dead, with a meter rated for at least 1,000 V DC.",
+      "after": "The unplugged ends that come from the panels are still live.",
+      "manual": "Another inverter may need other steps or a longer wait. Follow the manual of the one you install."
     }
   }
 }

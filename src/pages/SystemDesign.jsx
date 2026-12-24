@@ -7,6 +7,7 @@ import Checks from '../components/result/Checks.jsx'
 import Details from '../components/result/Details.jsx'
 import Energy from '../components/result/Energy.jsx'
 import Money from '../components/result/Money.jsx'
+import NextSteps from '../components/result/NextSteps.jsx'
 import Options from '../components/result/Options.jsx'
 import Status from '../components/result/Status.jsx'
 import Summary from '../components/result/Summary.jsx'
@@ -18,7 +19,7 @@ import { saveReport } from '../lib/supabase'
 import { useViewedDesign } from '../lib/useViewedDesign.js'
 import styles from '../components/result/result.module.css'
 
-const PARTS = ['options', 'energy', 'checks', 'assumptions', 'money', 'details']
+const PARTS = ['options', 'energy', 'checks', 'assumptions', 'money', 'details', 'next']
 
 function Actions({ kind, answers, design, user }) {
   const { t } = useTranslation()
@@ -91,6 +92,7 @@ export default function SystemDesign({ user }) {
       <Assumptions design={design}><TryPanel answers={answers} update={update} failed={failed} /></Assumptions>
       <Money design={design} />
       <Details design={design} name={answers.name} />
+      <NextSteps design={design} />
       {status === 'loading' && <p className={styles.updating} role="status">{t('result.updating')}</p>}
     </main>
   )

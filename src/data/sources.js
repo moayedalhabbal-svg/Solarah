@@ -54,6 +54,15 @@ export const SOURCES = Object.freeze({
   alfanarLv: src('alfanar LV Power Cables catalogue, CU/XLPE/PVC table p. 43, derating table C.2', 'https://www.alfanar.com/catalogs/cables_wires/LV_power_cables.pdf', 2026),
   weidmullerFuse: src('Weidmüller PV Fact Sheet 03, DC fuses (quoting IEC 62548:2016)', 'https://www.bimblesolar.com/docs/03_PV-Fact-Sheet-CB-Fuses_EN.pdf', 2023),
   jordanKurtz: src('Jordan and Kurtz, Photovoltaic Degradation Rates: An Analytical Review', 'https://research-hub.nrel.gov/en/publications/photovoltaic-degradation-rates-an-analytical-review-2/', 2013),
+  smaIsolation: src('SMA operating manual, Disconnecting the Inverter from Voltage Sources', 'https://manuals.sma.de/STP50-40/en-US/489941643.html', 2026),
+  smaSafety: src('SMA operating manual, Important Safety Information', 'https://manuals.sma.de/STP50-40/en-US/388638859.html', 2026),
+  smaPeople: src('SMA operating manual, Target Group', 'https://manuals.sma.de/STP50-40/en-US/535576587.html', 2026),
+  jinkoManual: src('JinkoSolar, Photovoltaic Module Installation Manual, edition 03/2021', 'https://www.jinkosolar.com/uploads/604b2316/TUV%20Manual%20IEC2005%20(2021.03&ef&bc&89.pdf', 2021),
+  trinaManual: src('Trina Solar, Installation Manual, IEC and UL version, July 2017', 'https://cdn.shopify.com/s/files/1/0079/6003/5417/files/Trina-Solar-Panel-Installation-Manual-IEC-UL-July-2017-EN.pdf', 2017),
+  iec62446: src('IEC 62446-1, contents page: tests and documents for grid-connected PV', 'https://www.vde-verlag.de/iec-normen/preview-pdf/info_iec62446-1{ed1.0}b.pdf', 2016),
+  dewaProcess: src('DEWA, solar connection process', 'https://www.dewa.gov.ae/en/consumer/solar-community/connection-process', 2026),
+  walesGrid: src('Welsh Government, Connecting on-site generation to the grid: technical note', 'https://www.gov.wales/node/76706', 2026),
+  mastr: src('Verbraucherzentrale, Marktstammdatenregister', 'https://www.verbraucherzentrale.de/wissen/energie/erneuerbare-energien/marktstammdatenregister-besitzer-muessen-solaranlagen-und-co-anmelden-33124', 2026),
   cecModules: src('CEC module library distributed with NREL SAM', 'https://github.com/NREL/SAM/blob/develop/deploy/libraries/CEC%20Modules.csv', 2026),
 })
 

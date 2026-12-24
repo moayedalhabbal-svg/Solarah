@@ -105,3 +105,20 @@
   .paper svg { width: 100%; height: auto; max-height: 250mm; }
 }
 .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 4px 28px; margin: 0 0 24px; align-items: start; }
+.road { list-style: none; counter-reset: step; padding: 0; margin: 0; }
+.road > li { counter-increment: step; padding: 0 0 6px; }
+.road h3 { display: flex; gap: 10px; align-items: baseline; margin: 20px 0 6px; }
+.road h3::before { content: counter(step); min-width: 1.2em; color: var(--amber); }
+.road ul { margin: 0; padding-inline-start: 44px; }
+.road ul li { font-size: 15px; line-height: 1.65; margin-bottom: 6px; max-width: 50em; }
+.cited { display: block; font-size: 13px; line-height: 1.5; color: var(--text-2); }
+.cited a { text-decoration: underline; }
+.safety { margin: 0 0 8px; padding: 18px 20px; border: 1px solid var(--danger); border-radius: var(--radius); break-inside: avoid; }
+.section .safety h3 { display: flex; gap: 10px; align-items: center; margin: 0 0 10px; }
+.safety h3 svg { color: var(--danger); flex-shrink: 0; }
+.safety p { font-size: 15px; margin: 0 0 12px; max-width: 50em; }
+.safety ol { margin: 0 0 12px; padding-inline-start: 24px; font-size: 15px; line-height: 1.65; }
+.safety p:last-child { margin: 0; }
+.option { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; font-size: 15px; cursor: pointer; }
+.option input { width: 18px; height: 18px; accent-color: var(--amber); }
+.paper[data-dark] { background: var(--surface-0); }

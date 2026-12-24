@@ -13,6 +13,7 @@ import Checks from '../result/Checks.jsx'
 import Details from '../result/Details.jsx'
 import Energy from '../result/Energy.jsx'
 import Money from '../result/Money.jsx'
+import NextSteps from '../result/NextSteps.jsx'
 import Options from '../result/Options.jsx'
 import Summary from '../result/Summary.jsx'
 
@@ -31,7 +32,7 @@ beforeAll(async () => {
 const draw = (design, lng) => renderToStaticMarkup(
   <I18nextProvider i18n={languages[lng]}>
     <Summary design={design} /><Options design={design} /><Energy design={design} print /><Checks design={design} />
-    <Money design={design} print /><Details design={design} name="Test" print /><Assumptions design={design} />
+    <Money design={design} print /><Details design={design} name="Test" print /><Assumptions design={design} /><NextSteps design={design} />
   </I18nextProvider>,
 )
 
