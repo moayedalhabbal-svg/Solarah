@@ -48,6 +48,8 @@ export async function resetPassword(email) {
   return { data, error }
 }
 
+export const setPassword = password => supabase.auth.updateUser({ password })
+
 export async function signOut() {
   const { error } = await supabase.auth.signOut()
   return { error }

@@ -64,6 +64,8 @@ function Spinner() {
 export default function App() {
   const [user, setUser] = useState(null)
   const [authLoading, setAuthLoading] = useState(true)
+  // True after a password reset link is opened, until a new password is chosen.
+  const [recovering, setRecovering] = useState(false)
   const location = useLocation()
 
   useEffect(() => {
@@ -73,7 +75,8 @@ export default function App() {
       setAuthLoading(false)
     })
     // Listen for auth state changes
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'PASSWORD_RECOVERY') setRecovering(true)
       const u = session?.user || null
       setUser(u)
       setAuthLoading(false)
@@ -103,7 +106,7 @@ export default function App() {
           <Route path="/calculator"  element={<Calculator />} />
           <Route path="/engineers"   element={<Engineers user={user} />} />
           <Route path="/products"    element={<Products />} />
-          <Route path="/login"       element={<Auth onAuth={setUser} />} />
+          <Route path="/login"       element={<Auth onAuth={setUser} recovering={recovering} onRecovered={() => setRecovering(false)} />} />
           <Route path="/updates"     element={<Updates />} />
           <Route path="/waitlist"    element={<Navigate to="/updates" replace />} />
           <Route path="/privacy"     element={<Legal page="privacy" />} />
