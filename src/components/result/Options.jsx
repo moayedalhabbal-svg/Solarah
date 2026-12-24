@@ -17,7 +17,7 @@ export default function Options({ design }) {
   const o = key => t(`result.options.${key}`)
   const columns = [o('option'), o('battery'), o('cost'), ...(saves ? [o('saving'), o('payback'), o('npv')] : []), o('covered'), o('why')]
   const rows = list.map((x, i) => [
-    <>{i === 0 && <span className={styles.tag}>{o('chosen')}</span>}{f.kwp(x.pvPowerKw)}, {f.panels(x.panelCount)}</>,
+    <>{i === 0 && <span className={styles.tag}>{o('chosen')}</span>}{f.list([f.kwp(x.pvPowerKw), f.panels(x.panelCount)])}</>,
     x.batteryKwh ? f.kwh(x.batteryKwh) : o('noBattery'), money(x.capex),
     ...(saves ? [money(x.annualSaving), f.years(x.simplePaybackYears), money(x.npv)] : []),
     f.percent(offGrid ? x.servedShare : x.selfSufficiency, offGrid ? 1 : 0), t(`result.options.reasons.${x.reason}`),

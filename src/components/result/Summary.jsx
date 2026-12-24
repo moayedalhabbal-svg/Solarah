@@ -9,7 +9,7 @@ export default function Summary({ design }) {
   const f = useFormat()
   const { finance: m, energy, range, emissions, offGrid } = design
   const money = value => f.money(value, m.currency)
-  const between = (low, high) => t('result.range', { low, high })
+  const between = (low, high) => (low === high ? t('result.rangeSame') : t('result.range', { low, high }))
   const [sentence, ...verdict] = verdictLines(design, t, f)
   const saves = m.annualSaving !== null
   const stats = [

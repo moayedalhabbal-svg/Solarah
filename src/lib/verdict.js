@@ -4,7 +4,8 @@ const EVEN = 0.01
 /** The recommendation in plain sentences. The first says what, the rest say whether it pays. */
 export function verdictLines(design, t, f) {
   const { finance: m, verdict, offGrid, inverter, array, battery, pvPowerKw, panelCount, systemType } = design
-  const lines = [t(`result.sentence.${systemType}`, { panels: f.panels(panelCount), kwp: f.kwp(pvPowerKw), inverter: f.kw(inverter.acPowerKw), battery: f.kwh(battery?.usableKwh) })]
+  // "We suggest" would be wrong for a design that loses money.
+  const lines = [t(`result.${verdict.pays === false ? 'best' : 'sentence'}.${systemType}`, { panels: f.panels(panelCount), kwp: f.kwp(pvPowerKw), inverter: f.kw(inverter.acPowerKw), battery: f.kwh(battery?.usableKwh) })]
   const values = { payback: f.years(m.simplePaybackYears), npv: f.money(Math.abs(m.npv), m.currency), years: m.years, rate: f.percent(m.discountRate, 1), irr: f.percent(m.irr, 1) }
   if (offGrid) lines.push(t('result.verdict.offGrid', { share: f.percent(offGrid.servedShare, 1), lcoe: f.price(m.lcoePerKwh, m.currency) }))
   if (verdict.generatorAdvised) lines.push(t('result.verdict.generator', { target: f.percent(offGrid.target) }))

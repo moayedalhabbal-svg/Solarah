@@ -149,7 +149,7 @@ export default function Engineers({ user }) {
               <span className={styles.personName}>{person.name}</span>
               <span>{[person.role, person.region].filter(Boolean).join(' · ')}</span>
               {person.licence_body && <span>{t('review.licensedBy', { body: person.licence_body })}</span>}
-              {person.languages?.length > 0 && <span>{person.languages.join(', ')}</span>}
+              {person.languages?.length > 0 && <span>{person.languages.join(' · ')}</span>}
               {/^https?:\/\//.test(person.profile_url || '') && <a href={person.profile_url} target="_blank" rel="noopener noreferrer">{t('review.profile')}</a>}
             </div>
           ))}
