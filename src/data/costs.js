@@ -58,8 +58,11 @@ export const COST_ASSUMPTIONS = Object.freeze({
 })
 
 // One-time utility fees for connecting solar, in local currency.
-const EGYPT_FEES = record(7000, 'EGP', 'egypteraCirc4', 'medium', 'Net metering file fee of 4,000 plus 3,000 to re-measure the meter, up to 500 kW. The meter itself and larger grid studies cost extra.')
-export const connectionFee = ({ code }) => (code === 'EG' ? EGYPT_FEES : null)
+// The circular also lists 3,000 or 5,000 EGP for repeating a measurement, due only if the first one fails.
+const EGYPT_FEE_LIMIT_KW = 500
+const egyptFee = (value, note) => record(value, 'EGP', 'egypteraCirc4', 'high', `Fee for studying the technical file and measurements, ${note}. The two-way meter costs extra.`)
+const EGYPT_FEES = Object.freeze({ small: egyptFee(4000, 'up to 500 kW'), large: egyptFee(30000, 'above 500 kW') })
+export const connectionFee = ({ code }, acPowerKw) => (code === 'EG' ? EGYPT_FEES[acPowerKw > EGYPT_FEE_LIMIT_KW ? 'large' : 'small'] : null)
 
 const MIN_QUOTES = 3
 const median = sorted => {

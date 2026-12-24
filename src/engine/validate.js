@@ -73,6 +73,7 @@ export function normalise(raw) {
       phases: raw.phases ?? (sector === 'residential' ? 1 : 3),
       module: MODULES.find(m => m.id === raw.moduleId) ?? MODULES[0],
       roof: roof && { type, widthM: roof.widthM, depthM: roof.depthM, setbackM: fill(roof.setbackM, 0.5, 'setback') },
+      surface: type,
       mounting: type === 'pitched' ? 'roof' : 'open',
       // On a flat roof null means "the best tilt", which is a result rather than a guess.
       tiltDeg: type === 'pitched' ? fill(raw.tiltDeg, DEFAULT_PITCH_DEG, 'roofPitch') : raw.tiltDeg ?? null,

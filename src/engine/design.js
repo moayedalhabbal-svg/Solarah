@@ -59,11 +59,11 @@ function prepare(inputs, { resource, date, rates = RATES, quotes = INSTALLER_QUO
   }
 }
 
-function costs(ctx, { pvPowerKw, battery }, level) {
+function costs(ctx, { pvPowerKw, battery, choice }, level) {
   const local = (record, currency) => convert(record.value, currency, ctx.currency, ctx.rates)
   const perKw = pvCostPerKw(ctx.country, ctx.sector, pvPowerKw, ctx.quotes)
   const perKwh = batteryCostPerKwh(ctx.country)
-  const fee = ctx.offGrid ? null : connectionFee(ctx.country)
+  const fee = ctx.offGrid ? null : connectionFee(ctx.country, choice.acPowerKw)
   const pvCost = pvPowerKw * local(perKw[level], perKw.currency)
   const batteryCost = battery ? battery.usableKwh * local(perKwh[level], perKwh.currency) : 0
   return {
@@ -284,7 +284,7 @@ function describe(ctx, chosen, set) {
     pvPowerKw: system.pvPowerKw, panelCount: system.panelCount, module,
     array: {
       requestedPanels: ctx.panelCount,
-      tiltDeg: ctx.tiltDeg, azimuthDeg: ctx.azimuthDeg, mounting: ctx.mounting, areaM2: system.panelCount * module.lengthM * module.widthM,
+      tiltDeg: ctx.tiltDeg, azimuthDeg: ctx.azimuthDeg, mounting: ctx.mounting, surface: ctx.surface, areaM2: system.panelCount * module.lengthM * module.widthM,
       weightKg: system.panelCount * module.weightKg, roof: ctx.roof, fit: ctx.fit, roofLimited, panels: ctx.fit ? placePanels(ctx.fit, ctx.roof, system.panelCount) : [],
     },
     inverter: { model: choice.inverter, units: choice.units, acPowerKw: choice.acPowerKw, dcAcRatio: choice.dcAcRatio, ratioReason: choice.ratioReason, layouts: choice.layouts, coldVocV, hotVmpV },

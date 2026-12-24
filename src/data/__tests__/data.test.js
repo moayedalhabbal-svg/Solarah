@@ -6,7 +6,7 @@ import { TARIFFS } from '../tariffs.js'
 import { RATES, convert } from '../currency.js'
 import { GRID_EMISSIONS } from '../emissions.js'
 import { EXPORT_RULES, exportRuleFor } from '../exportRules.js'
-import { batteryCostPerKwh, pvCostPerKw } from '../costs.js'
+import { batteryCostPerKwh, connectionFee, pvCostPerKw } from '../costs.js'
 import { BATTERIES, INVERTERS, MODULES } from '../equipment.js'
 import { CITIES, nearestCity, searchCities } from '../cities.js'
 import { BUSINESS_TYPES, SHIFT_PATTERNS, businessShape, homeShape, shiftShape } from '../loadProfiles.js'
@@ -50,6 +50,14 @@ describe('countries', () => {
   })
   it('each except OTHER has grid emissions', () => {
     for (const code of codes.filter(c => c !== 'OTHER')) expect(GRID_EMISSIONS[code].value).toBeGreaterThan(0)
+  })
+})
+
+describe('connection fee', () => {
+  it('follows EgyptERA circular 4 of 2026, article 4', () => {
+    expect(connectionFee({ code: 'EG' }, 500).value).toBe(4000)
+    expect(connectionFee({ code: 'EG' }, 501).value).toBe(30000)
+    expect(connectionFee({ code: 'DE' }, 5)).toBeNull()
   })
 })
 
