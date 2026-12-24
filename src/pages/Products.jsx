@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { ExternalLink } from 'lucide-react'
+import { DemoProducts } from '../components/Demo.jsx'
 import { DataTable, Section } from '../components/result/Parts.jsx'
+import { SHOW_DEMO } from '../data/demo.js'
 import { BATTERIES, INVERTERS, MODULES } from '../data/equipment.js'
 import { useFormat } from '../lib/format.js'
 import { logProductClick } from '../lib/supabase'
@@ -53,6 +55,7 @@ export default function Products() {
             rows={list.map(p => [<bdi key="m">{p.maker} {p.model}</bdi>, ...Object.values(columns).map(show => show(p, f, t)), <Datasheet key="d" product={p} />])} />
         </Section>
       ))}
+      {SHOW_DEMO && <Section id="demo" title={t('demo.productsTitle')}><DemoProducts /></Section>}
     </main>
   )
 }

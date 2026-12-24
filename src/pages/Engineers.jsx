@@ -3,6 +3,8 @@ import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { getVerifiedEngineers, submitEngineerApplication, submitReviewRequest } from '../lib/supabase'
 import { Field } from '../components/form/Fields.jsx'
+import { DemoEngineers } from '../components/Demo.jsx'
+import { SHOW_DEMO } from '../data/demo.js'
 import { isEmail } from '../lib/email.js'
 import styles from '../styles/page.module.css'
 
@@ -153,6 +155,13 @@ export default function Engineers({ user }) {
               {/^https?:\/\//.test(person.profile_url || '') && <a href={person.profile_url} target="_blank" rel="noopener noreferrer">{t('review.profile')}</a>}
             </div>
           ))}
+        </section>
+      )}
+
+      {SHOW_DEMO && engineers.length === 0 && (
+        <section>
+          <h2>{t('demo.engineersTitle')}</h2>
+          <DemoEngineers />
         </section>
       )}
 
