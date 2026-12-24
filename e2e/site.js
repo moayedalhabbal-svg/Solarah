@@ -43,12 +43,14 @@ export async function pretendSupabase(context, answers = {}) {
 export const test = base.extend({
   lang: ['en', { option: true }],
   replies: [{}, { option: true }],
+  /** Text of the one browser error that a test causes on purpose. */
+  expected: ['', { option: true }],
   store: async ({ context, replies }, provide) => provide(await pretendSupabase(context, replies)),
   t: async ({ lang }, provide) => provide(words[lang]),
-  page: async ({ page, context, lang, store: _store }, provide) => {
+  page: async ({ page, context, lang, expected, store: _store }, provide) => {
     const problems = []
     page.on('pageerror', e => problems.push(e.message))
-    page.on('console', m => { if (['error', 'warning'].includes(m.type()) && !/Failed to load resource/.test(m.text())) problems.push(m.text().slice(0, 300)) })
+    page.on('console', m => { if (['error', 'warning'].includes(m.type()) && !/Failed to load resource/.test(m.text()) && !(expected && m.text().includes(expected))) problems.push(m.text().slice(0, 300)) })
     await context.addInitScript(l => localStorage.setItem('solarah-lang', l), lang)
     await provide(page)
     expect(problems).toEqual([])
