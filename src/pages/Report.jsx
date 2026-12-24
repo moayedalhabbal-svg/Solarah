@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ArrowLeft, Printer } from 'lucide-react'
 import Assumptions from '../components/result/Assumptions.jsx'
@@ -23,6 +23,7 @@ export default function Report() {
   const { t, i18n } = useTranslation()
   const f = useFormat()
   const navigate = useNavigate()
+  const { key, search } = useLocation()
   const view = useViewedDesign()
   const { answers, design } = view
   const place = answers && siteName(answers, t, i18n.language)
@@ -34,6 +35,7 @@ export default function Report() {
     return () => { document.title = before }
   }, [answers?.name, place, t])
 
+  // Opened straight from a link there is no page to go back to, so "back" leads to the design.
   if (!design) return <Status {...view} />
   const fields = [
     ['project', answers.name], ['place', t('result.at', { place, sector: t(`form.sectors.${design.site.sector}`) })],
@@ -43,7 +45,7 @@ export default function Report() {
   return (
     <div className={styles.sheet}>
       <div className={styles.bar}>
-        <button type="button" className={result.button} onClick={() => navigate(-1)}><ArrowLeft size={16} aria-hidden="true" className="flip" /> {t('result.reportBack')}</button>
+        <button type="button" className={result.button} onClick={() => (key === 'default' ? navigate(`/system-design${search}`) : navigate(-1))}><ArrowLeft size={16} aria-hidden="true" className="flip" /> {t('result.reportBack')}</button>
         <button type="button" className="btn-primary" onClick={() => window.print()}><Printer size={16} aria-hidden="true" /> {t('result.reportPrint')}</button>
         <p>{t('result.reportHow')}</p>
       </div>

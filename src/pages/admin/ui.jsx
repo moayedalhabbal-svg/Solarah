@@ -23,12 +23,15 @@ export function ErrorNote({ children }) {
   return <p role="alert" className={`${styles.card} ${styles.danger} ${styles.bad}`}>{children}</p>
 }
 
+const ROW_LIMIT = 1000 // the most rows Supabase returns for one query
+
 // Shows loading, failure and empty states before the content.
 export function Loaded({ state, empty, children }) {
   if (state.loading) return <p className={styles.label} role="status">Loading…</p>
   if (state.error) return <ErrorNote>Could not load this from the database: {state.error}</ErrorNote>
   if (empty && state.data?.length === 0) return <p className={styles.label}>{empty}</p>
-  return children(state.data)
+  if (state.data?.length !== ROW_LIMIT) return children(state.data)
+  return <><p className={styles.label} role="status">Only {ROW_LIMIT} rows are shown and counted here, because the database sends no more at once.</p>{children(state.data)}</>
 }
 
 export function Table({ head, rows }) {

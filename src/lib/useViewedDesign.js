@@ -18,12 +18,13 @@ export function useViewedDesign() {
   const kind = link ? 'shared' : passed ? state.kind ?? 'saved' : 'own'
   const opened = useMemo(() => (link ? decodeAnswers(link) : passed ? acceptAnswers(passed) : null), [link, passed])
   const [changes, setChanges] = useState(null)
-  useEffect(() => { setChanges(null) }, [opened])
   const answers = useMemo(() => (kind === 'own' ? own : opened && { ...opened, ...changes }), [kind, own, opened, changes])
   const update = useCallback(change => (kind === 'own' ? updateOwn(change) : setChanges(c => ({ ...c, ...change }))), [kind, updateOwn])
 
   const problem = !answers ? 'badLink' : kind === 'own' && !answers.place ? 'none' : firstBadStep(answers) ? 'unfinished' : null
   const started = useRef(false)
+  // Another opened design starts afresh, so the one before is never shown under its name.
+  useEffect(() => { setChanges(null); started.current = false }, [opened])
   useEffect(() => {
     if (problem || calculatedFrom === answers) { started.current = true; return }
     // The first calculation starts at once. Later ones wait for a pause in typing.

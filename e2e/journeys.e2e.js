@@ -1,4 +1,6 @@
-import { choose, expect, figures, fill, next, placeStep, result, signedIn, test, USER } from './site.js'
+import { CITIES } from '../src/data/cities.js'
+import { DEFAULT_ANSWERS, encodeAnswers, placeFromCity } from '../src/lib/answers.js'
+import { choose, expect, figures, fill, next, placeStep, result, session, signedIn, test, USER } from './site.js'
 
 test('a beginner designs a home from a monthly bill', async ({ page, t }) => {
   await page.goto('/calculator')
@@ -117,6 +119,27 @@ test('a shared link shows the same design to someone else', async ({ page, t, br
   await other.close()
 })
 
+test.describe('a shared design', () => {
+  test.use({ replies: { '/auth/v1/token': [session()] } })
+  test('is still there after "back" from its report and after signing in', async ({ page, t }) => {
+    const answers = { ...DEFAULT_ANSWERS, name: 'Shared home', place: placeFromCity(CITIES.find(c => c.id === 'cairo')), country: 'EG', bill: '1500' }
+    const link = `/system-design?d=${encodeAnswers(answers)}`
+    await page.goto(link.replace('system-design', 'report'))
+    await page.getByRole('button', { name: t.result.reportBack }).click()
+    await result(page)
+    await expect(page).toHaveURL(link)
+    const shared = await figures(page)
+    await page.getByRole('link', { name: t.result.signIn }).click()
+    await fill(page, t.auth.email, USER.email)
+    await fill(page, t.auth.password, 'a long password')
+    await next(page)
+    await result(page)
+    await expect(page.getByText(t.result.sharedNote)).toBeVisible()
+    await expect(page.getByRole('button', { name: t.result.save })).toBeVisible()
+    expect(await figures(page)).toEqual(shared)
+  })
+})
+
 test('the printed report shows the same figures as the screen', async ({ page, t }) => {
   const screen = await home(page, t)
   await page.getByRole('link', { name: t.result.report, exact: true }).click()
@@ -155,7 +178,6 @@ test.describe('accounts', () => {
 })
 
 test('a reset link leads to a place to choose the new password', async ({ page, t, store }) => {
-  const { session } = await import('./site.js')
   const s = session()
   await page.goto(`/login#access_token=${s.access_token}&refresh_token=r&expires_in=3600&token_type=bearer&type=recovery`)
   await expect(page.getByRole('heading', { name: t.auth.title.newPassword })).toBeVisible()

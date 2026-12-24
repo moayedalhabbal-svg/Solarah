@@ -31,8 +31,9 @@ function Actions({ kind, answers, design, user }) {
   useEffect(() => { setCopied(null); setSaving('idle') }, [answers])
   const opened = kind !== 'own'
 
+  const path = () => `/system-design?d=${encodeAnswers(answers)}`
   const share = async () => {
-    const link = `${window.location.origin}/system-design?d=${encodeAnswers(answers)}`
+    const link = window.location.origin + path()
     const ok = await navigator.clipboard?.writeText(link).then(() => true, () => false)
     setCopied({ ok: Boolean(ok), link })
   }
@@ -51,7 +52,7 @@ function Actions({ kind, answers, design, user }) {
         <button type="button" className={styles.button} onClick={share}><LinkIcon size={16} aria-hidden="true" /> {t('result.share')}</button>
         {user ? (
           <button type="button" className={styles.button} onClick={save} disabled={saving === 'busy' || saving === 'done'}><Save size={16} aria-hidden="true" /> {t(`result.${{ idle: 'save', failed: 'save', busy: 'saving', done: 'saved' }[saving]}`)}</button>
-        ) : <Link className={styles.button} to="/login" state={{ returnUrl: '/system-design' }}><Save size={16} aria-hidden="true" /> {t('result.signIn')}</Link>}
+        ) : <Link className={styles.button} to="/login" state={{ returnUrl: opened ? path() : '/system-design' }}><Save size={16} aria-hidden="true" /> {t('result.signIn')}</Link>}
         <Link className={styles.button} to="/engineers" state={{ designInputs: forSharing(answers) }}><UserCheck size={16} aria-hidden="true" /> {t('result.review')}</Link>
       </div>
       <div role="status">
