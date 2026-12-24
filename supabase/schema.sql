@@ -216,12 +216,8 @@ create policy "Admins can delete engineers"
   on engineers for delete
   using (is_admin());
 
--- Seed sample engineers
-insert into engineers (id, name, role, avatar_initials, rating, review_count, tags, region) values
-  ('sara',  'Sara Mansour',  'MSc Energy Eng. · Cairo',       'SM', 4.9, 87,  array['Residential PV','Battery systems','Arabic/English'], 'North Africa / Middle East'),
-  ('karim', 'Karim Nasser',  'PE · Off-grid specialist',      'KN', 4.8, 124, array['Off-grid','Hybrid systems','Commercial'],            'North Africa / Middle East'),
-  ('lena',  'Lena Vasquez',  'MEng · Europe & Latin America', 'LV', 4.7, 61,  array['Grid-tied','ROI analysis','Spanish/English'],        'Latin America'),
-  ('david', 'David Owusu',   'BEng · Sub-Saharan Africa',     'DO', 4.9, 53,  array['Rural systems','Budget builds','French/English'],    'Sub-Saharan Africa');
+-- No sample people are added. Real engineers are added by an admin after checks;
+-- see migrations/20261224000000_design_reviews.sql.
 
 
 -- ══════════════════════════════════════════════════════════════════════

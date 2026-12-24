@@ -1,11 +1,9 @@
 // ════════════════════════════════════════════════════════════════════════
 // SOLARAH — Email Notification Service (Supabase Edge Function)
 // ════════════════════════════════════════════════════════════════════════
-// Sends transactional emails via Resend. Handles 4 email types:
-//   1. waitlist_welcome   — when someone joins the waitlist
-//   2. booking_confirmation — sent to user after booking
-//   3. booking_engineer_notify — sent to engineer after booking
-//   4. report_saved       — when user saves their first report
+// Sends transactional emails via Resend. Handles 2 email types:
+//   1. waitlist_welcome — after someone signs up for product updates
+//   2. report_saved     — after a user saves their first report
 // ════════════════════════════════════════════════════════════════════════
 
 import {
@@ -19,13 +17,14 @@ import {
 const RESEND_URL = 'https://api.resend.com/emails'
 const EMAIL_TYPES = new Set([
   'waitlist_welcome',
-  'booking_confirmation',
-  'booking_engineer_notify',
   'report_saved',
 ])
 
 // Using Resend default sender (no custom domain)
 const FROM_EMAIL = 'Solarah <onboarding@resend.dev>'
+
+// Keep the default the same as SITE_URL in src/config/site.js.
+const SITE_URL = Deno.env.get('SITE_URL') || 'https://solarah-five.vercel.app'
 
 // ── Brand colors ───────────────────────────────────────────────────────
 const NAVY = '#0B1F3A'
@@ -69,41 +68,7 @@ function validateData(type: string, value: unknown): value is Record<string, any
   const data = value as Record<string, unknown>
 
   if (type === 'waitlist_welcome') {
-    return hasOnlyKeys(data, ['name', 'position'])
-      && isText(data.name, 100)
-      && typeof data.position === 'number'
-      && Number.isInteger(data.position)
-      && data.position > 0
-  }
-  if (type === 'booking_confirmation') {
-    return hasOnlyKeys(data, [
-      'userName', 'engineerName', 'engineerRole', 'date', 'time', 'bookingRef',
-      'systemKW', 'panels', 'batteryKWh', 'notes',
-    ])
-      && isText(data.userName, 100)
-      && isText(data.engineerName, 100)
-      && (data.engineerRole === '' || isText(data.engineerRole, 120))
-      && typeof data.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(data.date)
-      && typeof data.time === 'string' && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(data.time)
-      && isText(data.bookingRef, 40)
-      && isFiniteNonNegative(data.systemKW)
-      && typeof data.panels === 'number' && Number.isInteger(data.panels) && data.panels >= 0
-      && isFiniteNonNegative(data.batteryKWh)
-      && (data.notes === '' || (typeof data.notes === 'string' && data.notes.length <= 2000))
-  }
-  if (type === 'booking_engineer_notify') {
-    return hasOnlyKeys(data, [
-      'engineerName', 'userName', 'date', 'time', 'systemKW', 'panels',
-      'batteryKWh', 'notes',
-    ])
-      && isText(data.engineerName, 100)
-      && isText(data.userName, 100)
-      && typeof data.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(data.date)
-      && typeof data.time === 'string' && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(data.time)
-      && isFiniteNonNegative(data.systemKW)
-      && typeof data.panels === 'number' && Number.isInteger(data.panels) && data.panels >= 0
-      && isFiniteNonNegative(data.batteryKWh)
-      && (data.notes === '' || (typeof data.notes === 'string' && data.notes.length <= 2000))
+    return hasOnlyKeys(data, ['name']) && isText(data.name, 100)
   }
   if (type === 'report_saved') {
     return hasOnlyKeys(data, ['name', 'systemKW', 'batteryKWh', 'cost', 'payback', 'currency'])
@@ -117,7 +82,7 @@ function validateData(type: string, value: unknown): value is Record<string, any
   return false
 }
 
-async function authenticatedUser(req: Request): Promise<{ id: string; email: string; admin: boolean } | null> {
+async function authenticatedUser(req: Request): Promise<{ id: string; email: string } | null> {
   const authorization = req.headers.get('authorization') || ''
   if (!/^Bearer\s+\S+$/i.test(authorization)) return null
 
@@ -132,20 +97,7 @@ async function authenticatedUser(req: Request): Promise<{ id: string; email: str
   const user = await response.json()
   if (typeof user?.id !== 'string' || !isEmail(user.email)) return null
 
-  const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
-  if (!serviceRoleKey) throw new Error('Supabase service-role configuration is unavailable')
-  const profileResponse = await fetch(
-    `${supabaseUrl}/rest/v1/profiles?select=role&id=eq.${encodeURIComponent(user.id)}`,
-    {
-      headers: {
-        apikey: serviceRoleKey,
-        Authorization: `Bearer ${serviceRoleKey}`,
-      },
-    },
-  )
-  if (!profileResponse.ok) throw new Error('Could not verify user role')
-  const profiles = await profileResponse.json()
-  return { id: user.id, email: user.email, admin: profiles[0]?.role === 'admin' }
+  return { id: user.id, email: user.email }
 }
 
 // ── Shared email wrapper ───────────────────────────────────────────────
@@ -179,76 +131,14 @@ function emailWrap(title: string, bodyHtml: string): string {
 
 // ── Email templates ────────────────────────────────────────────────────
 
-function waitlistWelcome(data: { name: string; position: number }): { subject: string; html: string } {
+function waitlistWelcome(data: { name: string }): { subject: string; html: string } {
   return {
-    subject: "You're on the Solarah waitlist ☀️",
-    html: emailWrap('Waitlist Confirmation', `
-      <p style="font-size:18px;font-weight:600;color:${AMBER};margin:0 0 16px;">Welcome, ${escapeHtml(data.name)}!</p>
-      <p>You're <strong style="color:${AMBER};">#${data.position}</strong> on the Solarah waitlist.</p>
-      <p>Here's what's coming:</p>
-      <ul style="padding-left:20px;color:rgba(255,255,255,0.8);">
-        <li>Free AI-powered solar system design for your home or business</li>
-        <li>Downloadable PDF engineering reports</li>
-        <li>Access to certified solar engineers for virtual consultations</li>
-        <li>Smart product recommendations with transparent pricing</li>
-      </ul>
-      <p>We'll send you early access as soon as Solarah launches. No spam — ever.</p>
-      <p style="color:${GRAY};font-size:12px;margin-top:24px;">You received this email because you joined the Solarah waitlist.</p>
-    `)
-  }
-}
-
-function bookingConfirmation(data: {
-  userName: string; engineerName: string; date: string; time: string;
-  bookingRef: string; engineerRole: string;
-}): { subject: string; html: string; icsAttachment: string } {
-  const dtStart = data.date.replace(/-/g, '') + 'T' + data.time.replace(':', '') + '00'
-  const hr = parseInt(data.time.split(':')[0]) + 1
-  const dtEnd = data.date.replace(/-/g, '') + 'T' + String(hr).padStart(2, '0') + data.time.split(':')[1] + '00'
-
-  const ics = [
-    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Solarah//EN',
-    'BEGIN:VEVENT',
-    `DTSTART:${dtStart}`, `DTEND:${dtEnd}`,
-    `SUMMARY:Solarah Consultation - ${data.engineerName}`,
-    `DESCRIPTION:Solar system design review with ${data.engineerName} (${data.engineerRole}). Booking ref: ${data.bookingRef}`,
-    'STATUS:CONFIRMED', 'END:VEVENT', 'END:VCALENDAR'
-  ].join('\r\n')
-
-  return {
-    subject: `Booking confirmed - ${data.engineerName} on ${data.date}`,
-    html: emailWrap('Booking Confirmation', `
-      <p style="font-size:18px;font-weight:600;color:${AMBER};margin:0 0 16px;">Booking confirmed!</p>
-      <table width="100%" cellpadding="8" cellspacing="0" style="margin:16px 0;border:1px solid rgba(255,255,255,0.08);border-radius:8px;">
-        <tr><td style="color:${GRAY};font-size:12px;width:120px;">Engineer</td><td style="color:${WHITE};font-weight:600;">${escapeHtml(data.engineerName)}</td></tr>
-        <tr><td style="color:${GRAY};font-size:12px;">Date & Time</td><td style="color:${WHITE};">${escapeHtml(data.date)} at ${escapeHtml(data.time)}</td></tr>
-        <tr><td style="color:${GRAY};font-size:12px;">Format</td><td style="color:${WHITE};">Video call · 45 minutes</td></tr>
-        <tr><td style="color:${GRAY};font-size:12px;">Booking Ref</td><td style="color:${AMBER};font-weight:600;font-family:monospace;">${escapeHtml(data.bookingRef)}</td></tr>
-        <tr><td style="color:${GRAY};font-size:12px;">Fee</td><td style="color:#27AE60;font-weight:600;">Free with Solarah report</td></tr>
-      </table>
-      <p>Your engineer has received your Solarah system report and will review it before the call.</p>
-      <p style="color:${GRAY};font-size:12px;">A calendar invite (.ics) is attached to this email.</p>
-    `),
-    icsAttachment: ics
-  }
-}
-
-function bookingEngineerNotify(data: {
-  engineerName: string; userName: string; date: string; time: string;
-  systemKW: number; panels: number; batteryKWh: number; notes: string;
-}): { subject: string; html: string } {
-  return {
-    subject: `New booking: ${data.userName} - ${data.date} at ${data.time}`,
-    html: emailWrap('New Booking', `
-      <p style="font-size:18px;font-weight:600;color:${AMBER};margin:0 0 16px;">Hi ${escapeHtml(data.engineerName)},</p>
-      <p>You have a new consultation booking on Solarah:</p>
-      <table width="100%" cellpadding="8" cellspacing="0" style="margin:16px 0;border:1px solid rgba(255,255,255,0.08);border-radius:8px;">
-        <tr><td style="color:${GRAY};font-size:12px;width:120px;">Client</td><td style="color:${WHITE};font-weight:600;">${escapeHtml(data.userName)}</td></tr>
-        <tr><td style="color:${GRAY};font-size:12px;">Date & Time</td><td style="color:${WHITE};">${escapeHtml(data.date)} at ${escapeHtml(data.time)}</td></tr>
-        <tr><td style="color:${GRAY};font-size:12px;">System</td><td style="color:${WHITE};">${data.systemKW} kWp · ${data.panels} panels · ${data.batteryKWh} kWh battery</td></tr>
-        ${data.notes ? `<tr><td style="color:${GRAY};font-size:12px;">Client notes</td><td style="color:rgba(255,255,255,0.8);font-style:italic;">"${escapeHtml(data.notes)}"</td></tr>` : ''}
-      </table>
-      <p>The client's full Solarah report is available in your dashboard.</p>
+    subject: 'You will hear about Solarah updates',
+    html: emailWrap('Updates', `
+      <p style="font-size:18px;font-weight:600;color:${AMBER};margin:0 0 16px;">Hello ${escapeHtml(data.name)},</p>
+      <p>Your email address is saved. We will write only when there is a major update.</p>
+      <p>Solarah is already live and free to use: <a href="${SITE_URL}/calculator" style="color:${AMBER};">open the calculator</a>.</p>
+      <p style="color:${GRAY};font-size:12px;margin-top:24px;">You received this because this address was entered on ${SITE_URL}. If that was not you, ignore this email.</p>
     `)
   }
 }
@@ -260,7 +150,7 @@ function reportSaved(data: {
   return {
     subject: `Your ${data.systemKW} kWp solar design is saved`,
     html: emailWrap('Report Saved', `
-      <p style="font-size:18px;font-weight:600;color:${AMBER};margin:0 0 16px;">Great news, ${escapeHtml(data.name)}!</p>
+      <p style="font-size:18px;font-weight:600;color:${AMBER};margin:0 0 16px;">Hello ${escapeHtml(data.name)},</p>
       <p>Your solar system design has been saved to your Solarah account.</p>
       <table width="100%" cellpadding="8" cellspacing="0" style="margin:16px 0;border:1px solid rgba(255,255,255,0.08);border-radius:8px;">
         <tr><td style="color:${GRAY};font-size:12px;width:140px;">System Size</td><td style="color:${WHITE};font-weight:600;">${data.systemKW} kWp</td></tr>
@@ -268,10 +158,8 @@ function reportSaved(data: {
         <tr><td style="color:${GRAY};font-size:12px;">Estimated Cost</td><td style="color:${WHITE};">${data.currency} ${data.cost.toLocaleString()}</td></tr>
         <tr><td style="color:${GRAY};font-size:12px;">Payback Period</td><td style="color:#27AE60;font-weight:600;">${data.payback == null ? 'Not recovered within 25 years at current assumptions' : `${data.payback} years`}</td></tr>
       </table>
-      <p><strong>Next step:</strong> Book a free virtual consultation with a certified Solarah engineer to confirm your design before placing any orders.</p>
-      <table cellpadding="0" cellspacing="0" style="margin:20px 0;"><tr><td style="background:${AMBER};border-radius:8px;padding:12px 28px;">
-        <a href="https://solarah.com/engineers" style="color:${NAVY};font-weight:700;text-decoration:none;font-size:14px;">Book an engineer →</a>
-      </td></tr></table>
+      <p>These are estimates. Have a qualified person check the design and your site before you buy anything.</p>
+      <p><a href="${SITE_URL}/dashboard" style="color:${AMBER};">Open your saved designs</a></p>
     `)
   }
 }
@@ -330,15 +218,11 @@ Deno.serve(async (req) => {
       to: string
       data: Record<string, any>
     }
-    let principal: { id: string; email: string; admin: boolean } | null = null
+    let principal: { id: string; email: string } | null = null
     if (type !== 'waitlist_welcome') {
       principal = await authenticatedUser(req)
       if (!principal) return jsonResponse({ error: 'Authentication required' }, 401, origin)
-      if (type === 'booking_engineer_notify' && !principal.admin) {
-        return jsonResponse({ error: 'Administrator access required' }, 403, origin)
-      }
-      if (type !== 'booking_engineer_notify'
-        && to.toLowerCase() !== principal.email.toLowerCase()) {
+      if (to.toLowerCase() !== principal.email.toLowerCase()) {
         return jsonResponse({ error: 'Recipient must match the authenticated account' }, 403, origin)
       }
     } else if (!await waitlistEntryExists(to)) {
@@ -369,31 +253,11 @@ Deno.serve(async (req) => {
     // Build the email based on type
     let subject = ''
     let html = ''
-    let icsAttachment: string | null = null
-    const emailsToSend: Array<{ to: string; subject: string; html: string; attachments?: unknown[] }> = []
+    const emailsToSend: Array<{ to: string; subject: string; html: string }> = []
 
     switch (type) {
       case 'waitlist_welcome': {
         const email = waitlistWelcome(data)
-        emailsToSend.push({ to, subject: email.subject, html: email.html })
-        break
-      }
-      case 'booking_confirmation': {
-        const userEmail = bookingConfirmation(data)
-        emailsToSend.push({
-          to,
-          subject: userEmail.subject,
-          html: userEmail.html,
-          attachments: [{
-            filename: 'solarah-booking.ics',
-            content: btoa(userEmail.icsAttachment),
-            type: 'text/calendar',
-          }]
-        })
-        break
-      }
-      case 'booking_engineer_notify': {
-        const email = bookingEngineerNotify(data)
         emailsToSend.push({ to, subject: email.subject, html: email.html })
         break
       }
@@ -417,9 +281,6 @@ Deno.serve(async (req) => {
         to: email.to,
         subject: email.subject,
         html: email.html,
-      }
-      if (email.attachments) {
-        resendBody.attachments = email.attachments
       }
 
       const res = await fetch(RESEND_URL, {
