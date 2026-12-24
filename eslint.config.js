@@ -4,7 +4,7 @@ import react from 'eslint-plugin-react'
 import reactHooks from 'eslint-plugin-react-hooks'
 
 export default [
-  { ignores: ['dist/**', 'node_modules/**', 'supabase/functions/**', '.vercel/**'] },
+  { ignores: ['dist/**', 'test-results/**', 'playwright-report/**', 'node_modules/**', 'supabase/functions/**', '.vercel/**'] },
   js.configs.recommended,
   {
     files: ['**/*.{js,jsx,mjs}'],

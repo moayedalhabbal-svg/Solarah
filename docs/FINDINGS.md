@@ -5,21 +5,24 @@ IDs A to F come from the revision brief. N items were found during Stage 0.
 
 | ID | Result at baseline | Status |
 |---|---|---|
-| A1, A2, A3, A4, A6, A7 | Reproduced | open, Stage 3 |
-| A5 | Read | open, Stage 3 |
-| B1, B2, B3, B9, B12, B13, B14, B16 | Reproduced | open, Stages 2, 3 and 5 |
-| B4, B5, B6, B7, B8, B11, B15, B17, B18, B19, B20, B21 | Read | open, Stages 2, 3 and 5 |
-| B10 | Not yet checked against datasheets | open, Stage 2 |
-| C1, C4 | Reproduced: Sydney 0.0° (true 79.6°), 24 distinct ":60" times | open, Stage 4 |
-| C2, C3, C5, C6, C7 | Read | open, Stage 4 |
+| A1, A2, A3, A4, A6, A7 | Reproduced | fixed: new engine, tests in `src/engine/__tests__` |
+| A5 | Read | fixed: new engine |
+| B1, B2, B3, B9, B12, B13, B14, B16 | Reproduced | fixed: strings, currents and products come from real datasheets; the best option is the headline |
+| B4, B5, B6, B8, B11, B15, B17, B18, B19, B20, B21 | Read | fixed: new engine, drawing and cash flow; the "AI score" is removed |
+| B7 | Read | dangerous step removed; new guide in Stage 5 |
+| B10 | Confirmed wrong | fixed: `src/data/equipment.js` is copied from the datasheets it links to |
+| C1, C4 | Reproduced: Sydney 0.0° (true 79.6°), 24 distinct ":60" times | fixed: checked against NREL SPA, see `VALIDATION.md` |
+| C2, C3, C5, C6, C7 | Read | fixed: legal clock time, one tested sun module, named correctly |
 | D1, D2, D3 | Read | fixed: booking removed, replaced by stored review requests |
 | D8 | Read | fixed: Privacy, Terms and 404 pages (legal text is a draft) |
-| D5, D6, D9, D11 | Read | open |
-| D4 | Reproduced for Arabic, curly quote and long dash | open, Stage 3 |
+| D5 | Read | fixed: links carry answers only and are recalculated |
+| D6, D9 | Read | open, Stages 6 and 9 |
+| D11 | Read | removed; sourced version in Stage 5 |
+| D4 | Reproduced for Arabic, curly quote and long dash | fixed: tested in `answers.test.js` |
 | D7 | Reproduced | fixed: `npm ci` works in a clean folder |
 | D10 | Reproduced: 5 production vulnerabilities | fixed: 0 |
 | E1, E2, E4 to E8 | Read | fixed; `claims.test.js` blocks them from returning |
-| E3 | Read | wording corrected; coordinate-based data comes in Stage 2 |
+| E3 | Read | fixed: NASA POWER data for the coordinates |
 | F | Not reproduced: the live database was not contacted | open, Stage 9 |
 
 ## New findings
@@ -44,3 +47,4 @@ IDs A to F come from the revision brief. N items were found during Stage 0.
 | N16 | Text written by the calculator was labelled as AI output whenever the AI was unavailable | wording fixed; exact label in Stage 9 |
 | N17 | The PDF prints "[non-English text omitted]" in place of the degree sign, and long values overlap on the cover | open, Stage 8 |
 | N18 | `onboarding@resend.dev` is Resend's test sender, so emails to users are not expected to arrive until a domain is verified | open, needs Mouayad |
+| N19 | "Forgot password" sent a link, but no page let the user type a new password | fixed: sign-in page asks for it after the link |

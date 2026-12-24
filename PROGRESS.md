@@ -7,7 +7,7 @@ The full brief is `SOLARAH_MASTER_PROMPT.md`, kept on disk but not committed bec
 Never push to `main`, merge, run SQL on the live database, or deploy. Push only `revision/v3`, at the end of a stage.
 
 ## Status
-**Stages 0 to 3 complete. Current stage: 4 (prove it).**
+**Stages 0 to 4 complete. Current stage: 5 (drawings and guides).**
 
 ### Done
 - Uncommitted work saved on local branch `backup/before-v3` (not pushed).
@@ -45,8 +45,16 @@ Stage 3, screens
 - Checked in Chrome at 390, 768 and 1440 px, English and Arabic, with Supabase mocked: full form, errors, live price change, share link, broken link, reload, save, reopen, admin pages, 11-page PDF. No label overlaps in any drawing.
 - `send-email` accepts any three-letter currency. Until Mouayad deploys it, the "design saved" email is refused for designs not in USD. Saving itself is not affected.
 
+Stage 4
+- `VALIDATION.md`, with tables written by `scripts/validation/build.mjs`. `scripts/validation/validation.test.js` fails if the engine and the published numbers differ.
+- Sun against NREL SPA: within 0.007° and 4 seconds, 5 places, 4 dates. Yield against pvlib on the same weather: 0 to 3% low in 10 cities.
+- Yield against PVWatts misses the 5% target in 5 of 8 cities, because the weather files differ. Performance ratio agrees within 1.1%. Nothing was tuned.
+- Sun path page rewritten on the engine's equations: legal clock time with daylight saving, solar noon peak, polar day and night, both languages.
+- Sign-in page rewritten in both languages. New: a screen to choose a new password after a reset link (N19).
+- `npm run test:e2e`: 36 Playwright tests in Chrome with an imitated Supabase. Also in CI.
+
 ### Next
-- Stage 4: `VALIDATION.md`, sun position against NOAA, sun path page, Playwright journeys.
+- Stage 5: single-line diagram checks, dark option, exported SVG files, assembly guide, roadmap.
 
 ## Decisions
 - The master prompt stays out of git: the repo is public and the prompt describes live database weaknesses.
