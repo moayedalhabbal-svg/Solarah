@@ -9,12 +9,26 @@ const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || 'your-anon-k
 export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
 
 // ── SEND EMAIL (via Edge Function) ───────────────────────────────────────────
-// Fire-and-forget — we don't want email failures to block the UI
-async function sendEmail(type, to, data) {
-  const { error } = await supabase.functions.invoke('send-email', {
-    body: { type, to, data },
-  })
-  if (error) console.warn('Email send failed (non-blocking):', error.message)
+// The server writes the text from the stored row. A failed email never blocks the page.
+async function sendEmail(body) {
+  const { error } = await supabase.functions.invoke('send-email', { body })
+  if (error) console.warn('The email was not sent:', error.message)
+}
+
+// ── ASSISTANT (via Edge Function) ─────────────────────────────────────────────
+/** Gives { text, provider, model }, or throws. */
+export async function askAssistant(question) {
+  const { data, error } = await supabase.functions.invoke('ai-proxy', { body: question })
+  if (error) throw error
+  if (!data?.text) throw new Error('The answer was empty')
+  return data
+}
+
+/** Says which of the things the assistant depends on work. */
+export async function assistantHealth() {
+  const { data, error } = await supabase.functions.invoke('ai-proxy', { method: 'GET' })
+  if (error) throw error
+  return data
 }
 
 // ── AUTH ──────────────────────────────────────────────────────────────────────
@@ -81,7 +95,7 @@ export async function subscribeToUpdates({ name, email, country }) {
     .insert([{ name, email, country: country || null }])
   // A repeated address gets the same answer, so nobody can test who is on the list.
   if (error?.code === DUPLICATE) return { error: null }
-  if (!error) sendEmail('waitlist_welcome', email, { name })
+  if (!error) sendEmail({ type: 'waitlist_welcome', to: email })
   return { error }
 }
 
@@ -107,19 +121,13 @@ export async function saveReport(userId, design, answers) {
   const { data, error } = result
   if (error) { console.error('Report save failed:', error); return { data, error } }
   // The email is a courtesy. A problem with it must not make a stored report look lost.
-  sendFirstReportEmail(userId, row).catch(e => console.warn('Report email was not sent:', e.message))
+  sendFirstReportEmail(userId).catch(e => console.warn('Report email was not sent:', e.message))
   return { data, error }
 }
 
-async function sendFirstReportEmail(userId, row) {
+async function sendFirstReportEmail(userId) {
   const { count } = await supabase.from('reports').select('*', { count: 'exact', head: true }).eq('user_id', userId)
-  if (count !== 1) return
-  const user = await getUser()
-  if (!user?.email) return
-  await sendEmail('report_saved', user.email, {
-    name: user.user_metadata?.full_name || 'there',
-    systemKW: row.system_kw, batteryKWh: row.battery_kwh, cost: row.system_cost, payback: row.payback_years, currency: row.currency,
-  })
+  if (count === 1) await sendEmail({ type: 'report_saved' })
 }
 
 export async function getUserReports(userId) {

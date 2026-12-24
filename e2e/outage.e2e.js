@@ -20,7 +20,7 @@ for (const lang of ['en', 'ar']) {
       })
     })
     test.describe('assistant', () => {
-      test.use({ replies: { '/functions/v1/ai-proxy': [{ error: 'down' }, 503] } })
+      test.use({ replies: { '/functions/v1/ai-proxy': [{ error: 'down' }, 503] }, expected: 'The assistant did not answer' })
       test('it says so, and the calculator still opens', async ({ page, t }) => {
         await page.goto('/')
         await page.getByRole('button', { name: t.sunora.open }).click()

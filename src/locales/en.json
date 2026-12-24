@@ -100,7 +100,10 @@
     "open": "Open Sunora, the AI assistant",
     "close": "Close Sunora",
     "send": "Send",
-    "safe": "I could not check the numbers in my answer, so here is what the calculation says:"
+    "safe": "I could not check the numbers in my answer, so here is what the calculation says:",
+    "byAi": "Written by {{provider}} ({{model}})",
+    "byCalculator": "From the calculator, not written by AI",
+    "noNumbers": "My answer had numbers that I could not check, so I left it out. For figures, please use the calculator. I can also explain how things work without numbers."
   },
   "products": {
     "title": "Equipment in the calculator",
@@ -218,7 +221,8 @@
             "Review requests and applications: what you write in the form and, if you choose, your design inputs.",
             "Manufacturer links: which link was opened and when, without your name or account.",
             "Faults: the text of an error when a page crashes, and your account id if you are signed in.",
-            "Emails: the address, type and time of the emails we send."
+            "Emails: the address, type and time of the emails we send.",
+            "Protection against overuse: when you use the assistant or a form that sends an email, a scrambled code made from your internet address or email address, for about two days."
           ]
         },
         {

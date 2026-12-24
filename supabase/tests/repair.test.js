@@ -1,4 +1,4 @@
-// REPAIR_LIVE.sql and DIAGNOSE_LIVE.sql, tested on a copy of the old schema with the faults of the live site.
+// REPAIR_LIVE.sql and DIAGNOSE_LIVE.sql, tested on the old schema with faults added on purpose.
 import { beforeAll, describe, expect, it } from 'vitest'
 import { repairText } from '../../scripts/build-repair.mjs'
 import { ADMIN, ANA, as, BEN, emptySupabase, migrations, read } from './database.js'
@@ -71,7 +71,7 @@ describe('repairing the old database', () => {
     before = (await db.query(EVERY_ROW)).rows[0]
   }, 60000)
 
-  it('the copy shows the faults of the live site', async () => {
+  it('the faults are really there before the repair', async () => {
     expect(await as(db, 'visitor', 'select * from profiles')).toBe('42P17')
     expect(await as(db, 'visitor', 'select * from engineers')).toBe('42P17')
     expect((await troubles(db)).map(r => r.name)).toEqual(expect.arrayContaining(['rate_limits', 'consume_rate_limit', 'profiles: Admins see everything', 'waitlist: Users can view own waitlist entry', 'profiles.role', 'accounts without a profile']))

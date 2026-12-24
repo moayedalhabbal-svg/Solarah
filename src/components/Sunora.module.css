@@ -14,6 +14,7 @@
 .msg { max-width: 88%; padding: 10px 12px; font-size: var(--type-2); line-height: 1.55; white-space: pre-wrap; border-radius: var(--radius); }
 .msgBot { align-self: flex-start; background: var(--surface-2); border-end-start-radius: 4px; }
 .msgUser { align-self: flex-end; border: 1px solid var(--amber); border-end-end-radius: 4px; }
+.source { margin-top: var(--space-2); font-size: var(--type-1); color: var(--text-2); }
 .suggestions { display: grid; gap: 6px; margin-top: var(--space-1); }
 .suggestion { min-height: 40px; padding: 8px 12px; text-align: start; font-size: var(--type-2); color: var(--text-1); background: none; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); }
 .suggestion:hover { border-color: var(--text-3); }

@@ -1,6 +1,7 @@
 // What the AI helper may say about a design. It receives finished numbers and must not make new ones.
 
-const HARMLESS = [24, 100, 365]
+// Common phrases that say nothing about the design. Each needs its unit: "25 years" passes, "25 panels" does not.
+const HARMLESS = /\b(?:24\/7|24 hours|365 days|12 months|25[ -]years?|1 kWh?|1,?000 (?:W|Wh|watts?|watt-hours?))\b|(?:24|٢٤) ساعة|(?:365|٣٦٥) يومًا|(?:12|١٢) شهرًا|(?:25|٢٥) (?:عامًا|سنة)/gi
 
 /** The facts sent to the AI, rounded the way the pages show them. */
 export function aiFacts(design) {
@@ -27,9 +28,9 @@ function readToken(token) {
 /** True when every number in the text is one of the facts, allowing for rounding and list numbering. */
 export function hasOnlyKnownNumbers(text, facts) {
   // "CO2" is a name, and "1." at the start of a line is a list marker.
-  const plain = text.replace(/CO[2₂]e?/gi, '').replace(/^\s*\d{1,2}[.)]\s/gm, '')
+  const plain = text.replace(/CO[2₂]e?/gi, '').replace(/^\s*\d{1,2}[.)]\s/gm, '').replace(HARMLESS, '')
   const tokens = plain.match(/[0-9٠-٩۰-۹]+(?:[.,٬٫][0-9٠-٩۰-۹]+)*/g) ?? []
-  const allowed = [...Object.values(facts).filter(Number.isFinite).map(Math.abs), ...HARMLESS]
+  const allowed = Object.values(facts).filter(Number.isFinite).map(Math.abs)
   return tokens.every(token => {
     const value = readToken(token), decimals = (token.split(/[.٫]/)[1] ?? '').length
     return allowed.some(v => Math.abs(value - v) <= 0.5 * 10 ** -decimals + 1e-9 && (decimals > 0 || Math.round(v) === value))

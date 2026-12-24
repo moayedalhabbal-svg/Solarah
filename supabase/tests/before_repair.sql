@@ -1,5 +1,5 @@
 -- A test database only. Never run this on a real project.
--- The schema as it was before version 3, followed by the faults seen or suspected on the live site.
+-- The schema as it was before version 3, followed by faults that a database changed by hand can have.
 create or replace function is_admin() returns boolean as $$
   select coalesce(
     (select role = 'admin' from profiles where id = auth.uid()),
@@ -282,7 +282,7 @@ create table health_checks (
 alter table health_checks enable row level security;
 create policy "Admins can manage health checks" on health_checks for all using (is_admin());
 
--- The faults: rules on profiles and engineers that never end, and the older report table without its newest columns.
+-- Rules on profiles and engineers that never end, a rule that is too open, and a report table without its newest columns.
 drop policy "Admins can view all profiles" on profiles;
 create policy "Admins see everything" on profiles for select using ((select role from profiles where id = auth.uid()) = 'admin');
 drop policy "Admins can view all engineers" on engineers;
@@ -290,7 +290,7 @@ create policy "Admins see engineers" on engineers for select using (exists (sele
 create policy "Everyone may do everything" on waitlist for all using (true);
 alter table reports drop column design_inputs, drop column assumptions_version;
 
--- The role lock that was suggested outside the repository.
+-- A role lock that somebody added by hand, under the same name as ours.
 create function block_role_change() returns trigger language plpgsql security definer as $$
 begin
   if new.role is distinct from old.role and not is_admin() then raise exception 'Not allowed'; end if;

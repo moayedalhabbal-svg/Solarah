@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { supabase } from '../../lib/supabase'
+import { askAssistant, assistantHealth, supabase } from '../../lib/supabase'
 import styles from '../Admin.module.css'
 import { Button, Facts, Figures, Loaded, Table, useQuery, when } from './ui'
 
@@ -25,11 +25,11 @@ async function loadHealth() {
 const loadErrors = () => supabase.from('error_logs').select('*, profiles(full_name)').order('occurred_at', { ascending: false }).limit(20)
 
 async function askAi() {
-  const { data, error, ms } = await timed(() => supabase.functions.invoke('ai-proxy', { body: { messages: [{ role: 'user', content: 'respond with just the word ok' }] } }))
-  if (error) throw error
-  const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim()
-  if (!reply) throw new Error('the reply was empty')
-  return `Answered "${reply.slice(0, 40)}" in ${ms} ms`
+  const { ok, dependencies, model } = await assistantHealth()
+  // The assistant can answer without the rate-limit store, only with stricter limits.
+  if (!ok) throw new Error(`rate-limit store: ${dependencies.rateLimits}. ${model}: ${dependencies.ai}`)
+  const { ms } = await timed(() => askAssistant({ language: 'en', facts: null, messages: [{ role: 'user', content: 'What does a solar inverter do?' }] }))
+  return `The rate-limit store and ${model} work. A question was answered in ${ms} ms`
 }
 async function writeRow() {
   const { data, error } = await supabase.from('health_checks').insert([{}]).select()
