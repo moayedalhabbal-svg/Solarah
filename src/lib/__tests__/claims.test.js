@@ -28,8 +28,7 @@ const files = dir => readdirSync(join(root, dir)).flatMap(name => {
 })
 
 describe('public copy', () => {
-  // Migrations are left out: one names the sample people in order to hide them.
-  const checked = ['index.html', 'supabase/schema.sql', ...files('src'), ...files('supabase/functions')]
+  const checked = ['index.html', ...files('src'), ...files('supabase')]
   it.each(FALSE_CLAIMS.map(claim => [claim]))('does not contain %s', claim => {
     expect(checked.filter(path => claim.test(readFileSync(join(root, path), 'utf8')))).toEqual([])
   })

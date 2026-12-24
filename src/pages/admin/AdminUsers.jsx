@@ -46,18 +46,13 @@ export default function AdminUsers() {
     if (!next || next === user.role) return
     if (!Object.values(ROLES).includes(next)) { setProblem('The role must be user, engineer or admin.'); return }
     const { error } = await supabase.rpc('admin_update_profile_role', { p_user_id: user.id, p_role: next })
-    setProblem(error ? `The role was not changed. Check that the role migration has been applied. ${error.message}` : '')
-    state.reload()
-  }
-  const remove = async user => {
-    if (window.prompt('This deletes the profile, not the sign-in account. Remove the account itself in Supabase, Authentication. Type the user ID to confirm:') !== user.id) return
-    const { count, error } = await supabase.from('profiles').delete({ count: 'exact' }).eq('id', user.id)
-    setProblem(error || !count ? `The profile was not deleted. ${error?.message || 'The database did not allow it.'}` : '')
+    setProblem(error ? `The role was not changed. ${error.message}` : '')
     state.reload()
   }
 
   return (
     <div className={styles.stack}>
+      <p className={styles.label}>To delete a person and every design they saved, delete the account in Supabase, under Authentication, Users.</p>
       {problem && <ErrorNote>{problem}</ErrorNote>}
       <Loaded state={state} empty="No users yet.">
         {users => {
@@ -79,7 +74,6 @@ export default function AdminUsers() {
                 <span key="a" className={styles.actions}>
                   <Button onClick={() => setSelected(u)}>View</Button>
                   <Button onClick={() => changeRole(u)}>Change role</Button>
-                  <Button danger onClick={() => remove(u)}>Delete profile</Button>
                 </span>,
               ] }))} />
               <div className={styles.bar}>
