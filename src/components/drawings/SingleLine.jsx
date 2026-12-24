@@ -3,8 +3,9 @@ import { GRID_STUDY_KW } from '../../engine/limits.js'
 import { listStrings } from '../../engine/plan.js'
 import { useFormat } from '../../lib/format.js'
 
-// Black on white, so it prints and copies well. Power flows from top to bottom.
-const INK = '#111827', SOFT = '#4B5563', DC = '#B45309', AC = '#1D4ED8'
+// Black on white by default, so it prints and copies well. Power flows from top to bottom.
+const WHITE = { paper: '#ffffff', ink: '#111827', soft: '#4B5563', dc: '#B45309', ac: '#1D4ED8' }
+const DARK = { paper: '#0B1F3A', ink: '#F3F6FA', soft: '#B9C5D6', dc: '#F5B84A', ac: '#8FB4FF' }
 const WIDTH = 820, MAIN_X = 48, SIDE_X = 470, BOX = 40, LINE = 18
 const FONT = "Inter, Cairo, 'Helvetica Neue', Arial, sans-serif"
 
@@ -18,7 +19,7 @@ const SYMBOLS = {
   breaker: <><path d="M0-20V-9M0 9V20M0 9 11-8M-4-13 4-5M4-13-4-5" /></>,
   board: <><rect x="-18" y="-14" width="36" height="28" /><path d="M-11-6V6M0-6V6M11-6V6" /></>,
   transformer: <><circle cy="-6" r="10" /><circle cy="6" r="10" /></>,
-  meter: <><circle r="16" /><text y="4" textAnchor="middle" fontSize="11" stroke="none" fill={INK}>kWh</text></>,
+  meter: <><circle r="16" /><text y="4" textAnchor="middle" fontSize="11" stroke="none" fill="currentColor">kWh</text></>,
   grid: <path d="M-10 18 0-18 10 18M-6 4H6M-14-8H14M-8-2H8" />,
   battery: <><path d="M0-20V-6M-14-6H14M-8 2H8M0 2V20" /></>,
 }
@@ -83,9 +84,10 @@ function place(nodes, startY) {
   })
 }
 
-export default function SingleLine({ design, name = '', svgRef }) {
+export default function SingleLine({ design, name = '', dark = false, svgRef }) {
   const { t, i18n } = useTranslation()
   const f = useFormat()
+  const colour = dark ? DARK : WHITE
   const rtl = i18n.language === 'ar'
   // Text always runs rightwards from its symbol. In a right-to-left context that edge is the "end".
   const text = { textAnchor: rtl ? 'end' : 'start', direction: rtl ? 'rtl' : 'ltr' }
@@ -101,40 +103,40 @@ export default function SingleLine({ design, name = '', svgRef }) {
 
   const draw = (n, x) => (
     <g key={n.id} data-node={n.id}>
-      <g transform={`translate(${x} ${centre(n)})`} fill="#fff" stroke={INK} strokeWidth="1.6">{SYMBOLS[n.symbol ?? n.id]}</g>
-      <text x={x + 34} y={n.y + 14} fontSize="14" fontWeight="700" fill={INK} {...text}>{t(`sld.${n.id}`)}</text>
-      {n.lines.map((l, i) => <text key={i} x={x + 34} y={n.y + 14 + LINE * (i + 1)} fontSize="13" fill={SOFT} {...text}>{l}</text>)}
+      <g transform={`translate(${x} ${centre(n)})`} fill={colour.paper} stroke={colour.ink} color={colour.ink} strokeWidth="1.6">{SYMBOLS[n.symbol ?? n.id]}</g>
+      <text x={x + 34} y={n.y + 14} fontSize="14" fontWeight="700" fill={colour.ink} {...text}>{t(`sld.${n.id}`)}</text>
+      {n.lines.map((l, i) => <text key={i} x={x + 34} y={n.y + 14 + LINE * (i + 1)} fontSize="13" fill={colour.soft} {...text}>{l}</text>)}
     </g>
   )
-  const wire = (x, a, b) => <line key={`${a.id}-${b.id}`} x1={x} x2={x} y1={centre(a) + BOX / 2} y2={centre(b) - BOX / 2} stroke={b.kind === 'dc' || b.id === 'inverter' ? DC : AC} strokeWidth="2" />
+  const wire = (x, a, b) => <line key={`${a.id}-${b.id}`} x1={x} x2={x} y1={centre(a) + BOX / 2} y2={centre(b) - BOX / 2} stroke={b.kind === 'dc' || b.id === 'inverter' ? colour.dc : colour.ac} strokeWidth="2" />
   const block = key => t(`sld.block.${key}`)
 
   return (
-    <svg ref={svgRef} viewBox={`0 0 ${WIDTH} ${height}`} width={WIDTH} height={height} role="img" aria-label={t('sld.title')} fontFamily={FONT} style={{ background: '#fff', display: 'block' }}>
-      <rect width={WIDTH} height={height} fill="#fff" />
-      <rect x="6" y="6" width={WIDTH - 12} height={height - 12} fill="none" stroke={INK} />
+    <svg ref={svgRef} viewBox={`0 0 ${WIDTH} ${height}`} width={WIDTH} height={height} role="img" aria-label={t('sld.title')} fontFamily={FONT} style={{ background: colour.paper, display: 'block' }}>
+      <rect width={WIDTH} height={height} fill={colour.paper} />
+      <rect x="6" y="6" width={WIDTH - 12} height={height - 12} fill="none" stroke={colour.ink} />
       {main.slice(1).map((n, i) => wire(MAIN_X, main[i], n))}
       {side.length > 0 && (
         <>
-          <path d={`M${MAIN_X + 20},${centre(inverter) + 12}H${MAIN_X + 26}V${inverter.y + inverter.height - 14}H${SIDE_X}V${centre(side[0]) - BOX / 2}`} fill="none" stroke={DC} strokeWidth="2" />
+          <path d={`M${MAIN_X + 20},${centre(inverter) + 12}H${MAIN_X + 26}V${inverter.y + inverter.height - 14}H${SIDE_X}V${centre(side[0]) - BOX / 2}`} fill="none" stroke={colour.dc} strokeWidth="2" />
           {side.slice(1).map((n, i) => wire(SIDE_X, side[i], n))}
         </>
       )}
-      {backup && <path d={`M${MAIN_X + 20},${centre(inverter) - 12}H${MAIN_X + 26}V${inverter.y - 8}H${SIDE_X}V${centre(backup) + 14}`} fill="none" stroke={AC} strokeWidth="2" />}
+      {backup && <path d={`M${MAIN_X + 20},${centre(inverter) - 12}H${MAIN_X + 26}V${inverter.y - 8}H${SIDE_X}V${centre(backup) + 14}`} fill="none" stroke={colour.ac} strokeWidth="2" />}
       {main.map(n => draw(n, MAIN_X))}
       {side.map(n => draw(n, SIDE_X))}
       {backup && draw(backup, SIDE_X)}
-      <text x={24} y={bottom - 6} fontSize="13" fill={SOFT} {...text}>{t('sld.earth')}</text>
+      <text x={24} y={bottom - 6} fontSize="13" fill={colour.soft} {...text}>{t('sld.earth')}</text>
       <g transform={`translate(6 ${bottom + 6})`}>
-        <path d={`M0 0H${WIDTH - 12}M0 42H${WIDTH - 12}M460 0V42M640 0V42`} stroke={INK} fill="none" />
+        <path d={`M0 0H${WIDTH - 12}M0 42H${WIDTH - 12}M460 0V42M640 0V42`} stroke={colour.ink} fill="none" />
         {[[14, 'project', name || '–'], [474, 'date', f.date(design.date)], [654, 'revision', design.engineVersion]].map(([x, key, value]) => (
           <g key={key}>
-            <text x={x} y={16} fontSize="11" fill={SOFT} {...text}>{block(key)}</text>
-            <text x={x} y={33} fontSize="13" fontWeight="600" fill={INK} {...text}>{value.length > 48 ? `${value.slice(0, 47)}…` : value}</text>
+            <text x={x} y={16} fontSize="11" fill={colour.soft} {...text}>{block(key)}</text>
+            <text x={x} y={33} fontSize="13" fontWeight="600" fill={colour.ink} {...text}>{value.length > 48 ? `${value.slice(0, 47)}…` : value}</text>
           </g>
         ))}
-        <text x={14} y={62} fontSize="13" fontWeight="700" fill={INK} {...text}>{block('status')}</text>
-        <text x={474} y={62} fontSize="12" fill={SOFT} {...text}>{block('symbols')}</text>
+        <text x={14} y={62} fontSize="13" fontWeight="700" fill={colour.ink} {...text}>{block('status')}</text>
+        <text x={474} y={62} fontSize="12" fill={colour.soft} {...text}>{block('symbols')}</text>
       </g>
     </svg>
   )

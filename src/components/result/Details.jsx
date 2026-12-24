@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Download } from 'lucide-react'
 import RoofPlan from '../drawings/RoofPlan.jsx'
@@ -17,6 +17,7 @@ export default function Details({ design, name, print = false }) {
   const { t } = useTranslation()
   const f = useFormat()
   const roof = useRef(null), diagram = useRef(null)
+  const [dark, setDark] = useState(false)
   const { module, inverter, battery, array, electrical: e } = design
   const d = (key, values) => t(`result.details.${key}`, values)
 
@@ -64,9 +65,14 @@ export default function Details({ design, name, print = false }) {
       <p className={styles.small}>{d('cablesNote')}</p>
 
       <h3>{d('diagram')}</h3>
-      {!print && <p className={styles.swipe}>{t('sld.scroll')}</p>}
+      {!print && (
+        <>
+          <p className={styles.swipe}>{t('sld.scroll')}</p>
+          <label className={styles.option}><input type="checkbox" checked={dark} onChange={e => setDark(e.target.checked)} /> {t('sld.dark')}</label>
+        </>
+      )}
       {/* Focusable so that keyboard users can scroll it too. */}
-      <div className={styles.paper} tabIndex={print ? undefined : 0} role="region" aria-label={d('diagram')} dir="ltr"><SingleLine design={design} name={name} svgRef={diagram} /></div>
+      <div className={styles.paper} data-dark={dark || undefined} tabIndex={print ? undefined : 0} role="region" aria-label={d('diagram')} dir="ltr"><SingleLine design={design} name={name} dark={dark} svgRef={diagram} /></div>
       <Save onClick={() => downloadSvg(diagram.current, 'solarah-single-line-diagram.svg')}>{d('downloadSvg')}</Save>
 
       <h3>{d('bom')}</h3>

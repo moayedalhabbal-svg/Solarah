@@ -9,7 +9,7 @@ IDs A to F come from the revision brief. N items were found during Stage 0.
 | A5 | Read | fixed: new engine |
 | B1, B2, B3, B9, B12, B13, B14, B16 | Reproduced | fixed: strings, currents and products come from real datasheets; the best option is the headline |
 | B4, B5, B6, B8, B11, B15, B17, B18, B19, B20, B21 | Read | fixed: new engine, drawing and cash flow; the "AI score" is removed |
-| B7 | Read | dangerous step removed; new guide in Stage 5 |
+| B7 | Read | fixed: safety steps follow SMA's isolation procedure, with sources |
 | B10 | Confirmed wrong | fixed: `src/data/equipment.js` is copied from the datasheets it links to |
 | C1, C4 | Reproduced: Sydney 0.0° (true 79.6°), 24 distinct ":60" times | fixed: checked against NREL SPA, see `VALIDATION.md` |
 | C2, C3, C5, C6, C7 | Read | fixed: legal clock time, one tested sun module, named correctly |
@@ -17,7 +17,7 @@ IDs A to F come from the revision brief. N items were found during Stage 0.
 | D8 | Read | fixed: Privacy, Terms and 404 pages (legal text is a draft) |
 | D5 | Read | fixed: links carry answers only and are recalculated |
 | D6, D9 | Read | open, Stages 6 and 9 |
-| D11 | Read | removed; sourced version in Stage 5 |
+| D11 | Read | fixed: roadmap by size and country, nothing pre-marked, permits only where sourced |
 | D4 | Reproduced for Arabic, curly quote and long dash | fixed: tested in `answers.test.js` |
 | D7 | Reproduced | fixed: `npm ci` works in a clean folder |
 | D10 | Reproduced: 5 production vulnerabilities | fixed: 0 |
@@ -36,7 +36,7 @@ IDs A to F come from the revision brief. N items were found during Stage 0.
 | N5 | CSV exports broke on commas and allowed spreadsheet formulas from public input | fixed |
 | N6 | Overview, Users, Engineers, Reports, Bookings and Affiliates admin pages hide database errors | fixed, checked with mocked failures |
 | N7 | Every page overflows sideways at 768 px: 199 px in English, 276 px in Arabic | fixed: 0 at 390, 768, 1024, 1100, 1101, 1180 and 1440 px |
-| N8 | Assembly photos do not match their steps (power lines, abstract art, an EV charger) | open, Stage 5 |
+| N8 | Assembly photos do not match their steps (power lines, abstract art, an EV charger) | fixed: photos and placeholder drawings removed |
 | N9 | The PDF prints a fake QR code and fixed specifications such as "Max DC input 1000V" for every inverter | fixed: both removed |
 | N10 | `send-email` never writes to `email_logs`, so the admin log is always empty | open, Stage 9 |
 | N11 | `schema.sql` lacks `rate_limits`, `consume_rate_limit()` and `admin_update_profile_role()`, which the code calls | open, Stage 9 |

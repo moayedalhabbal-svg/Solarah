@@ -7,7 +7,7 @@ The full brief is `SOLARAH_MASTER_PROMPT.md`, kept on disk but not committed bec
 Never push to `main`, merge, run SQL on the live database, or deploy. Push only `revision/v3`, at the end of a stage.
 
 ## Status
-**Stages 0 to 4 complete. Current stage: 5 (drawings and guides).**
+**Stages 0 to 5 complete. Current stage: 6 (design and product quality).**
 
 ### Done
 - Uncommitted work saved on local branch `backup/before-v3` (not pushed).
@@ -53,8 +53,14 @@ Stage 4
 - Sign-in page rewritten in both languages. New: a screen to choose a new password after a reset link (N19).
 - `npm run test:e2e`: 36 Playwright tests in Chrome with an imitated Supabase. Also in CI.
 
+Stage 5
+- Single-line diagram: dark option, white stays the default. `e2e/drawings.e2e.js` fails if two labels touch or a label is cut, for 5 designs, 2 languages and 3 widths, and again in each exported SVG file. The test was proven by halving the line spacing.
+- Report PDF opened with pypdf: no images on any page, text is selectable, so the drawings are vectors.
+- New section "From design to working system" on the results page and in the report: safety first (cited to SMA and Trina manuals), then steps by size and country from `src/lib/roadmap.js`. Permit rules only for Egypt, UAE (Dubai), UK and Germany; elsewhere it says to ask the utility.
+- Egyptian connection fee corrected from the circular: 4,000 EGP up to 500 kW and 30,000 above, not 7,000 for all. Case G payback 13.0 to 12.2 years.
+
 ### Next
-- Stage 5: single-line diagram checks, dark option, exported SVG files, assembly guide, roadmap.
+- Stage 6: design tokens, legibility, landing page with evidence, `/methodology`, one icon set, lazy routes, accessibility, Lighthouse.
 
 ## Decisions
 - The master prompt stays out of git: the repo is public and the prompt describes live database weaknesses.
@@ -83,7 +89,11 @@ Stage 4
 - Appliance wattages and the "air conditioning only on days averaging 22 °C or more" rule are UNVERIFIED planning values.
 - Yield compared with PVWatts: performance ratio agrees within about 1%. Annual differences come from the weather data, so no formula was changed.
 
+- No assembly illustrations: none could be drawn or licensed that match a specific product, so the brief's other option (remove them) was taken. Torque and clearance values point to the maker's manual.
+- Diagram symbols are simplified blocks and the title block says so; they are not claimed to be IEC 60617.
+
 ## Data to check again
+- DEWA pages refuse automated reading; the Dubai steps come from search results that quote DEWA's own pages. Read the page by hand once.
 - Saudi rates change on 1 January 2027 (already in the data). UK cap changes every three months. Exchange rates are from 24 December 2026.
 - German feed-in after 31 December 2026, Dutch payment from 2027, Jordanian export price: not confirmed, so counted as zero.
 
