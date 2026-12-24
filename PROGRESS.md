@@ -7,7 +7,7 @@ The full brief is `SOLARAH_MASTER_PROMPT.md`, kept on disk but not committed bec
 Never push to `main`, merge, run SQL on the live database, or deploy. Push only `revision/v3`, at the end of a stage.
 
 ## Status
-**Stages 0 to 9 complete. Current stage: 10 (final review and handover).**
+**Stages 0 to 10 complete.** What is left is for Mouayad: `HANDOVER.md`.
 
 ### Done
 - Uncommitted work saved on local branch `backup/before-v3` (not pushed).
@@ -88,8 +88,16 @@ Stage 9. Nothing was run on the live database and nothing was deployed.
 - The assistant names its author under each answer and holds back numbers it cannot check. Tested in the browser in both languages.
 - The live Gemini and Resend services were not called.
 
+Stage 10
+- The whole source was read again as a reviewer. Six faults found and fixed: N25 to N30 in `docs/FINDINGS.md`.
+- Walked through as a homeowner in Cairo, a hotel manager in Dubai, an engineer in Berlin and an Arabic speaker on a phone, with screenshots of every public page.
+- `e2e/forms.e2e.js` added: the three public forms had only been checked by hand before.
+- Vite 8 and Vitest 5: the test tools had 6 known vulnerabilities, now none. First download 96 kB gzipped.
+- README, `HANDOVER.md`, `CHANGELOG_ENGINEERING.md` and `docs/SETUP.md` written. Nine outdated documents removed; they are in git before this commit.
+- For the changelog the old engine was run again on cases A to M.
+
 ### Next
-- Stage 10: strict review of the whole diff, walk through as four people, README, HANDOVER.md, CHANGELOG_ENGINEERING.md, old documents removed, pull request.
+- Nothing for a new session, unless Mouayad asks. The first likely request is to compare the ten diagnosis files with `REPAIR_LIVE.sql` (HANDOVER.md, step 3).
 
 ## Decisions
 - The master prompt stays out of git: the repo is public and the prompt describes live database weaknesses.
@@ -124,7 +132,6 @@ Stage 9. Nothing was run on the live database and nothing was deployed.
 - Fonts are served by the site (`@fontsource-variable/inter`, `@fontsource-variable/cairo`): no visitor address goes to Google, versions are pinned. `@axe-core/playwright` was added for the accessibility test only.
 - Admin pages are in English only: Mouayad is the only user.
 - "Roughly breaks even" is said when the gain is under 1% of the price, because the inputs are far less certain than that.
-- `.shot.tmp.mjs` in the root is a private screenshot helper, ignored by git. Delete it at the end.
 
 - PGlite is a new development dependency (27 MB, not in the website). It lets `npm test` and CI check who may read and write what.
 - Old tables for bookings and settings are closed, not deleted. Existing engineers become hidden until an administrator ticks both boxes.

@@ -1,112 +1,119 @@
-# Engineering Change Log
+# Engineering changes in version 3
 
-## Reference cases: original `main` vs audited `audit/v2`
+This compares the calculation on the public site before this revision (commit `2763a84`) with the new engine
+(version 3.0.0) for the reference cases A to M. The old engine was run again for this table.
 
-The original calculation was run from a temporary worktree of `main` at
-`8326ae9`; the audited calculation was run from this branch after the changes.
-Both received the same inputs as the A-G test fixtures. A2 is included
-separately because it deliberately uses a monthly bill instead of the
-appliance-based Case A. Percentage change is `(audit/v2 - main) / main`.
-`—` means unchanged at the reported precision; payback `>25 / not reached`
-means the audited cumulative savings did not recover capex within 25 modeled
-years, so a percentage is not defined.
+The two are different models, so almost every value moves by more than 5%. The reasons are below. No formula
+was adjusted to reach a wanted result.
 
-### Sizing and emissions
+## Before and after
 
-| Case | Daily load kWh/day (main → audit; Δ%) | System kWp (main → audit; Δ%) | Panels (main → audit; Δ%) | Inverter kW (main → audit; Δ%) | Battery kWh (main → audit; Δ%) | CO₂ t/year (main → audit; Δ%) |
-|---|---:|---:|---:|---:|---:|---:|
-| A | 21.1 → 21.1 (0%) | 4.4 → 4.4 (0%) | 11 → 11 (0%) | 5.3 → 5.3 (0%) | 12.4 → 12.4 (0%) | 3.4 → 3.5 (+2.9%) |
-| A2 | 194.4 → 194.4 (0%) | 39.6 → 39.6 (0%) | 99 → 99 (0%) | 47.5 → 47.5 (0%) | 114.4 → 114.4 (0%) | 31.6 → 31.9 (+0.9%) |
-| B | 4,500 → 4,500 (0%) | 907.6 → 907.6 (0%) | 2,269 → 2,269 (0%) | 1,089.1 → 1,089.1 (0%) | 2,647.1 → 2,647.1 (0%) | 730.9 → 731.2 (+0.0%) |
-| C | 2,400 → 2,400 (0%) | 484.0 → 484.0 (0%) | 1,210 → 1,210 (0%) | 580.8 → 580.8 (0%) | 1,411.8 → 1,411.8 (0%) | 389.8 → 389.9 (+0.0%) |
-| D | 24.4 → 24.4 (0%) | 5.6 → 5.6 (0%) | 14 → 14 (0%) | 6.7 → 6.7 (0%) | 0 → 0 (0%) | 4.0 → 4.1 (+2.5%) |
-| E | 13.3 → 13.3 (0%) | 5.6 → 5.6 (0%) | 14 → 14 (0%) | 6.7 → 6.7 (0%) | 0 → 0 (0%) | 2.2 → 2.3 (+4.5%) |
-| F | 8,000 → 8,000 (0%) | 1,818.4 → 1,818.4 (0%) | 4,546 → 4,546 (0%) | 2,182.1 → 2,182.1 (0%) | 4,705.9 → 4,705.9 (0%) | 1,299.4 → 1,299.6 (+0.0%) |
-| G | 66.7 → 66.7 (0%) | 13.6 → 13.6 (0%) | 34 → 34 (0%) | 16.3 → 16.3 (0%) | 39.2 → 39.2 (0%) | 10.8 → 11.0 (+1.9%) |
+**How to read it.** Both columns are in US dollars, because the old site knew no other currency. New results are converted at the
+rates of 24 December 2026. "Never" means not within 25 years. The old site had one price for each region of the world, so its savings use that
+price or the one given in the case.
 
-### Economics
+| Case | Use, kWh/day | Panels, kWp | Inverter, kW | Battery, kWh | Yield, kWh per kWp |
+|---|---|---|---|---|---|
+| A | 21.1 → 10.1 (−52%) | 4.4 → 2.2 (−50%) | 5.3 → 5.0 (−6%) | 12.4 → 4.6 (−63%) | 1,810 → 1,749 (−3%) |
+| B | 4,500 → 4,500 (+0%) | 907.6 → 994.8 (+10%) | 1,089.1 → 880.0 (−19%) | 2,647.1 → 0.0 (−100%) | 1,810 → 1,676 (−7%) |
+| C | 2,400 → 2,400 (+0%) | 484.0 → 467.3 (−3%) | 580.8 → 440.0 (−24%) | 1,411.8 → 0.0 (−100%) | 1,810 → 1,713 (−5%) |
+| D | 24.4 → 24.1 (−1%) | 5.6 → 2.2 (−61%) | 6.7 → 3.0 (−55%) | 0.0 → 0.0 | 1,635 → 1,537 (−6%) |
+| E | 13.3 → 13.2 (−1%) | 5.6 → 2.6 (−54%) | 6.7 → 3.0 (−55%) | 0.0 → 0.0 | 934 → 1,007 (+8%) |
+| F | 8,000 → 8,000 (+0%) | 114.0 → 147.8 (+30%) | 136.8 → 132.0 (−4%) | 590.1 → 0.0 (−100%) | 1,606 → 1,488 (−7%) |
+| G | 15.5 → 22.6 (+46%) | 3.2 → 2.2 (−31%) | 3.8 → 3.0 (−21%) | 0.0 → 0.0 | 1,810 → 1,758 (−3%) |
+| H | 9.1 → 6.4 (−30%) | 2.0 → 2.2 (+10%) | 2.4 → 5.0 (+108%) | 5.4 → 4.6 (−15%) | 1,810 → 1,087 (−40%) |
+| I | 8.2 → 8.2 (+0%) | 2.0 → 1.3 (−35%) | 2.4 → 3.0 (+25%) | 0.0 → 0.0 | 934 → 956 (+2%) |
+| J | 9.9 → 9.9 (+0%) | 2.4 → 2.2 (−8%) | 2.9 → 3.0 (+3%) | 0.0 → 0.0 | 1,694 → 1,589 (−6%) |
+| K | 15.5 → 22.6 (+46%) | 3.2 → 2.2 (−31%) | 3.8 → 3.0 (−21%) | 0.0 → 0.0 | 1,810 → 1,318 (−27%) |
+| L | 12.0 → 0.5 (−96%) | 2.8 → 2.2 (−21%) | 3.4 → 3.0 (−12%) | 0.0 → 0.0 | 1,810 → 1,758 (−3%) |
+| M, 13 panels | 29.6 → 29.6 (+0%) | 6.0 → 5.7 (−5%) | 7.2 → 5.0 (−31%) | 0.0 → 0.0 | 1,810 → 1,763 (−3%) |
+| M, 15 panels | same as above | 6.0 → 6.2 (+3%) | 7.2 → 5.0 (−31%) | 0 → 9.1 | 1,810 → 1,748 (−3%) |
 
-| Case | System cost USD (main → audit; Δ%) | Annual savings* (main → audit; Δ%) | Payback years (main → audit; Δ%) |
-|---|---:|---:|---:|
-| A | $5,280 → $9,457 (+79.1%) | 462 → 393 (-14.9%) | 11.4 → >25 / not reached (N/A) |
-| A2 | $47,520 → $85,743 (+80.4%) | 4,258 → 3,620 (-15.0%) | 11.2 → >25 / not reached (N/A) |
-| B | $762,384 → $1,730,810 (+127.0%) | 174,788 → 95,825 (-45.2%) | 4.4 → 18.88 (+329.1%) |
-| C | $406,560 → $923,039 (+127.0%) | 101,347 → 51,101 (-49.6%) | 4.0 → 18.88 (+372.0%) |
-| D | $6,720 → $8,239 (+22.6%) | 2,677 → 937 (-65.0%) | 2.5 → 8.97 (+258.8%) |
-| E | $6,720 → $8,239 (+22.6%) | 1,703 → 596 (-65.0%) | 3.9 → 14.29 (+266.4%) |
-| F | $1,527,456 → $3,324,302 (+117.6%) | 597,491 → 432,341 (-27.6%) | 2.6 → 7.82 (+200.8%) |
-| G | $16,320 → $29,423 (+80.3%) | 1,460 → 1,241 (-15.0%) | 11.2 → >25 / not reached (N/A) |
+| Case | Price, USD | Saving a year, USD | Payback, years |
+|---|---|---|---|
+| A | 9,457 → 2,550 (−73%) | 393 → 100 (−75%) | never → never |
+| B | 1,730,810 → 795,872 (−54%) | 95,825 → 204,499 (+113%) | 18.9 → 4.1 |
+| C | 923,039 → 325,194 (−65%) | 51,101 → 40,704 (−20%) | 18.9 → 9.4 |
+| D | 8,239 → 3,300 (−60%) | 937 → 541 (−42%) | 9.0 → 6.7 |
+| E | 8,239 → 3,960 (−52%) | 596 → 712 (+19%) | 14.3 → 6.1 |
+| F | 292,651 → 118,272 (−60%) | 27,886 → 33,507 (+20%) | 10.8 → 3.7 |
+| G | 4,702 → 1,789 (−62%) | 119 → 191 (+61%) | never → 12.2 |
+| H | 4,240 → 2,476 (−42%) | – | – |
+| I | 2,944 → 1,980 (−33%) | 367 → 395 (+8%) | 8.2 → 5.4 |
+| J | 3,537 → 3,300 (−7%) | 271 → 381 (+41%) | 13.5 → 9.3 |
+| K | 4,702 → 1,789 (−62%) | 119 → 148 (+24%) | never → 16.8 |
+| L | 4,130 → 1,789 (−57%) | 92 → 2 (−98%) | never → never |
+| M, 13 panels | 8,832 → 4,532 (−49%) | 227 → 484 (+113%) | never → 12.3 |
+| M, 15 panels, battery | 8,832 → 6,397 (−28%) | 227 → 493 (+117%) | never → 20.6 |
 
-\* Annual-savings figures are the calculator's reported `annualSavings`.
-Main's value includes its load-times-tariff estimate plus modeled demand-charge
-savings for commercial/industrial cases. Audit savings use modeled
-self-consumption and battery-shifted energy, with the default zero export
-tariff and no demand-charge savings. Tariff values are the case inputs; cost
-is denominated in USD. No currency conversion is implemented, so treat direct
-cost/savings comparisons as indicative only.
-
-### Explaining changes greater than 10%
-
-- **System cost, all cases (+22.6% to +127.0%):** `main` estimated capex as
-  installed kWp times one budget rate, with a large-system discount. `audit/v2`
-  sums separate PV, inverter, battery, BOS, labour, and permit line items, with
-  scale discounts on non-battery items. Those component rates and discounts
-  remain **UNVERIFIED**; this comparison describes the model change, not a
-  verified market-price increase.
-- **Annual savings, all cases (-14.9% to -65.0%):** `main` credited the full
-  daily load at the import tariff and also applied unverified commercial /
-  industrial demand-charge assumptions. `audit/v2` counts modeled direct
-  self-consumption and battery-shifted energy at the import tariff, gives
-  exports zero credit by default, and removes demand-charge savings because
-  no interval load or verified tariff schedule is available.
-- **Payback, cases B-F (+200.8% to +372.0%):** the old output was simple
-  capex divided by annual savings; the new output is the degradation-adjusted
-  cumulative-savings crossing year. Cost increased while modeled annual
-  savings decreased. Cases A, A2, and G do not recover modeled capex within
-  25 years, so the new output is `null`, not a fabricated finite payback.
-- Costs are explicitly shown in USD, while savings retain the input tariff
-  currency. Payback and net profit are suppressed when those currencies differ;
-  no exchange rate is invented. All reference cases here use the USD default.
-- Daily load and system-sizing values are unchanged at the displayed
-  precision. CO₂ changes are under 5%: `main` applied its factor to daily load
-  times 365, while the audited engine applies the same unverified factor to
-  modeled PV generation. Differences are primarily rounding / generation
-  basis, not a newly verified emissions factor.
-- Case A is the appliance-based Cairo reference (`bill=0`; 21.1 kWh/day).
-  A2 separately exercises the $350 monthly-bill path. B/C provide deliberately
-  large bill values but retain their commercial / industrial baselines. F is
-  the mall reference at 8,000 kWh/day in South / Southeast Asia (5.5 peak-sun
-  hours/day in the current unverified software defaults).
-
-## Calculation consumers and wiring status
-
-| File / surface | Change or status |
+| Case | What it is |
 |---|---|
-| `src/lib/calculator.js` | Sole sizing, component cost, energy-flow, savings, payback, CO₂, and 25-year projection implementation. |
-| `src/lib/designConsumers.js` | Named consumer entry point to `computeDesign()`; maps saved legacy reports to their stored output snapshot only when original inputs are absent. |
-| `src/pages/Calculator.jsx` | Uses the shared engine for expert and beginner results; persists complete input state and assumptions version; labels USD capex, shows no-payback/currency-mismatch status, and removes the unsupported CO₂ tree conversion. |
-| `src/pages/SystemDesign.jsx` | Recomputes from saved input state through the shared consumer and displays engine results. |
-| `src/components/SystemDiagram.jsx` | Uses the shared result for PV, inverter, and battery labels. |
-| `src/components/SystemAssembly.jsx` | Uses the shared result for system and electrical sizing labels. |
-| `src/components/InstallationSteps.jsx` | Uses the shared result for system-size messaging. |
-| `src/components/SolarYieldChart.jsx` | Uses engine generation and annual projection values; removed its separate degradation / cumulative-savings calculation and fabricated 7,000 kWh fallback. Its illustrative monthly-weight chart is explicitly UNVERIFIED. |
-| `src/lib/pdf.js` | Recomputes from saved input state; component cost breakdown and 25-year financial / CO₂ chart values come from the engine. Removed fabricated NPV, IRR, cost shares, monthly distributions, tree/car equivalences, and unverified source attributions. |
-| `src/lib/supabase.js`, `supabase/schema.sql`, `supabase/migrations/20261101000000_add_report_design_inputs.sql` | Corrected saved-report field mapping; stores `design_inputs` and `assumptions_version`. Apply the migration to existing Supabase projects to enable these columns. |
-| `src/pages/Dashboard.jsx` | Recomputes reports with saved inputs; explicitly labels legacy records as stored snapshots. |
-| `src/pages/admin/AdminReports.jsx` | Recomputes reports from saved inputs; uses stored snapshots for legacy records and blocks reproducible PDF regeneration without original inputs. |
-| `src/pages/admin/AdminUsers.jsx` | Uses the same report-output helper; labels legacy stored values. |
-| `src/pages/admin/AdminOverview.jsx`, `src/pages/admin/AdminAffiliates.jsx`, `src/lib/affiliateEstimates.js` | Share one explicitly UNVERIFIED affiliate-conversion/revenue estimate; report activity uses saved design inputs where available. Revenue estimates are business assumptions, not solar-design outputs. |
-| `src/lib/__tests__/affiliateEstimates.test.js` | Verifies the shared affiliate estimate output. |
-| `src/components/Sunora.jsx` | Does not calculate design values; updated assistant guidance to avoid invented metrics and unsupported CO₂ equivalences. |
-| `src/lib/__tests__/calculator.test.js` | Runs A-G through every registered consumer and verifies exact equality of sizing, cost, savings, payback, emissions, and projections. |
+| A | Cairo home, six appliances, battery requested |
+| B | Large hotel in Dubai |
+| C | Textile factory in Alexandria, two shifts |
+| D | Sydney home, 220 a month at 0.30 per kWh, no battery |
+| E | Berlin home, 140 a month at 0.35 per kWh, no battery |
+| F | Mall in Mumbai, 40 × 25 m flat roof |
+| G | Cairo home with a bill of EGP 1,500 a month |
+| H | Off-grid farm near Aswan: pump, fridge, lights |
+| I | Berlin flat with 10 m² of roof |
+| J | Home on the equator, Kenyan prices |
+| K | Case G with heavy shade |
+| L | Home that uses 15 kWh a month |
+| M | Cairo home, 900 kWh a month, with 13 and with 15 panels asked for |
 
-## Still UNVERIFIED
+Notes on the comparison:
 
-See [METHODOLOGY.md](./METHODOLOGY.md) for all calculator assumptions and
-limitations. In particular, the regional peak-sun values, 400 W module size,
-aggregate derate, tariffs, appliance/sector loads, daytime-load fractions,
-battery round-trip efficiency and depth of discharge, cost rates and scale
-discounts, 0.5% degradation, and 0.445 kg CO₂/kWh factor have no verified
-site-specific primary source in this audit. Affiliate conversion, order-value,
-and commission assumptions are also unverified. Component costs are USD while
-user tariffs may be local currency; no conversion is implemented.
+- D and E were in dollars before and are in AUD and EUR now, with the same numbers. The use in kWh is the same.
+- G, K and L had to be typed as dollars into the old site, at its price of 0.06 a kWh.
+- M: the old site did not accept a number of panels. It chose 15 for this use. The new engine uses 14 of the 15 panels asked for,
+  because the datasheet of the chosen battery inverter allows 6.5 kW of panels and 15 would be 6.6 kW. The results page says that fewer panels are used.
+- H: an off-grid site has no bill, so no saving is shown. The old site reported USD 170 a year against a grid that is not there, and
+  484 kWh a year of missing power without a word to the user. The new design serves 99.99% of the use.
+
+## Why the values changed
+
+| Change | Reason | Cases |
+|---|---|---|
+| Use, kWh | An air conditioner runs only on days that average 22 °C or more, not all year, and appliance ratings were revised (planning values, unverified) | A, H |
+| | An Egyptian bill is read with the real price brackets, not one dollar price | G, K |
+| | A small home keeps its real use. The old site replaced it by 12 kWh a day | L |
+| Panels | The old site always covered the whole use. The new one tries many sizes and leads with the best financial result | D, E, G, I, J, K, L |
+| | The hotel's strings and the mall's roof are laid out with real panels: 440 W instead of 400 W, spaced so that rows do not shade each other | B, F |
+| Inverter | The old size was 1.2 times the panels, a product that did not exist. Now it is a real model, normally smaller than the panels. For small systems the smallest model in the library is larger than needed, and a check says so | all |
+| Battery | The old size was half a day of use, always. Now a battery is added only when it is asked for, needed off grid, or worth its price | A, B, C, F, H |
+| Yield | One sun value for a whole region became 8,760 hours of NASA weather for the place, a temperature model and an itemised list of losses | all |
+| | Shade had no effect before. Now heavy shade costs 25% | K |
+| | Off grid, power that nobody can use is not counted as yield | H |
+| Price | Unsourced dollar prices for each part became published prices of whole systems by country and size | all |
+| Saving | The bill is calculated with and without solar, hour by hour, with the country's rules for exported power. Before, exports were worth nothing | D, E, G, I, J, M |
+| | A real price replaced the regional one: 0.12 USD a kWh for a Dubai business instead of 0.06 | B |
+| Payback | It follows from price and saving, and now includes maintenance, a new inverter and ageing of the panels | all |
+
+Not every case got better. Case A is still never repaid, and a home like K needs 16.8 years. The site now says so and names the electricity price or the
+system price that would change it.
+
+## Electrical changes with a safety effect
+
+| Before | After |
+|---|---|
+| One string of 13 panels had 644 V and one of 15 had 743 V, before counting cold weather, on an inverter type whose datasheet allows 550 V | Strings are split. The highest is 386 V in case M. A design above the limit cannot be produced |
+| 595 A shown for the mall | Current for three phases, inverter by inverter |
+| The same cable and fuse sizes on every design from 1 kW to 1,000 kW | Sized by current, heat and voltage drop, from the user's cable lengths |
+| "Open the isolator, then verify 0 V" | The steps follow a manufacturer's isolation procedure and say that panels stay live in daylight |
+
+## Changes during the final review
+
+| Change | Effect |
+|---|---|
+| The automatic tilt now takes the direction of the panels into account | It assumed they face the equator. On a flat roof facing west in Cairo that lost 5.6% of the energy, in Berlin facing north 40% |
+| The automatic tilt is never below 10°, so that rain can clean the glass (Trina Solar installation manual) | Case J: 1,589 kWh per kWp at 10°. Other reference cases do not change |
+| Fields that the simple form hides no longer affect the result | Only for people who switched from expert to simple |
+| The connection fee in Egypt was corrected from the regulator's circular | Case G: payback 13.0 → 12.2 years |
+
+## Where the details are
+
+- Formulas, constants and sources: the page `/methodology`
+- Comparison with other tools: [VALIDATION.md](./VALIDATION.md)
+- Inputs of every case: `src/engine/__tests__/cases.js`
+- Old results in full: `docs/baseline/engine-2763a84.txt`

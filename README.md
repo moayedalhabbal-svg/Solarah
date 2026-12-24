@@ -1,300 +1,100 @@
-# Solarah ☀️
+# Solarah
 
-### Global Renewable Energy Advisory Platform
+Solarah estimates a solar system for a home, a business or a factory from an electricity bill. It shows the size, the
+price, the saving, the payback and the wiring, and where each number comes from. It works in English and Arabic.
 
-> An engineering-focused web application designed to make early-stage residential solar planning more accessible.
+**Website:** https://solarah-five.vercel.app
 
-**Designed and developed by Mouayad Alhabbal**
-*Sustainable Design Engineering · Renewable Energy & Mechatronics*
+![The results page for a home in Cairo that pays EGP 1,500 a month](docs/images/results.png)
 
-**Status:** MVP / Active Development
-**Built with:** React 18 · Vite · Supabase · JavaScript · jsPDF · Google Gemini
+> Results are first estimates. They are not a construction design, and a qualified person has to check them on site.
+> Solarah is a student project. It is not certified and has not been independently audited.
 
----
+## What it does
 
-## Overview
+- Reads a use from a bill, from kWh, from a list of appliances, from a floor area or from meter data.
+- Simulates all 8,760 hours of a typical year with NASA weather data for the place.
+- Tries many sizes with and without a battery and leads with the best one for the chosen goal. When solar does not pay, it says so and
+  names what would change that.
+- Uses real panels, inverters and batteries from their datasheets, and checks string voltage, current, cables, fuses and roof space.
+- Draws a single-line diagram and a roof plan, lists the parts, and prints a report.
+- Shows the source, year and confidence of every assumption beside the result, and lets you change the main ones.
 
-Solarah explores how residential solar planning can be simplified through a digital engineering workflow.
-
-Users provide information such as their **location, electricity consumption, and budget**, and the platform generates an initial photovoltaic system recommendation covering key components such as **solar panels, an inverter, and battery storage**.
-
-The project combines **renewable energy engineering concepts with software development**, bringing system estimation, automated reporting and equipment exploration into a single platform.
-
-> ⚠️ **MVP / Engineering Prototype:** Solarah is currently under active development. Calculator outputs are intended for preliminary planning and demonstration purposes and should not replace a professional site assessment or certified engineering design.
-
----
-
-## What's Inside
-
-### ☀️ PV System Calculator
-
-A four-step workflow that estimates a residential photovoltaic system based on user inputs such as:
-
-* Location
-* Electricity consumption
-* Budget
-* System requirements
-
-The calculator provides an initial sizing recommendation for:
-
-* Solar panels
-* Inverter
-* Battery storage
-
-The underlying calculation logic is implemented in `src/lib/calculator.js`.
-
-### 🤖 AI-Assisted Reports
-
-Solarah can generate a personalized written analysis of the calculated system using **Google Gemini**, through a Supabase Edge Function.
-
-The goal is to translate technical calculation results into information that is easier for non-specialist users to understand.
-
-### 📄 PDF Report Generation
-
-Calculated results can be exported as a branded PDF directly from the browser using **jsPDF**.
-
-### Design review requests
-
-A user can send their design and a question, and an engineer can apply to review designs. No reviewers are listed yet. A person is shown only after an identity check and with their consent.
-
-### 🛒 Renewable Energy Products
-
-Links to some manufacturers of panels, inverters and batteries. Solarah has no sales or commission agreement with them.
-
-### 📋 Updates list
-
-Visitors can leave an email address to hear about major updates.
-
-### 🔐 Authentication & Dashboard
-
-Supabase provides the authentication and database layer for:
-
-* User accounts
-* Saved reports
-* Booking history
-* Application data
-
-### 🌍 English & Arabic
-
-The application includes internationalization support for **English and Arabic**, reflecting the project's initial focus on making renewable-energy information more accessible across different markets.
-
----
-
-## Engineering Focus
-
-Solarah is not intended to replace a professional solar design process.
-
-The project focuses on the **early-stage feasibility and advisory layer** of residential PV adoption:
+## How it works
 
 ```text
-User Information
-       ↓
-Solar Resource / Energy Inputs
-       ↓
-PV System Estimation
-       ↓
-Component Recommendation
-       ↓
-Technical Analysis
-       ↓
-PDF Report
-       ↓
-Optional Engineering Consultation
+answers ──► typical solar year ──► computeDesign() ──► results page, report, drawings, assistant
+            (NASA POWER)           (src/engine)         (they calculate nothing themselves)
 ```
 
-The broader objective is to explore how renewable-energy engineering can be combined with software to reduce the technical barrier to understanding residential solar systems.
+| Folder | Holds |
+|---|---|
+| `src/data` | numbers from outside, each with unit, source, year and confidence |
+| `src/engine` | the formulas, without any text or screens |
+| `src/components`, `src/pages`, `src/locales` | the screens and their texts |
+| `supabase` | database scripts and the two server functions |
 
----
+The formulas and constants are explained on the page `/methodology`. More detail for developers: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-## Technology Stack
+Built with React, Vite and Supabase. The optional assistant uses Google Gemini and does not calculate anything.
 
-| Technology       | Purpose                                |
-| ---------------- | -------------------------------------- |
-| **React 18**     | Frontend application                   |
-| **Vite**         | Development and build tooling          |
-| **React Router** | Application routing                    |
-| **JavaScript**   | Application and calculation logic      |
-| **Supabase**     | Authentication and PostgreSQL database |
-| **jsPDF**        | Client-side PDF generation             |
-| **Google Gemini** | AI-assisted report analysis            |
-| **Tabler Icons** | User interface icons                   |
+## How it was checked
 
----
+| What | Compared with | Largest difference |
+|---|---|---|
+| Position of the sun | NREL Solar Position Algorithm, 5 places | 0.007°, and 4 seconds for sunrise and sunset |
+| Yearly energy, same weather | pvlib, 10 cities | 3% lower |
+| Yearly energy, each tool with its own weather | NREL PVWatts, 8 cities | −10% to +12% |
+| Yearly energy, each tool with its own weather | Global Solar Atlas, 10 cities | 12% lower |
+| Egyptian household bill | 12 bills printed by the regulator | EGP 0.50 |
 
-## Project Structure
+The target against PVWatts was 5%, and only 3 of 8 cities meet it. The difference comes from the weather files, not from the formulas.
+The full tables are in [VALIDATION.md](VALIDATION.md). What changed from the earlier version, case by case, is in
+[CHANGELOG_ENGINEERING.md](CHANGELOG_ENGINEERING.md).
 
-```text
-solarah/
-├── index.html
-├── package.json
-├── vite.config.js
-├── .env.example
-│
-├── supabase/
-│   └── schema.sql
-│
-└── src/
-    ├── main.jsx
-    ├── App.jsx
-    │
-    ├── components/
-    │   ├── Footer.jsx
-    │   ├── LanguageSwitcher.jsx
-    │   ├── Navbar.jsx
-    │   └── Sunora.jsx
-    │
-    ├── lib/
-    │   ├── calculator.js
-    │   ├── images.js
-    │   ├── pdf.js
-    │   ├── supabase.js
-    │   └── useReveal.js
-    │
-    ├── locales/
-    │   ├── ar.json
-    │   └── en.json
-    │
-    ├── pages/
-    │   ├── Auth.jsx
-    │   ├── Calculator.jsx
-    │   ├── Dashboard.jsx
-    │   ├── Engineers.jsx
-    │   ├── Landing.jsx
-    │   ├── Products.jsx
-    │   ├── SunPath.jsx
-    │   └── Waitlist.jsx
-    │
-    └── styles/
-        └── global.css
-```
+## Limits
 
----
+- No result has been compared with a real installation yet.
+- System prices are published ranges, not quotes. This is the largest uncertainty in the payback.
+- Appliance power, the effect of heavy shade and battery ageing are planning values without a source. They are marked "unverified" on the page.
+- Roof strength, wind, fire rules and local wiring rules are not checked.
+- For some countries no official electricity price could be confirmed. The calculator then asks for yours.
+- No reviewing engineers have joined yet.
+- The Arabic texts have not been proofread by a second person.
 
-## Getting Started
+## Run it
 
-### 1. Clone the repository
+You need [Node.js](https://nodejs.org) 22 or newer.
 
 ```bash
 git clone https://github.com/moayedalhabbal-svg/Solarah.git
 cd Solarah
-```
-
-### 2. Install dependencies
-
-```bash
-npm install
-```
-
-### 3. Configure Supabase
-
-Create a Supabase project and open the **SQL Editor**.
-
-Run the schema provided in:
-
-```text
-supabase/schema.sql
-```
-
-This initializes the database structure used by the application.
-
-### 4. Configure environment variables
-
-Copy the example environment file:
-
-```bash
+npm ci
 cp .env.example .env
-```
-
-Then add your Supabase project credentials:
-
-```text
-VITE_SUPABASE_URL=https://your-project.supabase.co
-VITE_SUPABASE_ANON_KEY=your-anon-key-here
-```
-
-**Never commit your `.env` file or private API keys to the repository.**
-
-### 5. Run the development server
-
-```bash
 npm run dev
 ```
 
-The application will normally be available at:
+Open http://localhost:5173. The calculator works without an account system. To set up accounts, forms, emails and the assistant, see
+[docs/SETUP.md](docs/SETUP.md).
 
-```text
-http://localhost:5173
-```
+| Command | What it does |
+|---|---|
+| `npm test` | calculations, texts, database rules and server functions |
+| `npm run test:e2e` | the site in a real browser (needs Google Chrome) |
+| `npm run lint` | looks for mistakes in the code |
+| `npm run build` | builds the website into `dist/` |
 
-### 6. Build for production
+## Built with AI assistance
 
-```bash
-npm run build
-```
+Version 3 was written with Claude, an AI model by Anthropic, working from a detailed brief. That covers the calculation engine, the
+pages, the tests, the database scripts, the research of sources, the documentation and the Arabic texts. The tests compare the engine with outside tools and with
+calculations worked out by hand, but no engineer has reviewed the code or the results yet.
 
-The production build is generated in:
+Parts of the earlier versions were written with GitHub Copilot, as their commits record.
 
-```text
-dist/
-```
-
----
-
-## Current Development Status
-
-Solarah is currently an **MVP under active development**.
-
-### Implemented
-
-* [x] React/Vite application architecture
-* [x] Residential PV system calculator
-* [x] Solar component estimation
-* [x] AI-assisted report generation
-* [x] PDF report generation
-* [x] Supabase authentication architecture
-* [x] Database schema
-* [x] User dashboard
-* [x] Design review requests
-* [x] Manufacturer links
-* [x] Updates list
-* [x] English / Arabic localization
-
-### Planned
-
-* [ ] Real reviewing engineers
-* [ ] Custom domain
-* [ ] Further validation of PV sizing methodology against professional design workflows
-
----
-
-## Security Note
-
-AI requests go through a Supabase Edge Function, so the AI key is never sent to the browser.
-
-Environment variables containing credentials are excluded from version control through `.gitignore`.
-
----
-
-## Future Direction
-
-Solarah is being developed as an exploration of how **renewable-energy engineering, software, and digital advisory services** can work together.
-
-Future development is intended to expand the platform from preliminary PV estimation toward a broader workflow connecting:
-
-**Solar assessment → System design → Engineering consultation → Equipment selection → Deployment**
-
----
+The assistant on the website, Sunora, is a separate thing: it uses Google Gemini to explain a finished design.
 
 ## Author
 
-**Mouayad Alhabbal**
-
-Sustainable Design Engineering
-Renewable Energy · Mechatronics · Sustainable Technology
-
-GitHub:
-https://github.com/moayedalhabbal-svg
-
----
-
-*Solarah — Making renewable energy planning more accessible through engineering and technology.* ☀️
+Mouayad Alhabbal, student of Sustainable Design Engineering.
+[GitHub](https://github.com/moayedalhabbal-svg)
