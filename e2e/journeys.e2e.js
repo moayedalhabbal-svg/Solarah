@@ -128,6 +128,8 @@ test.describe('a shared design', () => {
     await page.getByRole('button', { name: t.result.reportBack }).click()
     await result(page)
     await expect(page).toHaveURL(link)
+    // The report also has a details part, so wait for something that only the design page has.
+    await page.getByRole('link', { name: t.result.signIn }).waitFor()
     const shared = await figures(page)
     await page.getByRole('link', { name: t.result.signIn }).click()
     await fill(page, t.auth.email, USER.email)
