@@ -1,217 +1,165 @@
-import { useState, useEffect } from 'react'
-import { createBooking, supabase } from '../lib/supabase'
-import { IMAGES } from '../lib/images'
-import styles from './Engineers.module.css'
+import { useEffect, useState } from 'react'
+import { useLocation } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import { getVerifiedEngineers, submitEngineerApplication, submitReviewRequest } from '../lib/supabase'
+import FormField, { isEmail } from '../components/FormField'
+import styles from '../styles/page.module.css'
 
-const ENGINEERS = [
-  { id: 'sara',  photo: IMAGES.engineers.sara,  name: 'Sara Mansour',   role: 'MSc Energy Eng. · Cairo',         rating: 4.9, reviews: 87,  tags: ['Residential PV','Battery systems','Arabic/English'], fee: 'Free with report' },
-  { id: 'karim', photo: IMAGES.engineers.karim, name: 'Karim Nasser',   role: 'PE · Off-grid specialist',         rating: 4.8, reviews: 124, tags: ['Off-grid','Hybrid systems','Commercial'],          fee: 'Free with report' },
-  { id: 'lena',  photo: IMAGES.engineers.lena,  name: 'Lena Vasquez',   role: 'MEng · Europe & Latin America',   rating: 4.7, reviews: 61,  tags: ['Grid-tied','ROI analysis','Spanish/English'],       fee: 'Free with report' },
-  { id: 'david', photo: IMAGES.engineers.david, name: 'David Owusu',    role: 'BEng · Sub-Saharan Africa',        rating: 4.9, reviews: 53,  tags: ['Rural systems','Budget builds','French/English'],   fee: 'Free with report' },
-  { id: 'priya', photo: IMAGES.engineers.priya, name: 'Priya Kumar',    role: 'MEng · South & Southeast Asia',   rating: 4.8, reviews: 78,  tags: ['Rooftop PV','Net metering','Hindi/English'],        fee: 'Free with report' },
-  { id: 'marco', photo: IMAGES.engineers.marco, name: 'Marco Bianchi',  role: 'PE · Southern Europe',            rating: 4.6, reviews: 42,  tags: ['Grid-tied','BREEAM','Italian/English'],             fee: 'Free with report' },
-]
+const PROJECT_TYPES = ['home', 'business', 'factory', 'offgrid', 'other']
+const clean = value => value.trim() || null
 
-const SLOTS = ['09:00','10:00','11:00','12:00','14:00','15:00','16:00','17:00']
-const DEFAULT_TAKEN = ['09:00','12:00','16:00']
+function useForm(initial) {
+  const [form, setForm] = useState(initial)
+  const bind = key => ({ value: form[key], onChange: e => setForm(f => ({ ...f, [key]: e.target.value })) })
+  const bindCheck = key => ({ checked: form[key], onChange: e => setForm(f => ({ ...f, [key]: e.target.checked })) })
+  return { form, bind, bindCheck }
+}
+
+// Shows a reference only after the database accepted the row.
+function useSubmit(t) {
+  const [state, setState] = useState({ busy: false, error: '', reference: '' })
+  const run = async (problem, action) => {
+    if (problem) { setState({ busy: false, error: problem, reference: '' }); return }
+    setState({ busy: true, error: '', reference: '' })
+    const { reference, error } = await action().catch(error => ({ error }))
+    if (error) console.error('Form was not stored:', error.message)
+    setState({ busy: false, error: error ? t('review.notSaved') : '', reference: reference || '' })
+  }
+  return { ...state, run }
+}
+
+function Saved({ title, text, reference }) {
+  return (
+    <div className={`${styles.card} ${styles.success}`} role="status">
+      <h2 style={{ marginTop: 0 }}>{title}</h2>
+      <p>{text}</p>
+      <p>{reference}</p>
+    </div>
+  )
+}
+
+function ReviewForm({ user, designInputs }) {
+  const { t } = useTranslation()
+  const { form, bind, bindCheck } = useForm({
+    name: user?.user_metadata?.full_name || '', email: user?.email || '', country: '',
+    projectType: 'home', message: '', attach: true, consent: false,
+  })
+  const { busy, error, reference, run } = useSubmit(t)
+  if (reference) return <Saved title={t('review.savedTitle')} text={t('review.savedText')} reference={t('review.reference', { reference })} />
+
+  const submit = e => {
+    e.preventDefault()
+    const problem = !form.name.trim() || !form.message.trim() ? t('forms.fillRequired')
+      : !isEmail(form.email) ? t('forms.badEmail')
+      : !form.consent ? t('forms.needConsent') : ''
+    run(problem, () => submitReviewRequest({
+      user_id: user?.id || null,
+      name: form.name.trim(), email: form.email.trim(), country: clean(form.country),
+      project_type: form.projectType, message: form.message.trim(),
+      design_inputs: designInputs && form.attach ? designInputs : null,
+      consented_at: new Date().toISOString(),
+    }))
+  }
+
+  return (
+    <form className={styles.card} onSubmit={submit} noValidate>
+      <FormField label={t('forms.name')} maxLength={100} autoComplete="name" required {...bind('name')} />
+      <FormField label={t('forms.email')} type="email" maxLength={254} autoComplete="email" required {...bind('email')} />
+      <FormField label={t('forms.countryOptional')} maxLength={80} autoComplete="country-name" {...bind('country')} />
+      <FormField as="select" label={t('review.projectType')} {...bind('projectType')}>
+        {PROJECT_TYPES.map(type => <option key={type} value={type}>{t(`review.types.${type}`)}</option>)}
+      </FormField>
+      <FormField as="textarea" rows={5} label={t('review.question')} maxLength={2000} required placeholder={t('review.questionHint')} {...bind('message')} />
+      {designInputs && (
+        <label className={styles.check}><input type="checkbox" {...bindCheck('attach')} /><span>{t('review.attach')}</span></label>
+      )}
+      <label className={styles.check}><input type="checkbox" {...bindCheck('consent')} /><span>{t('review.consent')}</span></label>
+      {error && <div className={styles.error} role="alert">{error}</div>}
+      <button type="submit" className={`btn-primary ${styles.submit}`} disabled={busy}>{busy ? t('forms.sending') : t('review.send')}</button>
+    </form>
+  )
+}
+
+function ApplyForm({ user }) {
+  const { t } = useTranslation()
+  const { form, bind, bindCheck } = useForm({
+    name: user?.user_metadata?.full_name || '', email: user?.email || '', country: '',
+    qualification: '', licence: '', profileUrl: '', message: '', consent: false,
+  })
+  const { busy, error, reference, run } = useSubmit(t)
+  if (reference) return <Saved title={t('apply.savedTitle')} text={t('apply.savedText')} reference={t('review.reference', { reference })} />
+
+  const submit = e => {
+    e.preventDefault()
+    const problem = !form.name.trim() || !form.country.trim() || !form.qualification.trim() ? t('forms.fillRequired')
+      : !isEmail(form.email) ? t('forms.badEmail')
+      : form.profileUrl.trim() && !/^https?:\/\/\S+$/.test(form.profileUrl.trim()) ? t('forms.badUrl')
+      : !form.consent ? t('forms.needConsent') : ''
+    run(problem, () => submitEngineerApplication({
+      user_id: user?.id || null,
+      name: form.name.trim(), email: form.email.trim(), country: form.country.trim(),
+      qualification: form.qualification.trim(), licence: clean(form.licence),
+      profile_url: clean(form.profileUrl), message: clean(form.message),
+      consented_at: new Date().toISOString(),
+    }))
+  }
+
+  return (
+    <form className={styles.card} onSubmit={submit} noValidate>
+      <p style={{ marginTop: 0 }}>{t('apply.intro')}</p>
+      <FormField label={t('forms.name')} maxLength={100} autoComplete="name" required {...bind('name')} />
+      <FormField label={t('forms.email')} type="email" maxLength={254} autoComplete="email" required {...bind('email')} />
+      <FormField label={t('forms.country')} maxLength={80} autoComplete="country-name" required {...bind('country')} />
+      <FormField label={t('apply.qualification')} maxLength={300} required placeholder={t('apply.qualificationHint')} {...bind('qualification')} />
+      <FormField label={t('apply.licence')} maxLength={200} {...bind('licence')} />
+      <FormField label={t('apply.profile')} type="url" maxLength={300} placeholder="https://" {...bind('profileUrl')} />
+      <FormField as="textarea" rows={4} label={t('apply.message')} maxLength={2000} {...bind('message')} />
+      <label className={styles.check}><input type="checkbox" {...bindCheck('consent')} /><span>{t('apply.consent')}</span></label>
+      {error && <div className={styles.error} role="alert">{error}</div>}
+      <button type="submit" className={`btn-primary ${styles.submit}`} disabled={busy}>{busy ? t('forms.sending') : t('apply.send')}</button>
+    </form>
+  )
+}
 
 export default function Engineers({ user }) {
-  const [selected, setSelected] = useState(null)
-  const [bookStep, setBookStep] = useState(0) // 0=list 1=date 2=confirm 3=done
-  const [selDay, setSelDay] = useState('')
-  const [selSlot, setSelSlot] = useState('')
-  const [notes, setNotes] = useState('')
-  const [loading, setLoading] = useState(false)
-  const [bookingRef, setBookingRef] = useState('')
-  const [takenSlots, setTakenSlots] = useState(DEFAULT_TAKEN)
+  const { t } = useTranslation()
+  const location = useLocation()
+  const [tab, setTab] = useState('review')
+  const [engineers, setEngineers] = useState([])
 
-  // Realtime: subscribe to slot changes for the selected engineer
-  useEffect(() => {
-    if (!selected) return
-    const channel = supabase
-      .channel(`slots-${selected.id}`)
-      .on('postgres_changes', {
-        event: 'UPDATE', schema: 'public', table: 'engineer_slots',
-        filter: `engineer_id=eq.${selected.id}`
-      }, (payload) => {
-        // If a slot was just booked, add it to taken list
-        if (payload.new.booked) {
-          setTakenSlots(prev => [...new Set([...prev, payload.new.time])])
-        }
-      })
-      .subscribe()
-
-    return () => { supabase.removeChannel(channel) }
-  }, [selected])
-
-  const selectEng = (eng) => { setSelected(eng); setBookStep(1); setSelDay(''); setSelSlot(''); setTakenSlots(DEFAULT_TAKEN) }
-
-  const confirm = async () => {
-    setLoading(true)
-    if (user) {
-      const { data, error } = await createBooking({
-        userId: user.id,
-        engineerId: selected.id,
-        reportId: null,
-        date: selDay,
-        time: selSlot,
-        notes,
-        engineerName: selected.name,
-        engineerRole: selected.role,
-        engineerEmail: null, // Engineers don't have emails in the frontend list yet
-        userEmail: user.email,
-        userName: user.user_metadata?.full_name || user.email,
-        systemSpecs: null
-      })
-      if (error) {
-        window.alert(error.message)
-        setLoading(false)
-        return
-      }
-      setBookingRef(data?.[0]?.booking_ref || 'SLR-CONS-' + Date.now().toString(36).toUpperCase())
-    } else {
-      setBookingRef('SLR-CONS-' + Date.now().toString(36).toUpperCase())
-    }
-    setLoading(false)
-    setBookStep(3)
-  }
-
-  const days = [17,18,19,20,23,24,25,26,27,30]
-
-  const downloadCalendar = () => {
-    const year = new Date().getFullYear()
-    const month = String(new Date().getMonth() + 1).padStart(2, '0')
-    const day = selDay.padStart(2, '0')
-    const dtStart = `${year}${month}${day}T${selSlot.replace(':', '')}00`
-    const hr = parseInt(selSlot.split(':')[0]) + 1
-    const dtEnd = `${year}${month}${day}T${String(hr).padStart(2, '0')}${selSlot.split(':')[1]}00`
-    const ics = [
-      'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Solarah//EN',
-      'BEGIN:VEVENT',
-      `DTSTART:${dtStart}`, `DTEND:${dtEnd}`,
-      `SUMMARY:Solarah Consultation — ${selected.name}`,
-      `DESCRIPTION:Solar system design review with ${selected.name} (${selected.role}). Booking ref: ${bookingRef}`,
-      'STATUS:CONFIRMED', 'END:VEVENT', 'END:VCALENDAR'
-    ].join('\r\n')
-    const blob = new Blob([ics], { type: 'text/calendar' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url; a.download = 'solarah-booking.ics'; a.click()
-    URL.revokeObjectURL(url)
-  }
-
-  if (bookStep === 3) return (
-    <div className={styles.wrap}>
-      <div className={styles.success}>
-        <i className="ti ti-circle-check" style={{ fontSize: 42, color: '#27AE60' }} aria-hidden="true" />
-        <div className={styles.successTitle}>Booking confirmed!</div>
-        <div className={styles.successSub}>Your consultation is locked in. Save the details below or add it to your calendar.</div>
-        <div className={styles.confDetails}>
-          <div className={styles.confRow}><span>Engineer</span><span>{selected.name}</span></div>
-          <div className={styles.confRow}><span>Date & time</span><span>{new Date().toLocaleString('en', { month: 'long' })} {selDay}, {new Date().getFullYear()} at {selSlot}</span></div>
-          <div className={styles.confRow}><span>Format</span><span>Video call · 45 min</span></div>
-          <div className={styles.confRow}><span>Booking ref</span><span style={{color:'#F5A623'}}>{bookingRef}</span></div>
-        </div>
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 4 }}>
-          <button className="btn-primary" onClick={downloadCalendar}>
-            <i className="ti ti-calendar-plus" aria-hidden="true" /> Add to calendar
-          </button>
-          {user && <button className="btn-ghost" onClick={() => window.location.href = '/dashboard'} style={{border:'1px solid rgba(255,255,255,0.1)'}}>
-            <i className="ti ti-layout-dashboard" aria-hidden="true" /> View in dashboard
-          </button>}
-        </div>
-        <button className="btn-ghost" style={{ marginTop: 12 }} onClick={() => { setBookStep(0); setSelected(null) }}>
-          <i className="ti ti-users" aria-hidden="true" /> Browse more engineers
-        </button>
-      </div>
-    </div>
-  )
-
-  if (bookStep === 2 && selected) return (
-    <div className={styles.wrap}>
-      <button className="btn-ghost" style={{ marginBottom: '1rem' }} onClick={() => setBookStep(1)}>
-        <i className="ti ti-arrow-left" aria-hidden="true" /> Back
-      </button>
-      <div className={styles.card}>
-        <div className={styles.cardTitle}>Confirm your booking</div>
-        <div className={styles.confDetails} style={{ marginBottom: '1.25rem' }}>
-          <div className={styles.confRow}><span>Engineer</span><span>{selected.name}</span></div>
-          <div className={styles.confRow}><span>Date & time</span><span>{new Date().toLocaleString('en', { month: 'long' })} {selDay}, {new Date().getFullYear()} at {selSlot}</span></div>
-          <div className={styles.confRow}><span>Format</span><span>Video call · 45 min</span></div>
-          <div className={styles.confRow}><span>Fee</span><span style={{ color: '#27AE60' }}>Free with Solarah report</span></div>
-        </div>
-        <div className="field">
-          <label>Notes for your engineer (optional)</label>
-          <textarea rows={3} placeholder="e.g. Flat roof, interested in east-west orientation, limited budget..." value={notes} onChange={e => setNotes(e.target.value)} style={{ resize: 'none', lineHeight: 1.5 }} />
-        </div>
-        <button className="btn-primary" style={{ width: '100%', justifyContent: 'center' }} onClick={confirm} disabled={loading}>
-          {loading ? 'Confirming...' : <><i className="ti ti-calendar-check" aria-hidden="true" /> Confirm booking</>}
-        </button>
-      </div>
-    </div>
-  )
-
-  if (bookStep === 1 && selected) return (
-    <div className={styles.wrap}>
-      <button className="btn-ghost" style={{ marginBottom: '1rem' }} onClick={() => setBookStep(0)}>
-        <i className="ti ti-arrow-left" aria-hidden="true" /> Back to engineers
-      </button>
-      <div className={styles.card}>
-        <div className={styles.engMini}>
-          <img className={styles.avatarPhoto} src={selected.photo} alt={selected.name} />
-          <div><div className={styles.engName}>{selected.name}</div><div className={styles.engRole}>{selected.role}</div></div>
-        </div>
-        <div className={styles.cardTitle} style={{ marginBottom: '0.5rem' }}>Pick a date</div>
-        <div className={styles.calGrid}>
-          {['Mo','Tu','We','Th','Fr','Sa','Su'].map(d => <div key={d} className={styles.calHdr}>{d}</div>)}
-          <div className={styles.calEmpty} /><div className={styles.calEmpty} />
-          {[17,18,19,20,21,22].map(d => <div key={d} className={`${styles.calDay} ${days.includes(d) ? styles.calAvail : styles.calPast} ${selDay === String(d) ? styles.calSel : ''}`} onClick={() => days.includes(d) && setSelDay(String(d))}>{d}</div>)}
-          {[23,24,25,26,27,28,29].map(d => <div key={d} className={`${styles.calDay} ${days.includes(d) ? styles.calAvail : styles.calPast} ${selDay === String(d) ? styles.calSel : ''}`} onClick={() => days.includes(d) && setSelDay(String(d))}>{d}</div>)}
-          {[30].map(d => <div key={d} className={`${styles.calDay} ${styles.calAvail} ${selDay === String(d) ? styles.calSel : ''}`} onClick={() => setSelDay(String(d))}>{d}</div>)}
-        </div>
-        <div className={styles.slotsTitle}>Available times</div>
-        <div className={styles.slotsGrid}>
-          {SLOTS.map(s => (
-            <div key={s} className={`${styles.slot} ${takenSlots.includes(s) ? styles.slotTaken : styles.slotFree} ${selSlot === s ? styles.slotSel : ''}`}
-              onClick={() => !takenSlots.includes(s) && setSelSlot(s)}>{s}</div>
-          ))}
-        </div>
-        <button className="btn-primary" style={{ width: '100%', justifyContent: 'center', opacity: selDay && selSlot ? 1 : 0.4 }}
-          disabled={!selDay || !selSlot} onClick={() => setBookStep(2)}>
-          Review & confirm <i className="ti ti-arrow-right" aria-hidden="true" />
-        </button>
-      </div>
-    </div>
-  )
+  useEffect(() => { getVerifiedEngineers().then(({ data }) => setEngineers(data)) }, [])
 
   return (
     <div className={styles.wrap}>
-      <div className={styles.pageHeader}>
-        <div className="section-label">Engineer marketplace</div>
-        <h1 className={styles.h1}>Meet our certified engineers</h1>
-        <p className={styles.sub}>All engineers are Solarah-verified, globally distributed, and available for virtual consultations. Free with your system report.</p>
-      </div>
-      <div className={styles.engGrid}>
-        {ENGINEERS.map(eng => (
-          <div key={eng.id} className={styles.engCard}>
-            <img className={styles.engPhoto} src={eng.photo} alt={eng.name} />
-            <div className={styles.engCardBody}>
-            <div className={styles.engTop}>
-              <div>
-                <div className={styles.engName}>{eng.name}</div>
-                <div className={styles.engRole}>{eng.role}</div>
-              </div>
+      <h1>{t('review.title')}</h1>
+      <p className={styles.lead}>{t('review.intro')}</p>
+      {engineers.length === 0 && <div className={styles.note}>{t('review.nobodyYet')}</div>}
+
+      <h2>{t('review.coversTitle')}</h2>
+      <ul>{t('review.covers', { returnObjects: true }).map(item => <li key={item}>{item}</li>)}</ul>
+      <h2>{t('review.notTitle')}</h2>
+      <p>{t('review.notText')}</p>
+
+      {engineers.length > 0 && (
+        <section>
+          <h2>{t('review.peopleTitle')}</h2>
+          {engineers.map(person => (
+            <div key={person.id} className={`${styles.card} ${styles.person}`}>
+              <span className={styles.personName}>{person.name}</span>
+              <span>{[person.role, person.region].filter(Boolean).join(' · ')}</span>
+              {person.licence_body && <span>{t('review.licensedBy', { body: person.licence_body })}</span>}
+              {person.languages?.length > 0 && <span>{person.languages.join(', ')}</span>}
+              {/^https?:\/\//.test(person.profile_url || '') && <a href={person.profile_url} target="_blank" rel="noopener noreferrer">{t('review.profile')}</a>}
             </div>
-            <div className={styles.stars}>{'★'.repeat(Math.floor(eng.rating))}{'☆'.repeat(5 - Math.floor(eng.rating))} <span className={styles.ratingNum}>{eng.rating} · {eng.reviews} consultations</span></div>
-            <div className={styles.tags}>{eng.tags.map(t => <span key={t} className={styles.tag}>{t}</span>)}</div>
-            <div className={styles.fee}>{eng.fee}</div>
-            <button className="btn-primary" style={{ width: '100%', justifyContent: 'center', marginTop: '1rem' }} onClick={() => selectEng(eng)}>
-              <i className="ti ti-calendar" aria-hidden="true" /> Book consultation
-            </button>
-            </div>
-          </div>
-        ))}
+          ))}
+        </section>
+      )}
+
+      <div className={styles.tabs}>
+        <button type="button" className={styles.tab} aria-pressed={tab === 'review'} onClick={() => setTab('review')}>{t('review.tabReview')}</button>
+        <button type="button" className={styles.tab} aria-pressed={tab === 'apply'} onClick={() => setTab('apply')}>{t('review.tabApply')}</button>
       </div>
+      {tab === 'review' ? <ReviewForm user={user} designInputs={location.state?.designInputs} /> : <ApplyForm user={user} />}
     </div>
   )
 }

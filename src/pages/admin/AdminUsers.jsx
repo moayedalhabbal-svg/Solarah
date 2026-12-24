@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../../lib/supabase'
+import { ErrorNote } from './ui'
 import { downloadCsv } from '../../lib/csv'
 import { getReportDesign } from '../../lib/designConsumers'
 
@@ -13,6 +14,7 @@ export default function AdminUsers() {
   
   const [selectedUser, setSelectedUser] = useState(null) // for slide-over
   const [userDetails, setUserDetails] = useState(null)
+  const [loadError, setLoadError] = useState('')
 
   const ITEMS_PER_PAGE = 25
 
@@ -22,18 +24,17 @@ export default function AdminUsers() {
     // Supabase auth.users is only accessible via admin API. We'll use profiles and fetch other details.
     const { data: profiles, error } = await supabase
       .from('profiles')
-      .select('*, reports(id, created_at), bookings(id, created_at)')
+      .select('*, reports(id, created_at)')
     
+    setLoadError(error?.message || '')
     if (!error) {
       const formatted = profiles.map(p => {
         const repCount = p.reports?.length || 0
-        const bookCount = p.bookings?.length || 0
         const lastActive = Math.max(
           new Date(p.created_at).getTime(),
-          ...p.reports.map(r => new Date(r.created_at).getTime()),
-          ...p.bookings.map(b => new Date(b.created_at).getTime())
+          ...(p.reports || []).map(r => new Date(r.created_at).getTime()),
         )
-        return { ...p, repCount, bookCount, lastActive }
+        return { ...p, repCount, lastActive }
       })
       setUsers(formatted)
     }
@@ -62,7 +63,6 @@ export default function AdminUsers() {
     if (sort === 'Newest') return new Date(b.created_at) - new Date(a.created_at)
     if (sort === 'Oldest') return new Date(a.created_at) - new Date(b.created_at)
     if (sort === 'Most reports') return b.repCount - a.repCount
-    if (sort === 'Most bookings') return b.bookCount - a.bookCount
     return 0
   })
 
@@ -70,18 +70,16 @@ export default function AdminUsers() {
   const displayed = filtered.slice((page - 1) * ITEMS_PER_PAGE, page * ITEMS_PER_PAGE)
 
   const handleExport = () => downloadCsv('solarah_users.csv', [
-    ['ID', 'Name', 'Role', 'Country', 'Joined', 'Reports', 'Bookings'],
-    ...filtered.map(u => [u.id, u.full_name, u.role, u.country, u.created_at, u.repCount, u.bookCount]),
+    ['ID', 'Name', 'Role', 'Country', 'Joined', 'Reports'],
+    ...filtered.map(u => [u.id, u.full_name, u.role, u.country, u.created_at, u.repCount]),
   ])
 
   const openUser = async (user) => {
     setSelectedUser(user)
-    const [r, b, c] = await Promise.all([
-      supabase.from('reports').select('*').eq('user_id', user.id).order('created_at', { ascending: false }),
-      supabase.from('bookings').select('*').eq('user_id', user.id).order('date', { ascending: false }),
-      supabase.from('affiliate_clicks').select('*').eq('user_id', user.id).order('clicked_at', { ascending: false })
-    ])
-    setUserDetails({ reports: r.data || [], bookings: b.data || [], clicks: c.data || [] })
+    const { data, error } = await supabase
+      .from('reports').select('*').eq('user_id', user.id).order('created_at', { ascending: false })
+    if (error) setLoadError(error.message)
+    setUserDetails({ reports: data || [] })
   }
 
   const changeRole = async (userId, currentRole) => {
@@ -128,11 +126,13 @@ export default function AdminUsers() {
             {['All', 'Users', 'Engineers', 'Admins'].map(f => <option key={f} value={f}>{f}</option>)}
           </select>
           <select value={sort} onChange={e => { setSort(e.target.value); setPage(1) }} style={inputStyle}>
-            {['Newest', 'Oldest', 'Most reports', 'Most bookings'].map(s => <option key={s} value={s}>{s}</option>)}
+            {['Newest', 'Oldest', 'Most reports'].map(s => <option key={s} value={s}>{s}</option>)}
           </select>
         </div>
         <button onClick={handleExport} style={btnStyle}><i className="ti ti-download" /> Export CSV</button>
       </div>
+
+      {loadError && <ErrorNote>Could not load this from the database: {loadError}</ErrorNote>}
 
       {/* Table */}
       <div style={{ background: 'rgba(255,255,255,0.03)', borderRadius: 12, border: '1px solid rgba(255,255,255,0.08)', overflow: 'hidden', overflowX: 'auto' }}>
@@ -170,7 +170,7 @@ export default function AdminUsers() {
                   <td style={{ padding: '12px 16px', color: 'rgba(255,255,255,0.6)' }}>{u.country || '—'}</td>
                   <td style={{ padding: '12px 16px', color: 'rgba(255,255,255,0.6)' }}>{new Date(u.created_at).toLocaleDateString()}</td>
                   <td style={{ padding: '12px 16px', color: 'rgba(255,255,255,0.6)' }}>
-                    {u.repCount} R · {u.bookCount} B
+                    {u.repCount} reports
                   </td>
                   <td style={{ padding: '12px 16px', textAlign: 'right' }}>
                     <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
@@ -241,23 +241,6 @@ export default function AdminUsers() {
                             </div>
                           )
                         })}
-                      </div>
-                    )}
-                  </div>
-
-                  <div>
-                    <h3 style={{ fontSize: 14, color: '#F5A623', textTransform: 'uppercase', letterSpacing: 1, marginBottom: '1rem', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: 8 }}>Bookings ({userDetails.bookings.length})</h3>
-                    {userDetails.bookings.length === 0 ? <div style={{ fontSize: 13, color: 'rgba(255,255,255,0.4)' }}>No bookings</div> : (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                        {userDetails.bookings.map(b => (
-                          <div key={b.id} style={{ padding: 12, background: 'rgba(255,255,255,0.03)', borderRadius: 8, fontSize: 13, display: 'flex', justifyContent: 'space-between' }}>
-                            <div>
-                              <div style={{ fontWeight: 600 }}>Engineer ID: {b.engineer_id}</div>
-                              <div style={{ color: 'rgba(255,255,255,0.5)' }}>{b.date} at {b.time}</div>
-                            </div>
-                            <div style={{ color: b.status === 'confirmed' ? '#3B82F6' : b.status === 'completed' ? '#10B981' : '#EF4444' }}>{b.status}</div>
-                          </div>
-                        ))}
                       </div>
                     )}
                   </div>

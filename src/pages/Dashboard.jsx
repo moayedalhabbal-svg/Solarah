@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { getUserReports, getUserBookings, supabase } from '../lib/supabase'
+import { getUserReports } from '../lib/supabase'
 import { getReportDesign } from '../lib/designConsumers'
 import { formatPayback } from '../lib/calculator'
 import styles from './Dashboard.module.css'
@@ -8,26 +8,14 @@ import styles from './Dashboard.module.css'
 export default function Dashboard({ user }) {
   const navigate = useNavigate()
   const [reports, setReports] = useState([])
-  const [bookings, setBookings] = useState([])
+  const [loadError, setLoadError] = useState(false)
 
   useEffect(() => {
     if (!user) { navigate('/login'); return }
-    getUserReports(user.id).then(({ data }) => setReports(data || []))
-    getUserBookings(user.id).then(({ data }) => setBookings(data || []))
-
-    // Realtime: update bookings when status changes (engineer confirms/completes/cancels)
-    const channel = supabase
-      .channel('dashboard-bookings')
-      .on('postgres_changes', {
-        event: '*', schema: 'public', table: 'bookings',
-        filter: `user_id=eq.${user.id}`
-      }, () => {
-        // Refetch all bookings on any change
-        getUserBookings(user.id).then(({ data }) => setBookings(data || []))
-      })
-      .subscribe()
-
-    return () => { supabase.removeChannel(channel) }
+    getUserReports(user.id).then(({ data, error }) => {
+      setReports(data || [])
+      setLoadError(Boolean(error))
+    })
   }, [user, navigate])
 
   const latest = reports[0]
@@ -45,7 +33,12 @@ export default function Dashboard({ user }) {
       </div>
 
       {/* Latest system */}
-      {latest ? (
+      {loadError ? (
+        <div className={styles.emptyCard} role="alert">
+          <div className={styles.emptyTitle}>Your reports could not be loaded</div>
+          <div className={styles.emptySub}>This is a problem on our side. Please try again later.</div>
+        </div>
+      ) : latest ? (
         <div className={styles.latestCard}>
           <div className={styles.latestHeader}>
             <div className={styles.latestTitle}>Latest system design</div>
@@ -63,8 +56,8 @@ export default function Dashboard({ user }) {
             })()}
           </div>
           <div className={styles.latestActions}>
-            <button className="btn-primary" onClick={() => navigate('/engineers')}><i className="ti ti-calendar" aria-hidden="true" /> Book consultation</button>
-            <button className="btn-secondary" onClick={() => navigate('/products')}><i className="ti ti-shopping-cart" aria-hidden="true" /> View products</button>
+            <button className="btn-primary" onClick={() => navigate('/engineers')}>Ask for a design review</button>
+            <button className="btn-secondary" onClick={() => navigate('/products')}>View equipment</button>
           </div>
         </div>
       ) : (
@@ -94,23 +87,6 @@ export default function Dashboard({ user }) {
               </div>
             })}
           </div>
-        </div>
-      )}
-
-      {/* Bookings */}
-      {bookings.length > 0 && (
-        <div className={styles.section}>
-          <div className={styles.sectionTitle}>Upcoming consultations</div>
-          {bookings.map(b => (
-            <div key={b.id} className={styles.bookingItem}>
-              <div className={styles.bookingIcon}><i className="ti ti-video" aria-hidden="true" /></div>
-              <div>
-                <div className={styles.bookingName}>{b.engineers?.name || 'Engineer'}</div>
-                <div className={styles.bookingMeta}>{b.date} at {b.time} · {b.booking_ref}</div>
-              </div>
-              <span className={styles.bookingStatus} style={{ color: b.status === 'confirmed' ? '#F5A623' : b.status === 'completed' ? '#27AE60' : '#E74C3C' }}>{b.status}</span>
-            </div>
-          ))}
         </div>
       )}
     </div>

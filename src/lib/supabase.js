@@ -66,28 +66,20 @@ export async function getUserProfile(userId) {
   return { data, error }
 }
 
-// ── WAITLIST ──────────────────────────────────────────────────────────────────
+// ── PRODUCT UPDATES (stored in the existing `waitlist` table) ─────────────────
 
-export async function joinWaitlist({ name, email, country }) {
-  const { data, error } = await supabase
+// Postgres code for "this value already exists".
+const DUPLICATE = '23505'
+
+export async function subscribeToUpdates({ name, email, country }) {
+  // No .select() here: visitors may add a row but are not allowed to read it back.
+  const { error } = await supabase
     .from('waitlist')
-    .insert([{ name, email, country, joined_at: new Date().toISOString() }])
-    .select()
-
-  // Send welcome email (fire-and-forget)
-  if (!error && data?.[0]) {
-    const { count } = await getWaitlistCount()
-    sendEmail('waitlist_welcome', email, { name, position: count || 1 })
-  }
-
-  return { data, error }
-}
-
-export async function getWaitlistCount() {
-  const { count, error } = await supabase
-    .from('waitlist')
-    .select('*', { count: 'exact', head: true })
-  return { count, error }
+    .insert([{ name, email, country: country || null }])
+  // A repeated address gets the same answer, so nobody can test who is on the list.
+  if (error?.code === DUPLICATE) return { error: null }
+  if (!error) sendEmail('waitlist_welcome', email, { name })
+  return { error }
 }
 
 // ── REPORTS ───────────────────────────────────────────────────────────────────
@@ -180,176 +172,42 @@ export async function getUserReports(userId) {
   return { data, error }
 }
 
-// ── AI ────────────────────────────────────────────────────────────────────────
+// ── DESIGN REVIEWS ────────────────────────────────────────────────────────────
 
-export async function generateImage(prompt) {
-  const { data, error } = await supabase.functions.invoke('ai-proxy', {
-    body: { type: 'image', prompt }
-  });
-  return { data, error };
+// The id is made here because visitors may add a row but not read it back.
+async function insertWithReference(table, row) {
+  const id = crypto.randomUUID()
+  const { error } = await supabase.from(table).insert([{ id, ...row }])
+  return { reference: error ? null : id.slice(0, 8).toUpperCase(), error }
 }
 
-// ── ENGINEERS ─────────────────────────────────────────────────────────────────
+export function submitReviewRequest(request) {
+  return insertWithReference('review_requests', request)
+}
 
-export async function getEngineers() {
+export function submitEngineerApplication(application) {
+  return insertWithReference('engineer_applications', application)
+}
+
+// Only real people who agreed to be listed and were checked by an admin.
+// Any error means nobody is shown.
+export async function getVerifiedEngineers() {
   const { data, error } = await supabase
     .from('engineers')
-    .select('*')
+    .select('id, name, role, region, tags, languages, licence_body, profile_url')
     .eq('active', true)
-    .order('rating', { ascending: false })
-  return { data, error }
-}
-
-export async function getEngineerSlots(engineerId, date) {
-  const { data, error } = await supabase
-    .from('engineer_slots')
-    .select('*')
-    .eq('engineer_id', engineerId)
-    .eq('date', date)
-    .eq('booked', false)
-  return { data, error }
-}
-
-// ── BOOKINGS ──────────────────────────────────────────────────────────────────
-
-export async function createBooking({ userId, engineerId, reportId, date, time, notes, engineerName, engineerRole, userEmail, userName, systemSpecs }) {
-  const ref = 'SLR-' + Date.now().toString(36).toUpperCase()
-  const { data, error } = await supabase
-    .from('bookings')
-    .insert([{
-      user_id: userId,
-      engineer_id: engineerId,
-      report_id: reportId,
-      date,
-      time,
-      notes,
-      status: 'confirmed',
-      booking_ref: ref,
-      created_at: new Date().toISOString()
-    }])
-    .select()
-
-  if (error || !data?.[0]) return { data, error: error || { message: 'Booking could not be created.' } }
-
-  // The RPC only reserves a slot when this authenticated user's booking row exists.
-  const { data: slotBooked, error: slotError } = await supabase
-    .rpc('book_slot', {
-      p_engineer_id: engineerId,
-      p_date: date,
-      p_time: time
-    })
-
-  if (slotError || !slotBooked) {
-    const { error: cleanupError } = await supabase
-      .from('bookings')
-      .delete()
-      .eq('id', data[0].id)
-
-    if (cleanupError) {
-      return {
-        data: null,
-        error: { message: 'The slot could not be confirmed, and the pending booking could not be removed.' },
-      }
-    }
-
-    return {
-      data: null,
-      error: slotError || { message: 'Slot is no longer available — it may have just been booked by someone else.' },
-    }
-  }
-
-  // Send booking emails (fire-and-forget)
-  if (data?.[0]) {
-    const bookingData = {
-      userName: userName || 'Client',
-      engineerName: engineerName || 'Engineer',
-      engineerRole: engineerRole || '',
-      date, time, bookingRef: ref,
-      systemKW: systemSpecs?.systemKW || 0,
-      panels: systemSpecs?.panels || 0,
-      batteryKWh: systemSpecs?.batteryKWh || 0,
-      notes: notes || '',
-    }
-    // Email to user
-    if (userEmail) {
-      sendEmail('booking_confirmation', userEmail, bookingData)
-    }
-  }
-
-  return { data, error }
-}
-
-export async function getUserBookings(userId) {
-  const { data, error } = await supabase
-    .from('bookings')
-    .select(`*, engineers(name, role, avatar_initials)`)
-    .eq('user_id', userId)
-    .order('date', { ascending: true })
-  return { data, error }
-}
-
-// ── AFFILIATE / PRODUCTS ──────────────────────────────────────────────────────
-
-export async function logAffiliateClick({ userId, productId, productName, supplier }) {
-  const { data, error } = await supabase
-    .from('affiliate_clicks')
-    .insert([{
-      user_id: userId || null,
-      product_id: productId,
-      product_name: productName,
-      supplier,
-      clicked_at: new Date().toISOString()
-    }])
-  return { data, error }
-}
-
-export async function getAffiliateStats(userId) {
-  const { data, error } = await supabase
-    .from('affiliate_clicks')
-    .select('*')
-    .eq('user_id', userId)
-    .order('clicked_at', { ascending: false })
-  return { data, error }
-}
-
-// ── ADMIN QUERIES ─────────────────────────────────────────────────────────────
-
-export async function getAdminStats() {
-  const [waitlist, reports, bookings, clicks] = await Promise.all([
-    supabase.from('waitlist').select('*', { count: 'exact', head: true }),
-    supabase.from('reports').select('*'),
-    supabase.from('bookings').select('*'),
-    supabase.from('affiliate_clicks').select('*'),
-  ])
-  return {
-    waitlistCount: waitlist.count || 0,
-    reports: reports.data || [],
-    bookings: bookings.data || [],
-    clicks: clicks.data || [],
-  }
-}
-
-export async function getAdminWaitlistByDay() {
-  const { data, error } = await supabase
-    .from('waitlist')
-    .select('joined_at')
-    .gte('joined_at', new Date(Date.now() - 30 * 86400000).toISOString())
-    .order('joined_at', { ascending: true })
-  return { data, error }
-}
-
-export async function getAdminEngineers() {
-  const { data, error } = await supabase
-    .from('engineers')
-    .select('*')
+    .eq('verified', true)
+    .not('consented_at', 'is', null)
     .order('name')
-  return { data, error }
+  return { data: error ? [] : data || [], error }
 }
 
-export async function toggleEngineerActive(engineerId, active) {
-  const { data, error } = await supabase
-    .from('engineers')
-    .update({ active })
-    .eq('id', engineerId)
-  return { data, error }
+// ── PRODUCT LINKS ─────────────────────────────────────────────────────────────
+
+// Counts which manufacturer links are opened. No user id is stored.
+export async function logProductClick({ productId, productName, supplier }) {
+  const { error } = await supabase
+    .from('affiliate_clicks')
+    .insert([{ product_id: productId, product_name: productName, supplier }])
+  if (error) console.warn('Product click was not logged:', error.message)
 }

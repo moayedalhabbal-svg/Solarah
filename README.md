@@ -8,7 +8,7 @@
 *Sustainable Design Engineering · Renewable Energy & Mechatronics*
 
 **Status:** MVP / Active Development
-**Built with:** React 18 · Vite · Supabase · JavaScript · jsPDF · Claude API
+**Built with:** React 18 · Vite · Supabase · JavaScript · jsPDF · Google Gemini
 
 ---
 
@@ -18,7 +18,7 @@ Solarah explores how residential solar planning can be simplified through a digi
 
 Users provide information such as their **location, electricity consumption, and budget**, and the platform generates an initial photovoltaic system recommendation covering key components such as **solar panels, an inverter, and battery storage**.
 
-The project combines **renewable energy engineering concepts with software development**, bringing system estimation, automated reporting, product exploration, and access to engineering consultation into a single platform.
+The project combines **renewable energy engineering concepts with software development**, bringing system estimation, automated reporting and equipment exploration into a single platform.
 
 > ⚠️ **MVP / Engineering Prototype:** Solarah is currently under active development. Calculator outputs are intended for preliminary planning and demonstration purposes and should not replace a professional site assessment or certified engineering design.
 
@@ -45,7 +45,7 @@ The underlying calculation logic is implemented in `src/lib/calculator.js`.
 
 ### 🤖 AI-Assisted Reports
 
-Solarah can generate a personalized written analysis of the calculated system using the **Claude API**.
+Solarah can generate a personalized written analysis of the calculated system using **Google Gemini**, through a Supabase Edge Function.
 
 The goal is to translate technical calculation results into information that is easier for non-specialist users to understand.
 
@@ -53,29 +53,17 @@ The goal is to translate technical calculation results into information that is 
 
 Calculated results can be exported as a branded PDF directly from the browser using **jsPDF**.
 
-### 👷 Engineer Marketplace
+### Design review requests
 
-The platform includes an engineer marketplace concept where users can:
-
-* Browse engineering profiles
-* View available consultation slots
-* Book virtual consultations
-
-The booking architecture is supported by Supabase tables for engineers, availability slots, and bookings.
+A user can send their design and a question, and an engineer can apply to review designs. No reviewers are listed yet. A person is shown only after an identity check and with their consent.
 
 ### 🛒 Renewable Energy Products
 
-Solarah includes a product recommendation interface for solar equipment such as:
+Links to some manufacturers of panels, inverters and batteries. Solarah has no sales or commission agreement with them.
 
-* PV panels
-* Inverters
-* Batteries
+### 📋 Updates list
 
-The project includes an affiliate-link architecture and click tracking for future supplier integrations.
-
-### 📋 Waitlist
-
-A pre-launch waitlist allows users to submit their email address for future updates.
+Visitors can leave an email address to hear about major updates.
 
 ### 🔐 Authentication & Dashboard
 
@@ -128,7 +116,7 @@ The broader objective is to explore how renewable-energy engineering can be comb
 | **JavaScript**   | Application and calculation logic      |
 | **Supabase**     | Authentication and PostgreSQL database |
 | **jsPDF**        | Client-side PDF generation             |
-| **Claude API**   | AI-assisted report analysis            |
+| **Google Gemini** | AI-assisted report analysis            |
 | **Tabler Icons** | User interface icons                   |
 
 ---
@@ -266,21 +254,14 @@ Solarah is currently an **MVP under active development**.
 * [x] Supabase authentication architecture
 * [x] Database schema
 * [x] User dashboard
-* [x] Engineer marketplace interface
-* [x] Consultation booking architecture
-* [x] Product recommendation interface
-* [x] Affiliate click tracking architecture
-* [x] Waitlist functionality
+* [x] Design review requests
+* [x] Manufacturer links
+* [x] Updates list
 * [x] English / Arabic localization
 
 ### Planned
 
-* [ ] Production deployment
-* [ ] Backend API/Edge Function for Claude API requests
-* [ ] Real engineer availability and onboarding
-* [ ] Real supplier and affiliate partnerships
-* [ ] Booking confirmation emails
-* [ ] Production analytics
+* [ ] Real reviewing engineers
 * [ ] Custom domain
 * [ ] Further validation of PV sizing methodology against professional design workflows
 
@@ -288,9 +269,7 @@ Solarah is currently an **MVP under active development**.
 
 ## Security Note
 
-The current MVP includes a direct browser-side Claude API integration for demonstration purposes.
-
-Before production deployment, the AI request should be moved to a **secure backend route or Supabase Edge Function** so that private API credentials are never exposed to users.
+AI requests go through a Supabase Edge Function, so the AI key is never sent to the browser.
 
 Environment variables containing credentials are excluded from version control through `.gitignore`.
 

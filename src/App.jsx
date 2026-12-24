@@ -9,7 +9,9 @@ import Calculator from './pages/Calculator'
 import Engineers from './pages/Engineers'
 import Products from './pages/Products'
 import Auth from './pages/Auth'
-import Waitlist from './pages/Waitlist'
+import Updates from './pages/Updates'
+import Legal from './pages/Legal'
+import NotFound from './pages/NotFound'
 import Dashboard from './pages/Dashboard'
 import SunPath from './pages/SunPath'
 import SystemDesign from './pages/SystemDesign'
@@ -124,9 +126,13 @@ export default function App() {
         <Route path="/"            element={<Landing />} />
         <Route path="/calculator"  element={<Calculator user={user} />} />
         <Route path="/engineers"   element={<Engineers user={user} />} />
-        <Route path="/products"    element={<Products user={user} />} />
+        <Route path="/products"    element={<Products />} />
         <Route path="/login"       element={<Auth onAuth={setUser} />} />
-        <Route path="/waitlist"    element={<Waitlist />} />
+        <Route path="/updates"     element={<Updates />} />
+        <Route path="/waitlist"    element={<Navigate to="/updates" replace />} />
+        <Route path="/privacy"     element={<Legal page="privacy" />} />
+        <Route path="/terms"       element={<Legal page="terms" />} />
+        <Route path="*"            element={<NotFound />} />
         <Route path="/dashboard"   element={
           <RequireAuth user={user}>
             <Dashboard user={user} />

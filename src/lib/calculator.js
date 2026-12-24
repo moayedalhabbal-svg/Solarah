@@ -703,73 +703,19 @@ export function energyManagementScore(specs, state, arrayOpt, batteryOpt) {
   }
 }
 
-// ── Product Recommendations (sector-aware) ────────────────────────────────────
+// ── Equipment sizes ───────────────────────────────────────────────────────────
+// What the design needs, without naming a model. Real models with datasheets
+// come from the equipment library.
 
-export function getProducts(specs, sector) {
-  const s = sector || specs.sector || 'residential'
-  const kw = specs.systemKW || 5
-
-  if (s === 'industrial' || kw > 200) {
-    return {
-      panels: {
-        name: `JA Solar DeepBlue 4.0 ${PANEL_W}W Bifacial`,
-        spec: `${specs.panels} units · N-type TOPCon · 22.5% efficiency · 30yr warranty`,
-        link: 'https://www.jasolar.com', supplier: 'JA Solar', badge: 'Industrial grade', commission: 0.02,
-      },
-      inverter: {
-        name: `SMA Sunny Central ${Math.ceil(kw / 100) * 100}kW`,
-        spec: `3-phase · Central inverter · Utility-scale · ${specs.inverterKW}kW rated`,
-        link: 'https://www.sma.de', supplier: 'SMA', badge: 'Industrial grade', commission: 0.02,
-        note: 'EPC contractor and DNO approval required',
-      },
-      battery: specs.batteryKWh > 0 ? {
-        name: `CATL EnerC ${specs.batteryKWh}kWh`,
-        spec: `LFP · Container-scale · 15yr warranty · IP55`,
-        link: 'https://www.catl.com', supplier: 'CATL', badge: 'Grid-scale', commission: 0.02,
-      } : null,
-    }
-  }
-
-  if (s === 'commercial' || kw > 20) {
-    return {
-      panels: {
-        name: `Canadian Solar HiKu7 ${PANEL_W}W`,
-        spec: `${specs.panels} units · N-type TOPCon · 22.3% efficiency · 25yr warranty`,
-        link: 'https://www.canadiansolar.com', supplier: 'Canadian Solar', badge: 'Commercial grade', commission: 0.03,
-      },
-      inverter: {
-        name: specs.gridPhase === 'three' || kw > 50
-          ? `Huawei SUN2000-${Math.ceil(kw / 10) * 10}KTL`
-          : `SMA Tripower ${specs.inverterKW}kW`,
-        spec: `3-phase · ${specs.inverterKW}kW · AI-powered MPPT · 10yr warranty`,
-        link: specs.gridPhase === 'three' || kw > 50 ? 'https://solar.huawei.com' : 'https://www.sma.de',
-        supplier: specs.gridPhase === 'three' || kw > 50 ? 'Huawei' : 'SMA',
-        badge: 'Commercial grade', commission: 0.03,
-      },
-      battery: specs.batteryKWh > 0 ? {
-        name: `BYD Battery-Box Commercial ${specs.batteryKWh}kWh`,
-        spec: `LFP chemistry · Modular rack · 15yr warranty`,
-        link: 'https://www.bydbatterybox.com', supplier: 'BYD', badge: 'Commercial grade', commission: 0.03,
-      } : null,
-    }
-  }
-
-  // Residential (default)
+export function getProducts(specs) {
   return {
-    panels: {
-      name: `Jinko Solar Tiger Neo ${PANEL_W}W`,
-      spec: `${specs.panels} units · Mono PERC · 22.3% efficiency · 25yr warranty`,
-      link: 'https://www.jinkosolar.com', supplier: 'Jinko Solar', badge: 'Top pick', commission: 0.03,
-    },
+    panels: { name: `${specs.panels} × ${PANEL_W} W solar panels`, spec: `${specs.systemKW} kWp in total` },
     inverter: {
-      name: `Growatt SPH ${specs.inverterKW}kW Hybrid`,
-      spec: `Wi-Fi monitoring · Dual MPPT · ${specs.inverterKW}kW rated`,
-      link: 'https://www.ginverter.com', supplier: 'Growatt', badge: 'Top pick', commission: 0.03,
+      name: `Inverter, about ${specs.inverterKW} kW`,
+      spec: specs.batteryKWh > 0 ? 'Must support battery storage' : 'Grid-tied',
     },
-    battery: specs.batteryKWh > 0 ? {
-      name: `BYD Battery-Box Premium ${specs.batteryKWh}kWh`,
-      spec: `LFP chemistry · 10yr warranty · Modular design`,
-      link: 'https://www.bydbatterybox.com', supplier: 'BYD', badge: 'Top pick', commission: 0.03,
-    } : null,
+    battery: specs.batteryKWh > 0
+      ? { name: `Battery storage, about ${specs.batteryKWh} kWh`, spec: 'Nominal capacity. Must be compatible with the inverter' }
+      : null,
   }
 }

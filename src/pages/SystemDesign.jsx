@@ -3,6 +3,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import SystemDiagram from '../components/SystemDiagram'
 import SystemAssembly from '../components/SystemAssembly'
 import SolarYieldChart from '../components/SolarYieldChart'
@@ -115,6 +116,7 @@ const TOC_CSS = `
 // ── Main component ────────────────────────────────────────────────────────────
 export default function SystemDesign() {
   const location = useLocation()
+  const { t } = useTranslation()
   const navigate = useNavigate()
   
   // URL Sharing support
@@ -198,7 +200,7 @@ export default function SystemDesign() {
     )
   }
 
-  const handlePDF = () => generatePDF(calcState, specs, products, aiText)
+  const handlePDF = () => generatePDF(calcState, specs, aiText)
   const sector = specs.sector || 'residential'
   const sectorLabel = sector === 'commercial' ? 'Commercial' : sector === 'industrial' ? 'Industrial' : 'Residential'
   const systemType = calcState?.systemType || 'Hybrid (grid-tied + battery backup)'
@@ -438,8 +440,8 @@ export default function SystemDesign() {
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
                   <div style={{ width: 32, height: 32, borderRadius: 8, background: 'rgba(139,92,246,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, color: '#8B5CF6' }}>✦</div>
                   <div>
-                    <div style={{ fontSize: 14, fontWeight: 700 }}>AI system analysis</div>
-                    <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.35)' }}>Powered by Claude</div>
+                    <div style={{ fontSize: 14, fontWeight: 700 }}>{t('calculator.aiAnalysisTitle')}</div>
+                    <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.35)' }}>{t('calculator.aiAnalysisSub')}</div>
                   </div>
                 </div>
                 <div style={{ fontSize: 14, color: 'rgba(255,255,255,0.65)', lineHeight: 1.7, whiteSpace: 'pre-line' }}>{aiText}</div>
@@ -468,14 +470,14 @@ export default function SystemDesign() {
                 Download PDF Report
               </button>
               <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.3)', marginTop: 10 }}>
-                Includes system specifications, wiring diagram, financial analysis & AI recommendations
+                {t('systemDesign.pdfIncludes')}
               </div>
             </div>
 
             {/* Secondary actions */}
             <div style={{ display: 'flex', gap: 10, justifyContent: 'center', marginTop: '1rem', flexWrap: 'wrap' }}>
-              <button className="btn-secondary" style={{ justifyContent: 'center' }} onClick={() => navigate('/engineers')}>
-                <i className="ti ti-calendar" aria-hidden="true" /> Book an engineer
+              <button className="btn-secondary" style={{ justifyContent: 'center' }} onClick={() => navigate('/engineers', { state: { designInputs: calcState } })}>
+                <i className="ti ti-calendar" aria-hidden="true" /> {t('systemDesign.bookEngineer')}
               </button>
               <button className="btn-ghost" style={{ justifyContent: 'center' }} onClick={() => navigate('/calculator')}>
                 <i className="ti ti-arrow-left" aria-hidden="true" /> Back to calculator

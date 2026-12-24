@@ -59,7 +59,7 @@
 }
 
 /* ── Mobile breakpoint ── */
-@media (max-width: 760px) {
+@media (max-width: 1100px) {
   .links, .right { display: none; }
   .hamburger { display: flex; }
   .bar { padding: 0.9rem 1.25rem; }

@@ -1,0 +1,30 @@
+/* Shared layout for the plain text and form pages. */
+.wrap { max-width: 760px; margin: 0 auto; padding: 48px 20px 80px; }
+.wrap h1 { font-size: 32px; line-height: 1.2; margin: 8px 0 12px; }
+.wrap h2 { font-size: 20px; margin: 32px 0 10px; }
+.wrap p, .wrap li { color: rgba(255, 255, 255, 0.78); font-size: 15px; line-height: 1.7; }
+.wrap ul { padding-inline-start: 20px; margin: 8px 0; }
+.wrap a { color: #F5A623; }
+.lead { font-size: 16px; }
+.note {
+  border: 1px solid rgba(245, 166, 35, 0.35); border-radius: 8px;
+  padding: 12px 16px; margin: 20px 0; font-size: 14px;
+}
+.card {
+  background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px; padding: 20px; margin-top: 16px;
+}
+.tabs { display: flex; gap: 8px; margin-top: 32px; flex-wrap: wrap; }
+.tab {
+  background: transparent; color: rgba(255, 255, 255, 0.78); cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 8px;
+  padding: 10px 16px; font: inherit; font-size: 14px;
+}
+.tab[aria-pressed='true'] { background: #F5A623; border-color: #F5A623; color: #0B1F3A; font-weight: 600; }
+.check { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0; font-size: 14px; line-height: 1.6; color: rgba(255, 255, 255, 0.78); }
+.check input { width: 18px; height: 18px; flex-shrink: 0; margin-top: 3px; }
+.error { color: #FF9C8F; font-size: 14px; line-height: 1.6; margin: 12px 0; }
+.submit { width: 100%; justify-content: center; }
+.success { border-color: rgba(39, 174, 96, 0.6); }
+.person { display: flex; flex-direction: column; gap: 4px; }
+.personName { font-weight: 600; font-size: 16px; }

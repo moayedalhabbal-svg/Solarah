@@ -97,17 +97,7 @@ export default function Landing() {
 
         <div className={styles.divider} />
 
-        {/* Photo break */}
-        <RevealBlock>
-          <div className={styles.photoBreak}>
-            <img src={IMAGES.installerWorking} alt="" />
-            <div className={styles.photoBreakText}>
-              <div className={styles.photoBreakQuote}>"{t('landing.quote')}"</div>
-            </div>
-          </div>
-        </RevealBlock>
-
-        <div className={styles.divider} />
+        <p className={styles.limits}>{t('landing.quote')}</p>
 
         {/* Features */}
         <RevealBlock>
@@ -141,7 +131,7 @@ export default function Landing() {
             <div className="badge" style={{ marginBottom: '1rem' }}><i className="ti ti-mail" aria-hidden="true" /> {t('landing.earlyAccess')}</div>
             <h2 className={styles.ctaTitle}>{t('landing.ctaTitle1')}<br /><em>{t('landing.ctaTitle2')}</em></h2>
             <p className={styles.ctaSub}>{t('landing.ctaSub')}</p>
-            <button className={styles.btnPrimary} onClick={() => navigate('/waitlist')}>
+            <button className={styles.btnPrimary} onClick={() => navigate('/updates')}>
               <i className="ti ti-mail" aria-hidden="true" /> {t('landing.joinWaitlist')} ↗
             </button>
           </div>

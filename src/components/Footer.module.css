@@ -8,7 +8,7 @@
   max-width: 1100px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: 1.6fr 1fr 1fr 1fr;
+  grid-template-columns: 2fr 1fr 1fr;
   gap: 2rem;
 }
 
@@ -17,24 +17,12 @@
 .logo span { color: #F5A623; }
 .tagline { font-size: 13px; color: rgba(255,255,255,0.45); line-height: 1.6; margin-bottom: 1.25rem; max-width: 280px; }
 
-.socials { display: flex; gap: 8px; }
-.socialBtn {
-  width: 34px; height: 34px;
-  border-radius: 9px;
-  background: rgba(255,255,255,0.06);
-  border: 0.5px solid rgba(255,255,255,0.12);
-  display: flex; align-items: center; justify-content: center;
-  color: rgba(255,255,255,0.6);
-  font-size: 16px;
-  transition: all 0.2s;
-}
-.socialBtn:hover { background: rgba(245,166,35,0.15); border-color: rgba(245,166,35,0.4); color: #F5A623; }
 
 .linkCol { display: flex; flex-direction: column; gap: 9px; }
 .colTitle { font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.35); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 4px; }
 .linkCol button, .linkCol a {
   background: none; border: none;
-  text-align: left;
+  text-align: start;
   font-size: 13px;
   color: rgba(255,255,255,0.55);
   cursor: pointer;

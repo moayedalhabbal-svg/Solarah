@@ -84,9 +84,9 @@ export default function Auth({ onAuth }) {
           {mode === 'signin' ? 'Welcome back' : mode === 'forgot' ? 'Reset your password' : 'Create your account'}
         </div>
         <div className={styles.sub}>
-          {mode === 'signin' ? 'Sign in to access your reports and bookings.'
+          {mode === 'signin' ? 'Sign in to see your saved reports.'
            : mode === 'forgot' ? "Enter your email and we'll send you a reset link."
-           : 'Free account — save your reports and book engineers.'}
+           : 'A free account lets you save your reports.'}
         </div>
 
         {/* Google OAuth */}

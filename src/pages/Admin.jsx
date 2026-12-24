@@ -4,9 +4,9 @@ import AdminOverview from './admin/AdminOverview'
 import AdminUsers from './admin/AdminUsers'
 import AdminEngineers from './admin/AdminEngineers'
 import AdminReports from './admin/AdminReports'
-import AdminBookings from './admin/AdminBookings'
+import AdminReviews from './admin/AdminReviews'
 import AdminWaitlist from './admin/AdminWaitlist'
-import AdminAffiliates from './admin/AdminAffiliates'
+import AdminProductClicks from './admin/AdminProductClicks'
 import AdminEmails from './admin/AdminEmails'
 import AdminHealth from './admin/AdminHealth'
 import AdminSettings from './admin/AdminSettings'
@@ -16,9 +16,9 @@ const NAV_ITEMS = [
   { path: 'users', label: 'Users', icon: 'ti-users' },
   { path: 'engineers', label: 'Engineers', icon: 'ti-badge' },
   { path: 'reports', label: 'Reports', icon: 'ti-file-description' },
-  { path: 'bookings', label: 'Bookings', icon: 'ti-calendar-event' },
-  { path: 'waitlist', label: 'Waitlist', icon: 'ti-mail' },
-  { path: 'affiliates', label: 'Products & Affiliates', icon: 'ti-shopping-cart' },
+  { path: 'reviews', label: 'Review requests', icon: 'ti-inbox' },
+  { path: 'waitlist', label: 'Update subscribers', icon: 'ti-mail' },
+  { path: 'products', label: 'Product links', icon: 'ti-shopping-cart' },
   { path: 'emails', label: 'Emails', icon: 'ti-send' },
   { path: 'health', label: 'System Health', icon: 'ti-activity' },
   { path: 'settings', label: 'Settings', icon: 'ti-settings' },
@@ -110,9 +110,9 @@ export default function Admin({ user }) {
             <Route path="users" element={<AdminUsers />} />
             <Route path="engineers" element={<AdminEngineers />} />
             <Route path="reports" element={<AdminReports />} />
-            <Route path="bookings" element={<AdminBookings />} />
+            <Route path="reviews" element={<AdminReviews />} />
             <Route path="waitlist" element={<AdminWaitlist />} />
-            <Route path="affiliates" element={<AdminAffiliates />} />
+            <Route path="products" element={<AdminProductClicks />} />
             <Route path="emails" element={<AdminEmails />} />
             <Route path="health" element={<AdminHealth />} />
             <Route path="settings" element={<AdminSettings />} />

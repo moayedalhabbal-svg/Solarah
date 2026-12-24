@@ -9,7 +9,7 @@ import DesignAlternativesTable from '../components/DesignAlternativesTable'
 import RoofAreaWarning from '../components/RoofAreaWarning'
 import BatterySizingNote from '../components/BatterySizingNote'
 import { generatePDF, generateBeginnerPDF } from '../lib/pdf'
-import { saveReport, logAffiliateClick } from '../lib/supabase'
+import { saveReport } from '../lib/supabase'
 import styles from './Calculator.module.css'
 
 const SECTORS = [
@@ -85,7 +85,7 @@ export default function Calculator({ user }) {
       const arrOpt = optimizeArray({ ...state, _panels: s.panels })
       const batOpt = optimizeBattery(state, s)
       const score = energyManagementScore(s, state, arrOpt, batOpt)
-      const p = getProducts(s, state.sector)
+      const p = getProducts(s)
       setSpecs(s)
       setProducts(p)
       setArrayOpt(arrOpt)
@@ -114,7 +114,7 @@ export default function Calculator({ user }) {
       finalState.shading = 'none'
       setState(finalState)
       const s = computeDesignForConsumer('beginner-results', finalState)
-      const p = getProducts(s, finalState.sector)
+      const p = getProducts(s)
       setSpecs(s)
       setProducts(p)
       runAI(s, () => {
@@ -188,16 +188,11 @@ Use ONLY the computed design values above for every numeric claim; do not invent
     if (onComplete) onComplete()
   }
 
-  const handleAffiliate = (product, key) => {
-    logAffiliateClick({ userId: user?.id, productId: key, productName: product.name, supplier: product.supplier })
-    window.open(product.link, '_blank')
-  }
-
   const handlePDF = () => {
     if (mode === 'beginner') {
-      generateBeginnerPDF(state, specs, products, aiText)
+      generateBeginnerPDF(state, specs, aiText)
     } else {
-      generatePDF(state, specs, products, aiText)
+      generatePDF(state, specs, aiText)
     }
   }
 
@@ -578,7 +573,7 @@ Use ONLY the computed design values above for every numeric claim; do not invent
             <button className="btn-primary" style={{ width: '100%', justifyContent: 'center', marginBottom: 10 }} onClick={handlePDF}>
               <i className="ti ti-download" aria-hidden="true" /> {t('calcMode.bResPdf')}
             </button>
-            <button className="btn-secondary" style={{ width: '100%', justifyContent: 'center', marginBottom: 10 }} onClick={() => navigate('/engineers')}>
+            <button className="btn-secondary" style={{ width: '100%', justifyContent: 'center', marginBottom: 10 }} onClick={() => navigate('/engineers', { state: { designInputs: { ...state, currency: 'USD' } } })}>
               <i className="ti ti-calendar" aria-hidden="true" /> {t('calcMode.bResEngineer')}
             </button>
             <div style={{ textAlign: 'center', marginTop: 6 }}>
@@ -642,7 +637,7 @@ Use ONLY the computed design values above for every numeric claim; do not invent
       {step === 0 && (
         <div className={styles.card}>
           <div className={styles.cardTitle}>Where is this project?</div>
-          <div className={styles.cardSub}>We use your region for real solar irradiance data and local electricity tariffs.</div>
+          <div className={styles.cardSub}>{t('calculator.step0Sub')}</div>
           <div className="field">
             <label>{sector === 'residential' ? 'Your name' : 'Company / project name'}</label>
             <input placeholder={sector === 'residential' ? 'e.g. Ahmed Al-Rashid' : 'e.g. Grand Hyatt Dubai'} value={state.name} onChange={e => set('name', e.target.value)} />
@@ -830,7 +825,7 @@ Use ONLY the computed design values above for every numeric claim; do not invent
           <div className="field">
             <label>Budget tier</label>
             <div className={styles.budgetGrid}>
-              {[['economy', 'Economy', 'Best value'], ['medium', 'Standard', 'Best sellers'], ['premium', 'Premium', 'Top efficiency']].map(([v, l, d]) => (
+              {[['economy', t('calculator.economy'), t('calculator.economyDesc')], ['medium', t('calculator.standard'), t('calculator.standardDesc')], ['premium', t('calculator.premium'), t('calculator.premiumDesc')]].map(([v, l, d]) => (
                 <div key={v} className={`${styles.budgetTile} ${state.budget === v ? styles.budgetOn : ''}`}
                   onClick={() => set('budget', v)}>
                   <div className={styles.appName}>{l}</div>
@@ -941,19 +936,16 @@ Use ONLY the computed design values above for every numeric claim; do not invent
 
           {/* Products */}
           <div className={styles.card} style={{ marginBottom: '1rem' }}>
-            <div className={styles.sectionHead}>Recommended components</div>
+            <div className={styles.sectionHead}>{t('calculator.recommendedComponents')}</div>
             {Object.entries(products).filter(([, p]) => p !== null).map(([key, p]) => (
               <div key={key} className={styles.product}>
                 <div className={styles.prodIcon}><i className={`ti ${key === 'panels' ? 'ti-solar-panel' : key === 'inverter' ? 'ti-bolt' : 'ti-battery-charging'}`} aria-hidden="true" /></div>
                 <div className={styles.prodInfo}>
                   <div className={styles.prodName}>{p.name}</div>
                   <div className={styles.prodSpec}>{p.spec}</div>
-                  {p.note && <div style={{ fontSize: 11, color: '#F5A623', marginTop: 2 }}>⚡ {p.note}</div>}
                 </div>
-                <button className={styles.buyBtn} onClick={() => handleAffiliate(p, key)}>Buy ↗</button>
               </div>
             ))}
-            <div className={styles.commNote}><i className="ti ti-info-circle" aria-hidden="true" /> Solarah earns a small commission on purchases — at no extra cost to you.</div>
           </div>
 
           {/* Financial summary */}
@@ -980,8 +972,8 @@ Use ONLY the computed design values above for every numeric claim; do not invent
             <div className={styles.aiHeader}>
               <div className={styles.aiIcon}><i className="ti ti-sparkles" aria-hidden="true" /></div>
               <div>
-                <div className={styles.aiTitle}>AI system analysis</div>
-                <div className={styles.aiSub}>Powered by Claude · Generated for your exact inputs</div>
+                <div className={styles.aiTitle}>{t('calculator.aiAnalysisTitle')}</div>
+                <div className={styles.aiSub}>{t('calculator.aiAnalysisSub')}</div>
               </div>
             </div>
             {aiLoading && !aiText
@@ -997,8 +989,8 @@ Use ONLY the computed design values above for every numeric claim; do not invent
           <button className="btn-primary" style={{ width: '100%', justifyContent: 'center', marginBottom: 10, background: 'transparent', border: '0.5px solid rgba(245,166,35,0.4)', color: '#F5A623' }} onClick={handlePDF}>
             <i className="ti ti-download" aria-hidden="true" /> Download PDF report
           </button>
-          <button className="btn-secondary" style={{ width: '100%', justifyContent: 'center', marginBottom: 10 }} onClick={() => navigate('/engineers')}>
-            <i className="ti ti-calendar" aria-hidden="true" /> Book an engineer consultation
+          <button className="btn-secondary" style={{ width: '100%', justifyContent: 'center', marginBottom: 10 }} onClick={() => navigate('/engineers', { state: { designInputs: { ...state, currency: 'USD' } } })}>
+            <i className="ti ti-calendar" aria-hidden="true" /> {t('calculator.bookEngineer')}
           </button>
           <button className="btn-ghost" style={{ width: '100%', justifyContent: 'center' }} onClick={() => { setStep(-1); setSpecs(null); setAiText('') }}>
             <i className="ti ti-refresh" aria-hidden="true" /> Start over

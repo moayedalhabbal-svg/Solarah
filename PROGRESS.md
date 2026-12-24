@@ -7,7 +7,7 @@ The full brief is `SOLARAH_MASTER_PROMPT.md`, kept on disk but not committed bec
 Never push to `main`, merge, run SQL on the live database, or deploy. Push only `revision/v3`, at the end of a stage.
 
 ## Status
-**Stage 0 complete. Current stage: 1**
+**Stages 0 and 1 complete. Current stage: 2 (real data)**
 
 ### Done
 - Uncommitted work saved on local branch `backup/before-v3` (not pushed).
@@ -20,8 +20,15 @@ Never push to `main`, merge, run SQL on the live database, or deploy. Push only 
 - ESLint, CI workflow, `docs/ARCHITECTURE.md`, `docs/FINDINGS.md` (status of every fault).
 - Baseline screenshots in `docs/baseline/screenshots`.
 
+Stage 1
+- Invented engineers, bookings, visitor counts, badges, commissions, prices and revenue estimates removed.
+- `/engineers` is now a review request form and a reviewer application form. `/waitlist` redirects to `/updates`. New `/privacy`, `/terms` and 404 pages. All in English and Arabic.
+- Forms checked in Chrome with mocked success, database failure, offline and duplicate replies: success shows only when the row was accepted.
+- `supabase/migrations/20261224000000_design_reviews.sql` prepared and tested on an in-memory Postgres (17 checks). **Not run on the live database**, so the review forms will show an honest error until Mouayad runs it.
+- Site address, contact and social links live in `src/config/site.js`.
+
 ### Next
-- Push the branch, then Stage 1: false claims, honest engineers page, waitlist, legal pages, 404, site config.
+- Stage 2: `src/data/` with solar resource, tariffs, currency, export rules, costs, emissions, equipment and load profiles.
 
 ## Decisions
 - The master prompt stays out of git: the repo is public and the prompt describes live database weaknesses.
@@ -30,6 +37,11 @@ Never push to `main`, merge, run SQL on the live database, or deploy. Push only 
 - Removed the unused `vercel` and `supabase` npm packages. `npx supabase ...` still works and downloads the tool on demand.
 - ESLint stays on 9 because the React plugins are used in versions tested with it.
 - Browser checks block or mock Supabase, so the live database is never touched.
+
+- Booking was removed, not repaired: it needs real engineers with calendars, and there are none. The old tables stay in the database.
+- Product links are counted without a user id. The equipment page names makers only, until the datasheet library exists.
+- The calculator shows required sizes instead of invented model names until Stage 3 picks real models.
+- Invented engineers are hidden by the migration, not deleted, because old bookings may refer to them.
 
 ## Open questions for Mouayad
 - Which contact email address do you control for the site?

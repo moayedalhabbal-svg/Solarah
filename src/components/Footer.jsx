@@ -1,13 +1,7 @@
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { CONTACT_EMAIL, SOCIAL_LINKS } from '../config/site'
 import styles from './Footer.module.css'
-
-const SOCIALS = [
-  { icon: 'ti-brand-linkedin',  url: 'https://linkedin.com/company/solarah',  label: 'LinkedIn'  },
-  { icon: 'ti-brand-instagram', url: 'https://instagram.com/solarah',         label: 'Instagram' },
-  { icon: 'ti-brand-x',         url: 'https://x.com/solarah',                 label: 'X'         },
-  { icon: 'ti-brand-tiktok',    url: 'https://tiktok.com/@solarah',           label: 'TikTok'    },
-]
 
 export default function Footer() {
   const navigate = useNavigate()
@@ -18,13 +12,6 @@ export default function Footer() {
         <div className={styles.brandCol}>
           <div className={styles.logo}>Solar<span>ah</span></div>
           <p className={styles.tagline}>{t('footer.tagline')}</p>
-          <div className={styles.socials}>
-            {SOCIALS.map(s => (
-              <a key={s.label} href={s.url} target="_blank" rel="noopener noreferrer" className={styles.socialBtn} aria-label={s.label}>
-                <i className={`ti ${s.icon}`} aria-hidden="true" />
-              </a>
-            ))}
-          </div>
         </div>
 
         <div className={styles.linkCol}>
@@ -36,24 +23,25 @@ export default function Footer() {
 
         <div className={styles.linkCol}>
           <div className={styles.colTitle}>{t('footer.company')}</div>
-          <button onClick={() => navigate('/waitlist')}>{t('landing.earlyAccess')}</button>
-          <a href="mailto:careers@solarah.com">{t('footer.careers')}</a>
-          <a href="mailto:hello@solarah.com">{t('footer.contact')}</a>
+          <button onClick={() => navigate('/updates')}>{t('footer.updates')}</button>
+          {CONTACT_EMAIL && <a href={`mailto:${CONTACT_EMAIL}`}>{t('footer.contact')}</a>}
         </div>
 
-        <div className={styles.linkCol}>
-          <div className={styles.colTitle}>{t('footer.follow')}</div>
-          {SOCIALS.map(s => (
-            <a key={s.label} href={s.url} target="_blank" rel="noopener noreferrer">{s.label}</a>
-          ))}
-        </div>
+        {SOCIAL_LINKS.length > 0 && (
+          <div className={styles.linkCol}>
+            <div className={styles.colTitle}>{t('footer.follow')}</div>
+            {SOCIAL_LINKS.map(s => (
+              <a key={s.label} href={s.url} target="_blank" rel="noopener noreferrer"><i className={`ti ${s.icon}`} aria-hidden="true" /> {s.label}</a>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className={styles.bottom}>
         <span>© {new Date().getFullYear()} Solarah. {t('footer.rights')}</span>
         <span className={styles.bottomLinks}>
-          <a href="#privacy">{t('footer.privacy')}</a>
-          <a href="#terms">{t('footer.terms')}</a>
+          <Link to="/privacy">{t('footer.privacy')}</Link>
+          <Link to="/terms">{t('footer.terms')}</Link>
         </span>
       </div>
     </footer>

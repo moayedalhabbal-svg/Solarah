@@ -3,12 +3,12 @@
     "home": "Home",
     "calculator": "Calculator",
     "sunPath": "Sun Path",
-    "engineers": "Engineers",
-    "products": "Products",
+    "engineers": "Design review",
+    "products": "Equipment",
     "dashboard": "Dashboard",
     "signIn": "Sign in",
     "signOut": "Sign out",
-    "getReport": "Get free report",
+    "getReport": "Design my system",
     "systemDesign": "System Design"
   },
   "paybackNotRecovered": "Not recovered within 25 years at current assumptions",
@@ -20,44 +20,54 @@
     "reload": "Reload page"
   },
   "landing": {
-    "badge": "Renewable energy, simplified",
+    "badge": "Solar design tool",
     "h1Line1": "Your solar system,",
     "h1Line2": "designed for you.",
-    "heroSub": "Enter your energy usage, location, and budget — Solarah calculates the perfect PV system for your home. No engineer visit needed. No guesswork. Anywhere in the world.",
+    "heroSub": "Enter your electricity use, location and budget. Solarah estimates a solar system to match, shows its cost and payback, and lists the assumptions behind the numbers.",
     "designBtn": "Design my system",
-    "meetEngineers": "Meet our engineers",
-    "stat1Val": "3 min", "stat1Label": "Average design time",
-    "stat2Val": "100%", "stat2Label": "Virtual — no site visit",
-    "stat3Val": "Free", "stat3Label": "Your first full report",
-    "stat4Val": "Global", "stat4Label": "Works for any country",
+    "meetEngineers": "Ask for a design review",
+    "stat1Val": "Free",
+    "stat1Label": "No payment and no card",
+    "stat2Val": "2 modes",
+    "stat2Label": "Guided or full technical control",
+    "stat3Val": "PDF",
+    "stat3Label": "A report you can download",
+    "stat4Val": "Open",
+    "stat4Label": "The method and its limits are published",
     "howItWorksLabel": "How it works",
     "howItWorksTitle1": "From question to system",
     "howItWorksTitle2": "in four steps",
-    "howItWorksSub": "Solarah guides you through a short assessment, then generates a complete solar design report.",
+    "howItWorksSub": "Answer a few questions and get a first design with its assumptions.",
     "step1Title": "Tell us your needs",
-    "step1Desc": "Enter your monthly bill, key appliances, and location. We pull real solar irradiance data for your coordinates automatically.",
+    "step1Desc": "Enter your monthly bill or your appliances, and choose your region.",
     "step2Title": "We size your system",
-    "step2Desc": "Our engine calculates the optimal panel count, inverter rating, and battery capacity for your specific usage and sun hours.",
+    "step2Desc": "The calculator estimates the number of panels, the inverter size and the battery capacity from your use and the sunshine in your region.",
     "step3Title": "Get your report",
-    "step3Desc": "Download a professional PDF with system specs, recommended products, savings forecast, and a full ROI timeline.",
-    "step4Title": "Book an engineer",
-    "step4Desc": "Optionally connect with a certified partner engineer for a virtual consultation — wherever you are in the world.",
-    "quote": "From bill to blueprint in under three minutes — no site visit required.",
+    "step3Desc": "Download a PDF with the system size, estimated cost, savings and payback, and the assumptions used.",
+    "step4Title": "Ask for a review",
+    "step4Desc": "Send your design for a qualified person to look at. We cannot promise that a reviewer is available.",
+    "quote": "A first design to discuss with an installer. It does not replace a site survey.",
     "featuresLabel": "Features",
-    "featuresTitle1": "Everything you need,",
-    "featuresTitle2": "nothing you don't",
-    "featuresSub": "Built for homeowners and businesses worldwide who want solar without the complexity.",
-    "feat1Title": "Location-aware sizing", "feat1Desc": "Uses real solar irradiance data for your exact coordinates — accurate anywhere on Earth.",
-    "feat2Title": "Product recommendations", "feat2Desc": "Top-rated panels, inverters, and batteries with direct purchase links to verified suppliers.",
-    "feat3Title": "ROI & savings forecast", "feat3Desc": "See your payback period and 25-year savings tailored to local electricity rates.",
-    "feat4Title": "PDF report export", "feat4Desc": "A shareable, professional document you can send to your family, bank, or installer.",
-    "feat5Title": "Virtual consultations", "feat5Desc": "Book a certified engineer for a video call review of your system — no travel needed.",
-    "feat6Title": "Multi-language support", "feat6Desc": "Available in multiple languages so anyone, anywhere can use Solarah in their own tongue.",
-    "earlyAccess": "Early access",
-    "ctaTitle1": "Be the first to",
-    "ctaTitle2": "go solar smarter.",
-    "ctaSub": "Join the waitlist and get free early access when Solarah launches.",
-    "joinWaitlist": "Join the waitlist"
+    "featuresTitle1": "What you get,",
+    "featuresTitle2": "in plain terms",
+    "featuresSub": "Made for homeowners and businesses who want to understand solar before they pay for it.",
+    "feat1Title": "Sized for your region",
+    "feat1Desc": "Uses an average sunshine figure for your region. Your site can differ, so treat the result as a first estimate.",
+    "feat2Title": "Equipment sizes",
+    "feat2Desc": "Shows the panel, inverter and battery sizes your design needs, so you can compare installer quotes.",
+    "feat3Title": "Payback and savings",
+    "feat3Desc": "Estimates payback and 25-year savings from a tariff you can change, and says so when solar does not pay back.",
+    "feat4Title": "PDF report export",
+    "feat4Desc": "A document you can share with family, a bank or an installer.",
+    "feat5Title": "Review requests",
+    "feat5Desc": "Ask for a qualified person to look at your design. Reviewers are not always available.",
+    "feat6Title": "English and Arabic",
+    "feat6Desc": "Switch language at any time. The PDF report is in English only for now.",
+    "earlyAccess": "Updates",
+    "ctaTitle1": "Hear about",
+    "ctaTitle2": "major changes.",
+    "ctaSub": "Solarah is live and still being improved. Leave your email to hear about major updates.",
+    "joinWaitlist": "Get updates"
   },
   "sectors": {
     "selectTitle": "What type of project is this?",
@@ -98,7 +108,7 @@
     "stepPreferences": "Preferences",
     "stepReport": "Your report",
     "step0Title": "Where is this project?",
-    "step0Sub": "We use your region for real solar irradiance data and local electricity tariffs.",
+    "step0Sub": "We use average sunshine and electricity price figures for your region. You can change the price.",
     "yourName": "Your name",
     "companyName": "Company / project name",
     "namePlaceholder": "e.g. Ahmed Al-Rashid",
@@ -140,9 +150,12 @@
     "roofArea": "Available roof / installation area",
     "roofHint": "Roof-area allowance varies by roof type; see the report warning.",
     "budgetTier": "Budget tier",
-    "economy": "Economy", "economyDesc": "Best value",
-    "standard": "Standard", "standardDesc": "Best sellers",
-    "premium": "Premium", "premiumDesc": "Top efficiency",
+    "economy": "Economy",
+    "economyDesc": "Lower cost",
+    "standard": "Standard",
+    "standardDesc": "Mid-range",
+    "premium": "Premium",
+    "premiumDesc": "Higher cost",
     "systemType": "System type",
     "hybrid": "Hybrid (grid-tied + battery backup)",
     "offgrid": "Off-grid (fully independent)",
@@ -164,9 +177,7 @@
     "hybridMppt": "Hybrid MPPT",
     "threePhaseLabel": "3-phase",
     "dayBackup": "d backup",
-    "recommendedComponents": "Recommended components",
-    "buy": "Buy",
-    "commissionNote": "Solarah earns a small commission on purchases — at no extra cost to you.",
+    "recommendedComponents": "Equipment sizes for this design",
     "financialSummary": "Financial summary",
     "estimatedCost": "Estimated system cost (USD)",
     "annualEnergySavings": "Annual energy savings",
@@ -177,11 +188,11 @@
     "lifetimeSavings": "25-year lifetime savings",
     "co2Offset": "CO₂ offset / year",
     "tonnes": "tonnes",
-    "aiAnalysisTitle": "AI system analysis",
-    "aiAnalysisSub": "Powered by Claude · Generated for your exact inputs",
+    "aiAnalysisTitle": "Written summary",
+    "aiAnalysisSub": "Written by Google Gemini, or taken directly from the calculator when the AI is unavailable. Check it against the numbers.",
     "generatingAnalysis": "Generating your analysis...",
     "downloadPdf": "Download PDF report",
-    "bookEngineer": "Book an engineer consultation",
+    "bookEngineer": "Ask for a design review",
     "startOver": "Start over"
   },
   "engineering": {
@@ -245,10 +256,9 @@
     "tempCorrection": "Temp correction",
     "downloadSvg": "Download as SVG",
     "downloadPdfReport": "Download PDF Report",
-    "pdfIncludes": "Includes system specifications, wiring diagram, financial analysis & AI recommendations",
-    "bookEngineer": "Book an engineer",
-    "demandChargeSavings": "Demand charge savings",
-    "poweredByClaude": "Powered by Claude"
+    "pdfIncludes": "Includes system specifications, wiring diagram, financial results and the written summary",
+    "bookEngineer": "Ask for a design review",
+    "demandChargeSavings": "Demand charge savings"
   },
   "installation": {
     "guideTitle": "Installation guide",
@@ -452,88 +462,39 @@
     "monthNov": "Nov",
     "monthDec": "Dec"
   },
-  "engineers": {
-    "label": "Engineer marketplace",
-    "title": "Meet our certified engineers",
-    "sub": "All engineers are Solarah-verified, globally distributed, and available for virtual consultations. Free with your system report.",
-    "bookConsultation": "Book consultation",
-    "consultations": "consultations",
-    "backToEngineers": "Back to engineers",
-    "pickDate": "Pick a date",
-    "availableTimes": "Available times",
-    "reviewConfirm": "Review & confirm",
-    "confirmBooking": "Confirm your booking",
-    "engineer": "Engineer",
-    "dateTime": "Date & time",
-    "format": "Format",
-    "videoCall": "Video call · 45 min",
-    "fee": "Fee",
-    "freeWithReport": "Free with Solarah report",
-    "notesLabel": "Notes for your engineer (optional)",
-    "notesPlaceholder": "e.g. Flat roof, interested in east-west orientation, limited budget...",
-    "confirmBtn": "Confirm booking",
-    "confirming": "Confirming...",
-    "bookingConfirmed": "Booking confirmed!",
-    "bookingConfirmedSub": "A calendar invite and video link have been sent to your email. Your engineer has received your Solarah report.",
-    "bookingRef": "Booking ref",
-    "browseMore": "Browse more engineers"
-  },
-  "products": {
-    "label": "Product marketplace",
-    "title": "Recommended components",
-    "sub": "Hand-picked, globally available solar components. Solarah earns a small commission on purchases — always at no extra cost to you.",
-    "transparency": "Transparent affiliate model · 2–3% commission · No paid placements — rankings are based on specs only",
-    "buyFrom": "Buy from",
-    "disclaimer": "All products are independently selected based on performance, warranty, and global availability. Solarah does not accept paid placements. Commission helps keep the platform free."
-  },
-  "waitlist": {
-    "title1": "Be first to go",
-    "title2": "solar smarter.",
-    "sub": "Join {{count}}+ people getting early access to Solarah. Free system report included at launch.",
-    "yourName": "Your name",
-    "email": "Email address",
-    "country": "Your country",
-    "selectCountry": "Select country...",
-    "joinBtn": "Join the waitlist",
-    "joining": "Joining...",
-    "privacy": "No spam. Unsubscribe anytime. Your data is never sold.",
-    "successTitle": "You're on the list!",
-    "successSub": "We'll send your early access link to {{email}} when Solarah launches. Welcome aboard, {{name}}!",
-    "countBadge": "people already joined from 40+ countries"
-  },
   "footer": {
-    "tagline": "Your solar system, designed for you. Free PV reports, engineer consultations, and component sourcing — worldwide.",
+    "tagline": "A free tool for estimating a solar system, its cost and its payback.",
     "product": "Product",
-    "company": "Company",
+    "company": "Solarah",
     "follow": "Follow",
-    "careers": "Careers",
     "contact": "Contact",
     "privacy": "Privacy",
     "terms": "Terms",
-    "rights": "All rights reserved."
+    "rights": "All rights reserved.",
+    "updates": "Updates"
   },
   "sunora": {
     "title": "Sunora",
-    "subtitle": "Solarah's AI assistant",
-    "greeting": "Hi, I'm Sunora — Solarah's AI assistant. Ask me anything about solar energy, your system design, or how the platform works.",
+    "subtitle": "AI assistant, can make mistakes",
+    "greeting": "Hi, I'm Sunora, Solarah's AI assistant. Ask me about solar energy, your design or how this site works. I can make mistakes, so check anything important.",
     "placeholder": "Ask Sunora anything...",
-    "errorMsg": "I'm having trouble connecting right now. In the meantime, try the calculator or check our FAQ — or book a real engineer for detailed questions.",
+    "errorMsg": "I cannot answer right now. The calculator still works without me.",
     "suggestion1": "How does the calculator work?",
     "suggestion2": "Is solar worth it where I live?",
     "suggestion3": "What's the difference between hybrid and off-grid?",
-    "suggestion4": "How do I book an engineer?"
+    "suggestion4": "How do I ask for a design review?"
   },
   "calcMode": {
     "label": "Solar calculator",
     "title": "How would you like to design your system?",
-    "subtitle": "Choose your experience level. Both paths use the same professional engineering calculations.",
+    "subtitle": "Choose how much detail you want. Both paths use the same calculations.",
     "expertTitle": "I know solar",
     "expertSub": "I understand kWp, inverters, DoD, and system types. Give me full technical control.",
     "expertBadge": "Full engineering mode",
     "beginnerTitle": "I'm new to solar",
     "beginnerSub": "I just want to know if solar makes sense for me and how much I'd save. Keep it simple.",
     "beginnerBadge": "Guided simple mode",
-    "reassure": "You can switch modes at any time. Both paths use the same engineering calculations.",
+    "reassure": "You can switch at any time.",
     "back": "Back",
     "next": "Next",
     "generate": "Show my results",
@@ -598,11 +559,181 @@
     "bResBuyBattery": "battery unit",
     "bResBuyBatteryDesc": "(stores power for the night — about the size of a large suitcase)",
     "bResTotalCost": "Estimated total cost: USD {{amount}}",
-    "bResAiTitle": "What our AI thinks",
-    "bResAiSub": "Personalized analysis for your exact inputs",
+    "bResAiTitle": "Written summary",
+    "bResAiSub": "Written by Google Gemini, or taken directly from the calculator when the AI is unavailable. Check it against the numbers.",
     "bResAiLoading": "Generating your analysis...",
     "bResPdf": "Get my full report (PDF)",
-    "bResEngineer": "Talk to an engineer — they'll explain everything",
+    "bResEngineer": "Ask for a design review",
     "bResSwitchExpert": "Want to see the technical details? Switch to Expert Mode"
+  },
+  "products": {
+    "label": "Equipment",
+    "title": "Manufacturers to compare",
+    "sub": "Examples of solar equipment makers and product lines, listed as a starting point. Check the current datasheet and local availability before buying.",
+    "transparency": "Solarah has no sales or commission agreement with any company on this page.",
+    "visit": "Visit {{supplier}}",
+    "panels": "Solar panels",
+    "inverters": "Inverters",
+    "batteries": "Batteries",
+    "disclaimer": "The order is not a ranking. Whether an inverter, battery and panel layout work together must be checked for your design."
+  },
+  "forms": {
+    "name": "Your name",
+    "email": "Email address",
+    "country": "Country",
+    "countryOptional": "Country (optional)",
+    "sending": "Sending…",
+    "fillRequired": "Please fill in every field marked with *.",
+    "badEmail": "Please enter a valid email address.",
+    "badUrl": "The link must start with http:// or https://",
+    "needConsent": "Please tick the consent box so we may store your details."
+  },
+  "updates": {
+    "title": "Hear about major updates",
+    "intro": "Solarah is already live and free to use, so there is no queue. Leave your email if you want to know when something important changes.",
+    "join": "Send me updates",
+    "privacy": "We use your email only for these updates.",
+    "notSaved": "Your email was not saved because of a problem on our side. Please try again later.",
+    "toCalculator": "Open the calculator",
+    "savedTitle": "Your email is on the list",
+    "savedText": "We will write only when there is a major update."
+  },
+  "review": {
+    "title": "Ask for a design review",
+    "intro": "A calculator cannot see your roof, your switchboard or your local rules. Send your design and question, and we will try to find a qualified person to look at it.",
+    "nobodyYet": "There are no listed reviewers yet. Your request is stored, but we cannot promise a reply or a date.",
+    "coversTitle": "What a review covers",
+    "covers": [
+      "Whether the system size fits your electricity use and roof",
+      "Whether the panel strings, inverter and battery suit each other",
+      "Whether the cost, savings and payback look realistic for your country",
+      "What to ask an installer before you sign"
+    ],
+    "notTitle": "What it is not",
+    "notText": "It is not a site survey, a structural check, a permit or a signed engineering design. Those need a licensed professional in your country.",
+    "peopleTitle": "Reviewers",
+    "licensedBy": "Licence: {{body}}",
+    "profile": "Professional profile",
+    "tabReview": "Request a review",
+    "tabApply": "Apply to review designs",
+    "projectType": "Project type",
+    "types": {
+      "home": "Home",
+      "business": "Business",
+      "factory": "Factory",
+      "offgrid": "Off-grid site",
+      "other": "Other"
+    },
+    "question": "What do you want checked?",
+    "questionHint": "For example: is the battery worth it for me?",
+    "attach": "Attach the inputs of the design I just made",
+    "consent": "I agree that Solarah stores these details and shares them with a reviewer to answer my request.",
+    "send": "Send request",
+    "savedTitle": "Your request is saved",
+    "savedText": "If a reviewer is available, they will write to your email address. No appointment has been made.",
+    "reference": "Reference: {{reference}}",
+    "notSaved": "Your form was not saved because of a problem on our side. Nothing was sent. Please try again later."
+  },
+  "apply": {
+    "intro": "For qualified solar or electrical engineers. We check each application and list a person only with their agreement.",
+    "qualification": "Qualification and experience",
+    "qualificationHint": "For example: BSc Electrical Engineering, 5 years of PV design",
+    "licence": "Licence or registration (optional)",
+    "profile": "Professional profile link (optional)",
+    "message": "Anything else (optional)",
+    "consent": "I agree that Solarah stores these details to check my application.",
+    "send": "Send application",
+    "savedTitle": "Your application is saved",
+    "savedText": "Nothing about you is shown on the site. We will write to you if we can take it further."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "This address does not exist on Solarah. The link may be old or mistyped."
+  },
+  "legal": {
+    "updated": "Last updated: 24 December 2026",
+    "draft": "Draft. This text describes what the app does today, but a lawyer has not reviewed it.",
+    "contactTitle": "Contact",
+    "noContact": "A contact address has not been published yet.",
+    "privacy": {
+      "title": "Privacy",
+      "sections": [
+        {
+          "title": "What we store",
+          "items": [
+            "Account: your name, email address and sign-in details. Passwords are handled by Supabase and we cannot read them. If you sign in with Google, we receive your name, email address and picture.",
+            "Saved designs: when you are signed in, the answers you give in the calculator, including the name and city you type, and the results.",
+            "Updates list: your name, email address and country, if you give it.",
+            "Review requests and applications: what you write in the form and, if you choose, your design inputs.",
+            "Manufacturer links: which link was opened and when, without your name or account.",
+            "Faults: the text of an error when a page crashes, and your account id if you are signed in.",
+            "Emails: the address, type and time of the emails we send."
+          ]
+        },
+        {
+          "title": "What stays in your browser",
+          "text": "Your language choice and your sign-in session. We do not use advertising cookies or analytics."
+        },
+        {
+          "title": "Artificial intelligence",
+          "text": "When you use the assistant or receive a written summary, your messages and design results are sent to Google Gemini through our server. Do not type anything private into the chat."
+        },
+        {
+          "title": "Other services that receive data",
+          "items": [
+            "Supabase: database, sign-in and server functions.",
+            "Vercel: hosting.",
+            "Google: Gemini, sign-in with Google, and web fonts.",
+            "Resend: sending email.",
+            "jsDelivr and Unsplash: icons and photos. Like any web server, they see your IP address when a page loads."
+          ]
+        },
+        {
+          "title": "How long we keep it",
+          "text": "There is no automatic deletion yet. We keep the data until you ask us to delete it or we no longer need it."
+        },
+        {
+          "title": "Your choices",
+          "text": "You can use the calculator without an account. You can ask to see, correct or delete your data. Depending on where you live, the law may give you further rights."
+        },
+        {
+          "title": "We do not sell your data",
+          "text": "We do not sell personal data or share it for advertising."
+        }
+      ]
+    },
+    "terms": {
+      "title": "Terms of use",
+      "sections": [
+        {
+          "title": "What Solarah is",
+          "text": "Solarah is a free tool that gives a first estimate of a solar system. It is a student project under development and not an engineering firm, installer or seller."
+        },
+        {
+          "title": "Estimates, not a final design",
+          "text": "Results depend on your inputs and on averages that may not match your site. Do not buy equipment, sign a contract, borrow money or start work from these results alone. A qualified professional must check the design and the site first."
+        },
+        {
+          "title": "Electrical safety",
+          "text": "Solar panels produce dangerous voltage whenever there is light. Installation and electrical work must be done by a qualified person who follows local rules and the manufacturer’s manual."
+        },
+        {
+          "title": "AI-written text",
+          "text": "The assistant and the written summary can be wrong. If they disagree with the calculated numbers, use the numbers and ask a professional."
+        },
+        {
+          "title": "Companies we mention",
+          "text": "Links to manufacturers are for information. Solarah has no agreement with them and does not guarantee their products, prices or stock."
+        },
+        {
+          "title": "Fair use",
+          "text": "Do not attack or overload the service, try to read other people’s data, or present results as a signed or approved engineering design."
+        },
+        {
+          "title": "No warranty",
+          "text": "The tool is provided as it is, without a warranty, as far as the law allows. It may change or stop at any time."
+        }
+      ]
+    }
   }
 }

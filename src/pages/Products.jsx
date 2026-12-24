@@ -1,105 +1,58 @@
-import { logAffiliateClick } from '../lib/supabase'
-import { IMAGES } from '../lib/images'
+import { useTranslation } from 'react-i18next'
+import { logProductClick } from '../lib/supabase'
 import styles from './Products.module.css'
 
+// Only names and manufacturer sites. Specifications belong to the equipment
+// library, where every value has a datasheet.
 const CATEGORIES = [
-  {
-    id: 'panels', label: 'Solar panels', icon: 'ti-solar-panel', img: IMAGES.panelsClose,
-    products: [
-      { id: 'jinko-neo',    name: 'Jinko Tiger Neo 400W',      spec: 'Mono PERC · 22.3% efficiency · 25yr warranty', price: 'USD 95–110/unit', badge: 'Best seller', commission: '3%', link: 'https://www.jinkosolar.com', supplier: 'Jinko Solar' },
-      { id: 'longi-hi-mo6', name: 'LONGi Hi-MO 6 405W',       spec: 'HPBC cell · 22.8% efficiency · 30yr warranty', price: 'USD 100–115/unit', badge: 'Premium',    commission: '3%', link: 'https://www.longi.com',      supplier: 'LONGi'       },
-      { id: 'canadian-hiku',name: 'Canadian Solar HiKu6 410W', spec: 'Mono PERC · 21.5% efficiency · 25yr warranty', price: 'USD 88–98/unit',  badge: 'Budget pick', commission: '3%', link: 'https://www.canadiansolar.com', supplier: 'Canadian Solar' },
-    ]
-  },
-  {
-    id: 'inverters', label: 'Inverters', icon: 'ti-bolt', img: IMAGES.invertor,
-    products: [
-      { id: 'growatt-sph5',  name: 'Growatt SPH 5kW Hybrid',    spec: 'Wi-Fi monitoring · Dual MPPT · 10yr warranty',  price: 'USD 850–1,100',  badge: 'Best seller', commission: '3%', link: 'https://www.ginverter.com', supplier: 'Growatt'   },
-      { id: 'solis-s6',      name: 'Solis S6-GR1P5K-M',         spec: 'Single phase · 5kW · MPPT 98.4% efficiency',   price: 'USD 700–900',    badge: 'Budget pick', commission: '3%', link: 'https://www.solisinverters.com', supplier: 'Solis' },
-      { id: 'sungrow-sh10',  name: 'Sungrow SH10RT Hybrid',     spec: '10kW · Three phase · AI-powered EMS',          price: 'USD 1,400–1,800',badge: 'Premium',    commission: '3%', link: 'https://www.sungrowpower.com', supplier: 'Sungrow' },
-    ]
-  },
-  {
-    id: 'batteries', label: 'Battery systems', icon: 'ti-battery-charging', img: IMAGES.battery,
-    products: [
-      { id: 'byd-hvm',     name: 'BYD Battery-Box HVM 8.3kWh', spec: 'LFP · Modular · 10yr warranty · IP55',           price: 'USD 3,200–3,800', badge: 'Best seller', commission: '3%', link: 'https://www.bydbatterybox.com', supplier: 'BYD'      },
-      { id: 'pylontech',   name: 'Pylontech US3000C 3.5kWh',   spec: 'LFP · Stackable · 10yr warranty · IP20',         price: 'USD 1,100–1,400', badge: 'Budget pick', commission: '3%', link: 'https://www.pylontech.com.cn',  supplier: 'Pylontech' },
-      { id: 'tesla-pw2',   name: 'Tesla Powerwall 2 13.5kWh',  spec: 'Li-ion · Integrated inverter · 10yr warranty',   price: 'USD 9,200–10,500',badge: 'Premium',    commission: '2%', link: 'https://www.tesla.com/powerwall', supplier: 'Tesla'   },
-    ]
-  },
+  { id: 'panels', icon: 'ti-solar-panel', products: [
+    { id: 'jinko', name: 'Tiger Neo', supplier: 'Jinko Solar', link: 'https://www.jinkosolar.com' },
+    { id: 'longi', name: 'Hi-MO', supplier: 'LONGi', link: 'https://www.longi.com' },
+    { id: 'canadian', name: 'HiKu', supplier: 'Canadian Solar', link: 'https://www.canadiansolar.com' },
+  ] },
+  { id: 'inverters', icon: 'ti-bolt', products: [
+    { id: 'growatt', name: 'SPH', supplier: 'Growatt', link: 'https://www.ginverter.com' },
+    { id: 'solis', name: 'S6', supplier: 'Solis', link: 'https://www.solisinverters.com' },
+    { id: 'sungrow', name: 'SH', supplier: 'Sungrow', link: 'https://www.sungrowpower.com' },
+  ] },
+  { id: 'batteries', icon: 'ti-battery-charging', products: [
+    { id: 'byd', name: 'Battery-Box', supplier: 'BYD', link: 'https://www.bydbatterybox.com' },
+    { id: 'pylontech', name: 'US series', supplier: 'Pylontech', link: 'https://www.pylontech.com.cn' },
+    { id: 'tesla', name: 'Powerwall', supplier: 'Tesla', link: 'https://www.tesla.com/powerwall' },
+  ] },
 ]
 
-const BADGE_COLORS = {
-  'Best seller': { bg: 'rgba(245,166,35,0.15)', color: '#F5A623', border: 'rgba(245,166,35,0.3)' },
-  'Premium':     { bg: 'rgba(99,102,241,0.15)', color: '#818CF8', border: 'rgba(99,102,241,0.3)' },
-  'Budget pick': { bg: 'rgba(39,174,96,0.12)',  color: '#27AE60', border: 'rgba(39,174,96,0.3)'  },
-}
-
-export default function Products({ user }) {
-  const handleBuy = (product) => {
-    logAffiliateClick({
-      userId: user?.id,
-      productId: product.id,
-      productName: product.name,
-      supplier: product.supplier,
-    })
-    window.open(product.link, '_blank')
-  }
-
+export default function Products() {
+  const { t } = useTranslation()
   return (
     <div className={styles.wrap}>
       <div className={styles.pageHeader}>
-        <div className="section-label">Product marketplace</div>
-        <h1 className={styles.h1}>Recommended components</h1>
-        <p className={styles.sub}>Hand-picked, globally available solar components. Solarah earns a small commission on purchases — always at no extra cost to you.</p>
-        <div className={styles.commBadge}>
-          <i className="ti ti-info-circle" aria-hidden="true" />
-          Transparent affiliate model · 2–3% commission · No paid placements — rankings are based on specs only
-        </div>
+        <div className="section-label">{t('products.label')}</div>
+        <h1 className={styles.h1}>{t('products.title')}</h1>
+        <p className={styles.sub}>{t('products.sub')}</p>
+        <p className={styles.sub}>{t('products.transparency')}</p>
       </div>
 
-      {CATEGORIES.map(cat => (
-        <section key={cat.id} className={styles.section}>
-          <div className={styles.catHeader}>
-            <img src={cat.img} alt="" className={styles.catImg} />
-            <div className={styles.catHeaderText}>
-              <i className={`ti ${cat.icon}`} aria-hidden="true" style={{ color: '#F5A623', fontSize: 20 }} />
-              <h2 className={styles.catTitle}>{cat.label}</h2>
-            </div>
-          </div>
+      {CATEGORIES.map(category => (
+        <section key={category.id} className={styles.section}>
+          <h2 className={styles.catTitle}><i className={`ti ${category.icon}`} aria-hidden="true" /> {t(`products.${category.id}`)}</h2>
           <div className={styles.productGrid}>
-            {cat.products.map(p => {
-              const bc = BADGE_COLORS[p.badge] || BADGE_COLORS['Best seller']
-              return (
-                <div key={p.id} className={styles.productCard}>
-                  <img src={cat.img} alt={p.name} className={styles.productImg} />
-                  <div className={styles.productBody}>
-                  <div className={styles.cardTop}>
-                    <span className={styles.badge} style={{ background: bc.bg, color: bc.color, border: `0.5px solid ${bc.border}` }}>
-                      {p.badge}
-                    </span>
-                  </div>
-                  <div className={styles.productName}>{p.name}</div>
-                  <div className={styles.productSpec}>{p.spec}</div>
-                  <div className={styles.productMeta}>
-                    <div className={styles.price}>{p.price}</div>
-                    <div className={styles.commLabel}>Comm: {p.commission}</div>
-                  </div>
-                  <button className={styles.buyBtn} onClick={() => handleBuy(p)}>
-                    <i className="ti ti-external-link" aria-hidden="true" /> Buy from {p.supplier} ↗
-                  </button>
-                  </div>
-                </div>
-              )
-            })}
+            {category.products.map(p => (
+              <div key={p.id} className={styles.productCard}>
+                <div className={styles.productName}><bdi>{p.supplier} {p.name}</bdi></div>
+                <a
+                  className={styles.visit} href={p.link} target="_blank" rel="noopener noreferrer"
+                  onClick={() => logProductClick({ productId: p.id, productName: p.name, supplier: p.supplier })}
+                >
+                  {t('products.visit', { supplier: p.supplier })} <i className="ti ti-external-link" aria-hidden="true" />
+                </a>
+              </div>
+            ))}
           </div>
         </section>
       ))}
 
-      <div className={styles.disclaimer}>
-        <i className="ti ti-shield-check" aria-hidden="true" style={{ color: '#27AE60', fontSize: 16 }} />
-        <span>All products are independently selected based on performance, warranty, and global availability. Solarah does not accept paid placements. Commission helps keep the platform free.</span>
-      </div>
+      <p className={styles.disclaimer}>{t('products.disclaimer')}</p>
     </div>
   )
 }

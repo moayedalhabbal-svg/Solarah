@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../../lib/supabase'
+import { ErrorNote } from './ui'
 import { downloadCsv } from '../../lib/csv'
 import SystemDiagram from '../../components/SystemDiagram'
 import { generatePDF } from '../../lib/pdf'
@@ -9,6 +10,7 @@ import { formatPayback } from '../../lib/calculator'
 export default function AdminReports() {
   const [reports, setReports] = useState([])
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState('')
   
   // Filters
   const [sector, setSector] = useState('All')
@@ -19,11 +21,12 @@ export default function AdminReports() {
 
   const loadReports = async () => {
     setLoading(true)
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from('reports')
       .select('*, profiles(full_name)')
       .order('created_at', { ascending: false })
     
+    setLoadError(error?.message || '')
     setReports(data || [])
     setLoading(false)
   }
@@ -57,7 +60,7 @@ export default function AdminReports() {
       alert('This report lacks current-version reproducible inputs; regenerate it from the calculator before exporting a PDF.')
       return
     }
-    await generatePDF(report.design_inputs, design, null, report.ai_analysis)
+    await generatePDF(report.design_inputs, design, report.ai_analysis)
   }
 
   const btnStyle = { background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', padding: '6px 12px', borderRadius: 6, color: '#fff', fontSize: 13, cursor: 'pointer' }
@@ -66,6 +69,7 @@ export default function AdminReports() {
 
   return (
     <div style={{ position: 'relative' }}>
+      {loadError && <ErrorNote>Could not load this from the database: {loadError}</ErrorNote>}
       <div style={{ display: 'flex', gap: '1rem', marginBottom: '1.5rem', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', alignItems: 'center' }}>
           <select value={sector} onChange={e => setSector(e.target.value)} style={inputStyle}>
