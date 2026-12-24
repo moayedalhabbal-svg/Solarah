@@ -7,7 +7,7 @@ The full brief is `SOLARAH_MASTER_PROMPT.md`, kept on disk but not committed bec
 Never push to `main`, merge, run SQL on the live database, or deploy. Push only `revision/v3`, at the end of a stage.
 
 ## Status
-**Stages 0 to 8 complete. Current stage: 9 (database, security and AI).**
+**Stages 0 to 9 complete. Current stage: 10 (final review and handover).**
 
 ### Done
 - Uncommitted work saved on local branch `backup/before-v3` (not pushed).
@@ -81,12 +81,19 @@ Stage 8
 - All 110 pages were turned into images and looked at. Found and fixed: black paper margins (caused by the dark colour scheme), 0.000000000000356 kWh to the grid, headings and table heads left alone at the end of a page, reversed page numbers and ranges in Arabic, 920 V in the diagram and 921 V in the parts list, 13 notes still in English.
 - Page 1 is the summary with place, type of system and mode. Pages are numbered. Some pages are half empty because tables are kept whole.
 
+Stage 9. Nothing was run on the live database and nothing was deployed.
+- `schema.sql` replaced by four migrations that build an empty database. `DIAGNOSE_LIVE.sql` (10 blocks, only reads) and `REPAIR_LIVE.sql` (one transaction, safe twice, keeps every row) are ready. The repair must be compared with the output of the diagnosis first.
+- Tested on PGlite, because Docker is not installed: 66 access tests, and 11 tests that repair a faulty old database and compare it with a new one. PGlite is not the full Supabase stack.
+- `ai-proxy`: instructions moved to the server, limits in memory when the table is missing, localhost only through `ALLOWED_ORIGINS`, health check, model `gemini-3.6-flash` (3.5 already routes to it). `send-email`: writes only about stored rows and logs each email. 38 tests run the real code of both functions.
+- The assistant names its author under each answer and holds back numbers it cannot check. Tested in the browser in both languages.
+- The live Gemini and Resend services were not called.
+
 ### Next
-- Stage 9: ordered migrations, diagnose and repair scripts, assistant fallback and health, security tests, email templates.
+- Stage 10: strict review of the whole diff, walk through as four people, README, HANDOVER.md, CHANGELOG_ENGINEERING.md, old documents removed, pull request.
 
 ## Decisions
 - The master prompt stays out of git: the repo is public and the prompt describes live database weaknesses.
-- `supabase/RUN_THIS_ORDER.sql` exists only on `audit/v2`; Stage 9 migrations will replace it.
+- The Stage 9 migrations replace `supabase/RUN_THIS_ORDER.sql`, which exists only on `audit/v2`.
 
 - Removed the unused `vercel` and `supabase` npm packages. `npx supabase ...` still works and downloads the tool on demand.
 - ESLint stays on 9 because the React plugins are used in versions tested with it.
@@ -118,6 +125,11 @@ Stage 8
 - Admin pages are in English only: Mouayad is the only user.
 - "Roughly breaks even" is said when the gain is under 1% of the price, because the inputs are far less certain than that.
 - `.shot.tmp.mjs` in the root is a private screenshot helper, ignored by git. Delete it at the end.
+
+- PGlite is a new development dependency (27 MB, not in the website). It lets `npm test` and CI check who may read and write what.
+- Old tables for bookings and settings are closed, not deleted. Existing engineers become hidden until an administrator ticks both boxes.
+- Emails are in English only. An Arabic version is a possible next step.
+- The new site and the new functions belong together: the old site cannot use the new `ai-proxy`, and the new site cannot use the old one.
 
 ## Data to check again
 - DEWA pages refuse automated reading; the Dubai steps come from search results that quote DEWA's own pages. Read the page by hand once.

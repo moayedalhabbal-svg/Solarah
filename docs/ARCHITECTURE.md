@@ -43,36 +43,46 @@ Any other address shows `pages/NotFound.jsx`.
 - The landing page example is a saved result, `src/data/example.json`. After changing the engine or its data run `npx vite-node scripts/build-example.mjs`; a test fails while it is out of date.
 - `vercel.json` sends every address to the app except `/assets` and `/data`, so a missing file gives a real 404.
 
-## Tables (`supabase/schema.sql`)
+## Database (`supabase/`)
+
+| File | Purpose |
+|---|---|
+| `migrations/*.sql` | build the database from empty, in order |
+| `DIAGNOSE_LIVE.sql` | only reads: shows how a real database is set up, with the expected result beside each block |
+| `REPAIR_LIVE.sql` | brings an older database in line with the migrations, without deleting rows. Made by `node scripts/build-repair.mjs` from `repair/` and `migrations/` |
+| `tests/` | run with `npm test` on PGlite, a Postgres in memory: access rules, the repair, both server functions |
 
 | Table | Written by | Read by |
 |---|---|---|
-| `profiles` | signup trigger | owner, admin |
+| `profiles` | sign-up trigger; the owner may change name, picture and country | owner, admin |
 | `reports` | results page | owner, admin |
 | `waitlist` | updates form | admin |
-| `engineers`, `engineer_profiles`, `engineer_slots` | admin | public |
-| `bookings` | nothing since booking was removed | owner, admin |
-| `review_requests`, `engineer_applications` | design review page, once the prepared migration is run | admin |
-| `affiliate_clicks` | product links | admin |
+| `review_requests`, `engineer_applications` | design review page | admin; the sender's own requests |
+| `engineers` | admin | public, only when checked and agreed |
+| `affiliate_clicks` | manufacturer links, without the visitor | admin |
 | `error_logs` | error boundary | admin |
-| `email_logs` | nothing: `send-email` never writes to it | admin |
-| `settings`, `email_templates` | nothing after Stage 0 | nothing |
+| `email_logs` | `send-email` | admin |
 | `health_checks` | admin health page | admin |
+| `rate_limits` | server functions | server only |
 
-`rate_limits` and `consume_rate_limit()` are required by both Edge Functions but are missing from `schema.sql`.
-Functions: `is_admin`, `check_is_admin`, `handle_new_user`, `get_waitlist_count`, `book_slot`. The app also calls `admin_update_profile_role`, which is missing from `schema.sql`.
+Older databases also have `engineer_profiles`, `engineer_slots`, `bookings`, `settings` and `email_templates`. The site does not use them, and the repair closes them.
 
-## Edge Functions
+Every administrator check goes through `is_admin()`. Roles change only through `admin_update_profile_role()`; a trigger is the second lock.
+New tables need their own `grant` lines: since 30 October 2026 Supabase no longer opens them to the API by itself.
 
-| Function | Purpose | Depends on |
+## Server functions (`supabase/functions/`)
+
+| Function | Purpose | Settings |
 |---|---|---|
-| `ai-proxy` | Sends chat and image requests to Google Gemini | `GEMINI_API_KEY`, rate-limit table; refuses everything if that check fails |
-| `send-email` | Two email types through Resend | `RESEND_API_KEY`, rate-limit table, `waitlist`, `profiles` |
+| `ai-proxy` | Asks Google Gemini. The instructions are in `prompt.ts` on the server, so a caller cannot replace them. `GET` is a health check that names the part that fails. If the request counter is down, stricter limits are kept in memory | `GEMINI_API_KEY`; optional `GEMINI_MODEL` |
+| `send-email` | Two emails through Resend, written from the stored row and logged in `email_logs`. Nothing stored, nothing sent | `RESEND_API_KEY`; optional `EMAIL_FROM` |
+| both | Answer only to the site itself and its Vercel previews | optional `SITE_URL`, `ALLOWED_ORIGINS` (for localhost) |
+
+The assistant's answer reaches the page only if every number in it is a fact of the design or a common phrase such as "25 years". Numbers written as words are not noticed.
 
 ## Numbers that do not come from the engine
 
 | Place | Source |
 |---|---|
-| `SunPath` | its own sun equations, until Stage 4 |
 | Dashboard and admin pages | the numbers stored with the report |
-| `send-email` | values posted by the browser |
+| `send-email` | the stored report |
