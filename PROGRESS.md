@@ -7,7 +7,7 @@ The full brief is `SOLARAH_MASTER_PROMPT.md`, kept on disk but not committed bec
 Never push to `main`, merge, run SQL on the live database, or deploy. Push only `revision/v3`, at the end of a stage.
 
 ## Status
-**Stages 0 to 10 complete.** What is left is for Mouayad: `HANDOVER.md`.
+**Stages 0 to 10 complete.** Pull request: https://github.com/moayedalhabbal-svg/Solarah/pull/2 (not merged). What is left is for Mouayad: `HANDOVER.md`.
 
 ### Done
 - Uncommitted work saved on local branch `backup/before-v3` (not pushed).
