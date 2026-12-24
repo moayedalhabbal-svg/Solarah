@@ -10,4 +10,9 @@ export const CONTACT_EMAIL = ''
 // { url: 'https://…', label: 'LinkedIn' }
 export const SOCIAL_LINKS = []
 
+// Shown in the footer as "coming soon", without a link, until the real ones are filled in
+// above. An invented address or account could belong to a stranger, who would then get
+// the visitors' messages.
+export const SOCIAL_COMING_SOON = ['Instagram', 'LinkedIn', 'X', 'TikTok']
+
 export const SITE_HOST = new URL(SITE_URL).host
