@@ -17,7 +17,7 @@ export function Field({ label, hint, problem, optional, as: Tag = 'input', child
   const control = { id, className: styles.control, 'aria-invalid': Boolean(problem), 'aria-describedby': described, ...props }
   return (
     <div className={styles.field}>
-      <label htmlFor={id} className={styles.label}>{label}{optional && <span className={styles.optional}> ({t('form.optional')})</span>}</label>
+      <label htmlFor={id} className={styles.label}>{label}{props.required && <span aria-hidden="true"> *</span>}{optional && <span className={styles.optional}> ({t('form.optional')})</span>}</label>
       {children ? <Tag {...control}>{children}</Tag> : <Tag {...control} />}
       {hint && <p id={`${id}-hint`} className={styles.hint}>{hint}</p>}
       <FieldError id={`${id}-error`} problem={problem} />

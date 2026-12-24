@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { supabase } from '../../lib/supabase'
+import styles from '../Admin.module.css'
+import { Button } from './ui'
 
 const ACTIONS = [
-  { table: 'waitlist', title: 'Clear waitlist', detail: 'Permanently deletes every waitlist signup.', phrase: 'DELETE ALL' },
+  { table: 'waitlist', title: 'Clear update subscribers', detail: 'Permanently deletes every update subscriber.', phrase: 'DELETE ALL' },
   { table: 'affiliate_clicks', title: 'Clear product link clicks', detail: 'Permanently deletes the click history.', phrase: 'RESET CLICKS' },
 ]
 
@@ -20,18 +22,15 @@ export default function AdminSettings() {
   }
 
   return (
-    <div style={{ maxWidth: 800, border: '1px solid rgba(239,68,68,0.3)', borderRadius: 12, padding: '1.5rem' }}>
-      <h2 style={{ fontSize: 16, color: '#FF8A7A', marginBottom: '1rem' }}>Danger zone</h2>
-      {message && <p role="status" style={{ color: message.ok ? '#6FDC9A' : '#FF8A7A', fontSize: 14, marginBottom: '1rem' }}>{message.text}</p>}
+    <section className={`${styles.card} ${styles.danger} ${styles.stack}`}>
+      <h2>Permanent deletion</h2>
+      {message && <p role="status" className={message.ok ? styles.good : styles.bad}>{message.text}</p>}
       {ACTIONS.map(action => (
-        <div key={action.table} style={{ display: 'flex', gap: 16, justifyContent: 'space-between', alignItems: 'center', padding: '1rem 0' }}>
-          <div>
-            <div style={{ fontWeight: 600, fontSize: 14 }}>{action.title}</div>
-            <div style={{ fontSize: 13, color: 'rgba(255,255,255,0.7)' }}>{action.detail}</div>
-          </div>
-          <button className="btn-secondary" onClick={() => run(action)}>{action.title}</button>
+        <div key={action.table}>
+          <p className={styles.label}>{action.detail}</p>
+          <Button danger onClick={() => run(action)}>{action.title}</Button>
         </div>
       ))}
-    </div>
+    </section>
   )
 }

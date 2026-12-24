@@ -52,7 +52,7 @@ export default function Details({ design, name, print = false }) {
       {array.roof ? (
         <>
           <p>{t('plan.summary', { width: f.metres(array.roof.widthM), depth: f.metres(array.roof.depthM), setback: f.metres(array.roof.setbackM) })} {d('roofText', { count: f.num(design.panelCount), capacity: f.num(array.fit.capacity), pitch: f.metres(array.fit.rowPitchM) })} {t('plan.key')}</p>
-          <div className={styles.paper}><RoofPlan design={design} svgRef={roof} /></div>
+          <div className={styles.paper} tabIndex={0} role="region" aria-label={t('plan.title')}><RoofPlan design={design} svgRef={roof} /></div>
           <Save onClick={() => downloadSvg(roof.current, 'solarah-roof-plan.svg')}>{d('downloadSvg')}</Save>
         </>
       ) : <p>{d('roofNeed', { area: f.num(array.areaM2) })}</p>}
@@ -72,7 +72,7 @@ export default function Details({ design, name, print = false }) {
         </>
       )}
       {/* Focusable so that keyboard users can scroll it too. */}
-      <div className={styles.paper} data-dark={dark || undefined} tabIndex={print ? undefined : 0} role="region" aria-label={d('diagram')} dir="ltr"><SingleLine design={design} name={name} dark={dark} svgRef={diagram} /></div>
+      <div className={styles.paper} data-dark={dark || undefined} tabIndex={0} role="region" aria-label={d('diagram')} dir="ltr"><SingleLine design={design} name={name} dark={dark} svgRef={diagram} /></div>
       <Save onClick={() => downloadSvg(diagram.current, 'solarah-single-line-diagram.svg')}>{d('downloadSvg')}</Save>
 
       <h3>{d('bom')}</h3>

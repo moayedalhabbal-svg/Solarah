@@ -84,7 +84,7 @@ export default function SystemDesign({ user }) {
       <Actions kind={kind} answers={answers} design={design} user={user} />
       <p className={styles.small}>{t('result.preliminary')}</p>
       <nav className={styles.contents} aria-label={t('result.contents')}>
-        {PARTS.map(id => <a key={id} href={`#${id}`}>{t(`result.${id}.title`)}</a>)}
+        {PARTS.map(id => <a key={id} href={`#${id}`}>{t(id === 'next' ? 'next.title' : `result.${id}.title`)}</a>)}
       </nav>
       <Options design={design} />
       <Energy design={design} />

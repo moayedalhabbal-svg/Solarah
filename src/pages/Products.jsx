@@ -1,58 +1,58 @@
 import { useTranslation } from 'react-i18next'
+import { ExternalLink } from 'lucide-react'
+import { DataTable, Section } from '../components/result/Parts.jsx'
+import { BATTERIES, INVERTERS, MODULES } from '../data/equipment.js'
+import { useFormat } from '../lib/format.js'
 import { logProductClick } from '../lib/supabase'
-import styles from './Products.module.css'
+import result from '../components/result/result.module.css'
 
-// Only names and manufacturer sites. Specifications belong to the equipment
-// library, where every value has a datasheet.
-const CATEGORIES = [
-  { id: 'panels', icon: 'ti-solar-panel', products: [
-    { id: 'jinko', name: 'Tiger Neo', supplier: 'Jinko Solar', link: 'https://www.jinkosolar.com' },
-    { id: 'longi', name: 'Hi-MO', supplier: 'LONGi', link: 'https://www.longi.com' },
-    { id: 'canadian', name: 'HiKu', supplier: 'Canadian Solar', link: 'https://www.canadiansolar.com' },
-  ] },
-  { id: 'inverters', icon: 'ti-bolt', products: [
-    { id: 'growatt', name: 'SPH', supplier: 'Growatt', link: 'https://www.ginverter.com' },
-    { id: 'solis', name: 'S6', supplier: 'Solis', link: 'https://www.solisinverters.com' },
-    { id: 'sungrow', name: 'SH', supplier: 'Sungrow', link: 'https://www.sungrowpower.com' },
-  ] },
-  { id: 'batteries', icon: 'ti-battery-charging', products: [
-    { id: 'byd', name: 'Battery-Box', supplier: 'BYD', link: 'https://www.bydbatterybox.com' },
-    { id: 'pylontech', name: 'US series', supplier: 'Pylontech', link: 'https://www.pylontech.com.cn' },
-    { id: 'tesla', name: 'Powerwall', supplier: 'Tesla', link: 'https://www.tesla.com/powerwall' },
-  ] },
+// For each kind of equipment: the column names (in `products`) and the values under them.
+const KINDS = [
+  { id: 'panels', list: MODULES, columns: {
+    power: (m, f, t) => t('products.watts', { value: f.num(m.powerW) }),
+    size: (m, f, t) => t('products.metres', { length: m.lengthM, width: m.widthM }),
+    openVoltage: (m, f) => f.volts(m.voc, 1),
+    heat: (m, f) => f.change(m.tempCoeffPmax, 2),
+  } },
+  { id: 'inverters', list: INVERTERS, columns: {
+    power: (i, f) => f.kw(i.acPowerKw),
+    phases: (i, f) => f.num(i.phases),
+    maxVoltage: (i, f) => f.volts(i.maxDcV),
+    efficiency: (i, f) => f.percent(i.efficiency, 1),
+    withBattery: (i, f, t) => t(i.batteryV ? 'products.yes' : 'products.no'),
+  } },
+  { id: 'batteries', list: BATTERIES, columns: {
+    usable: (b, f) => f.kwh(b.usableKwh),
+    power: (b, f) => f.kw(b.powerKw),
+    voltage: (b, f) => f.volts(b.nominalV),
+  } },
 ]
+
+function Datasheet({ product }) {
+  const { t } = useTranslation()
+  const model = `${product.maker} ${product.model}`
+  return (
+    <a href={product.datasheet} target="_blank" rel="noopener noreferrer" aria-label={t('products.datasheetOf', { model })}
+      onClick={() => logProductClick({ productId: product.id, productName: product.model, supplier: product.maker })}>
+      {t('products.datasheet')} <ExternalLink size={13} aria-hidden="true" />
+    </a>
+  )
+}
 
 export default function Products() {
   const { t } = useTranslation()
+  const f = useFormat()
   return (
-    <div className={styles.wrap}>
-      <div className={styles.pageHeader}>
-        <div className="section-label">{t('products.label')}</div>
-        <h1 className={styles.h1}>{t('products.title')}</h1>
-        <p className={styles.sub}>{t('products.sub')}</p>
-        <p className={styles.sub}>{t('products.transparency')}</p>
-      </div>
-
-      {CATEGORIES.map(category => (
-        <section key={category.id} className={styles.section}>
-          <h2 className={styles.catTitle}><i className={`ti ${category.icon}`} aria-hidden="true" /> {t(`products.${category.id}`)}</h2>
-          <div className={styles.productGrid}>
-            {category.products.map(p => (
-              <div key={p.id} className={styles.productCard}>
-                <div className={styles.productName}><bdi>{p.supplier} {p.name}</bdi></div>
-                <a
-                  className={styles.visit} href={p.link} target="_blank" rel="noopener noreferrer"
-                  onClick={() => logProductClick({ productId: p.id, productName: p.name, supplier: p.supplier })}
-                >
-                  {t('products.visit', { supplier: p.supplier })} <i className="ti ti-external-link" aria-hidden="true" />
-                </a>
-              </div>
-            ))}
-          </div>
-        </section>
+    <main className={result.page}>
+      <h1 className={result.title}>{t('products.title')}</h1>
+      <p className={result.intro}>{t('products.sub', { date: f.date(MODULES[0].accessed) })}</p>
+      <p className={result.banner}>{t('products.disclaimer')} {t('products.transparency')}</p>
+      {KINDS.map(({ id, list, columns }) => (
+        <Section key={id} id={id} title={t(`products.${id}`)}>
+          <DataTable columns={[t('products.model'), ...Object.keys(columns).map(c => t(`products.${c}`)), t('products.datasheet')]}
+            rows={list.map(p => [<bdi key="m">{p.maker} {p.model}</bdi>, ...Object.values(columns).map(show => show(p, f, t)), <Datasheet key="d" product={p} />])} />
+        </Section>
       ))}
-
-      <p className={styles.disclaimer}>{t('products.disclaimer')}</p>
-    </div>
+    </main>
   )
 }

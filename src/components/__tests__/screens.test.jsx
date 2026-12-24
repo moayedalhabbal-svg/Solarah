@@ -2,6 +2,7 @@
 import i18next from 'i18next'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
+import { StaticRouter } from 'react-router-dom'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { computeDesign } from '../../engine/design.js'
 import { listStrings, partsList } from '../../engine/plan.js'
@@ -16,6 +17,9 @@ import Money from '../result/Money.jsx'
 import NextSteps from '../result/NextSteps.jsx'
 import Options from '../result/Options.jsx'
 import Summary from '../result/Summary.jsx'
+import Landing from '../../pages/Landing.jsx'
+import Methodology from '../../pages/Methodology.jsx'
+import Products from '../../pages/Products.jsx'
 
 const missing = new Set()
 const languages = {}
@@ -29,12 +33,12 @@ beforeAll(async () => {
   }
 })
 
-const draw = (design, lng) => renderToStaticMarkup(
-  <I18nextProvider i18n={languages[lng]}>
+const render = (page, lng) => renderToStaticMarkup(<I18nextProvider i18n={languages[lng]}><StaticRouter location="/">{page}</StaticRouter></I18nextProvider>)
+const draw = (design, lng) => render(
+  <>
     <Summary design={design} /><Options design={design} /><Energy design={design} print /><Checks design={design} />
     <Money design={design} print /><Details design={design} name="Test" print /><Assumptions design={design} /><NextSteps design={design} />
-  </I18nextProvider>,
-)
+  </>, lng)
 
 const extra = {
   backup: { ...CASES.G, inputs: { ...CASES.G.inputs, goal: 'backup', backup: { powerKw: 2, hours: 4 } } },
@@ -61,6 +65,14 @@ describe('result screens', () => {
     const parts = partsList(design)
     expect(parts.find(p => p.id === 'panel').quantity).toBe(design.panelCount)
     for (const p of parts) expect(p.quantity).toBeGreaterThan(0)
+  })
+})
+
+describe('pages without a design', () => {
+  it.each([['landing', <Landing key="l" />], ['methodology', <Methodology key="m" />], ['equipment', <Products key="p" />]])('%s has every word and no broken number', (_, page) => {
+    missing.clear()
+    for (const lng of ['en', 'ar']) expect(render(page, lng)).not.toMatch(/NaN|undefined|Infinity|\bnull\b|\[object|\{\{/)
+    expect([...missing]).toEqual([])
   })
 })
 

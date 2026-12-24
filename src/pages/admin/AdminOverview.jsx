@@ -1,5 +1,6 @@
 import { supabase } from '../../lib/supabase'
-import { button, card, ErrorNote, label, useQuery } from './ui'
+import styles from '../Admin.module.css'
+import { Button, ErrorNote, Figures, Loaded, useQuery } from './ui'
 
 const TABLES = [
   ['Users', 'profiles', 'created_at'],
@@ -19,31 +20,26 @@ async function loadCounts() {
   const weekAgo = new Date(Date.now() - 7 * 86400000).toISOString()
   const data = await Promise.all(TABLES.map(async ([name, table, column]) => {
     const [total, recent] = await Promise.all([countRows(table, column), countRows(table, column, weekAgo)])
-    const failed = total.error || recent.error || total.count == null
-    return { name, table, total: total.count, recent: recent.count, failed: Boolean(failed) }
+    const failed = Boolean(total.error || recent.error || total.count == null)
+    return { name, table, failed, value: failed ? 'Unknown' : total.count, note: failed ? null : `${recent.count ?? 0} in the last 7 days` }
   }))
   return { data, error: null }
 }
 
 export default function AdminOverview() {
-  const { data, loading, error, reload } = useQuery(loadCounts)
-  if (loading) return <div style={label}>Loading…</div>
-  if (error) return <ErrorNote>Could not load the overview: {error}</ErrorNote>
-  const failed = data.filter(d => d.failed).map(d => d.table)
-
+  const state = useQuery(loadCounts)
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-      <div><button style={button} onClick={reload}>Refresh</button></div>
-      {failed.length > 0 && <ErrorNote>These tables could not be read: {failed.join(', ')}. See System Health.</ErrorNote>}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '1rem' }}>
-        {data.map(d => (
-          <div key={d.table} style={card}>
-            <div style={label}>{d.name}</div>
-            <div style={{ fontSize: 28, fontWeight: 700, margin: '6px 0' }}>{d.failed ? 'Unknown' : d.total}</div>
-            {!d.failed && <div style={label}>{d.recent ?? 0} in the last 7 days</div>}
+    <Loaded state={state}>
+      {data => {
+        const failed = data.filter(d => d.failed).map(d => d.table)
+        return (
+          <div className={styles.stack}>
+            <div><Button onClick={state.reload}>Refresh</Button></div>
+            {failed.length > 0 && <ErrorNote>These tables could not be read: {failed.join(', ')}. See System health.</ErrorNote>}
+            <Figures items={data} />
           </div>
-        ))}
-      </div>
-    </div>
+        )
+      }}
+    </Loaded>
   )
 }

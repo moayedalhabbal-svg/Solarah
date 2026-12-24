@@ -8,11 +8,12 @@ const MAX_BAR = 24
 
 /** Clean axis values that cover min to max. */
 export function niceTicks(min, max, count = 4) {
-  const span = max - min > 1e-6 ? max - min : 1
+  // A flat chart still needs an axis with some height.
+  const span = max - min > 1e-6 ? max - min : 1, end = min + span
   const raw = span / count, power = 10 ** Math.floor(Math.log10(raw))
   const step = [1, 2, 2.5, 5, 10].map(m => m * power).find(s => s >= raw - 1e-12)
   const ticks = []
-  for (let v = Math.floor(min / step) * step; v < max + step * (1 - 1e-6); v += step) ticks.push(Math.abs(v) < step / 1e6 ? 0 : v)
+  for (let v = Math.floor(min / step) * step; v < end + step * (1 - 1e-6); v += step) ticks.push(Math.abs(v) < step / 1e6 ? 0 : v)
   return ticks
 }
 
@@ -34,7 +35,7 @@ export function Figure({ title, unit, summary, legend, table, children }) {
       {summary && <p className={styles.summary}>{summary}</p>}
       <details className={styles.table}>
         <summary>{t('result.table')}</summary>
-        <div className={styles.scroll}>
+        <div className={styles.scroll} tabIndex={0} role="group" aria-label={title}>
           <table>
             <thead><tr>{table.head.map(h => <th key={h} scope="col">{h}</th>)}</tr></thead>
             <tbody>{table.rows.map((row, r) => <tr key={r}>{row.map((cell, i) => (i ? <td key={i}>{cell}</td> : <th key={i} scope="row">{cell}</th>))}</tr>)}</tbody>

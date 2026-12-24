@@ -18,6 +18,7 @@ export default function Sunora() {
   const { design } = useDesign()
   const f = useFormat()
   const scrollRef = useRef(null)
+  const bubble = useRef(null)
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' })
@@ -37,7 +38,7 @@ What Solarah really does:
 - Calculator with a simple and an expert mode. It simulates every hour of a typical year with NASA POWER weather and compares sizes with and without a battery. Prices come from published ranges, in the user's local currency.
 - Sun path page: the sun's position for a place and date.
 - A report that can be saved as a PDF, a parts list, drawings, and saved designs for signed-in users.
-- Equipment page: links to some manufacturers. Solarah sells nothing and has no agreement with them.
+- Equipment page: the real panels, inverters and batteries that the calculator checks designs with, with datasheet links. It is not a recommendation. Solarah sells nothing and has no agreement with any maker.
 - Design review page: a form to ask for a review. A reviewer is not always available.
 
 Rules:
@@ -111,7 +112,9 @@ Rules:
   return (
     <>
       <button
-        className={`${styles.bubble} ${open ? styles.bubbleOpen : ''}`}
+        ref={bubble}
+        type="button"
+        className={styles.bubble}
         onClick={() => setOpen(o => !o)}
         aria-expanded={open}
         aria-label={t(open ? 'sunora.close' : 'sunora.open')}
@@ -120,23 +123,20 @@ Rules:
       </button>
 
       {open && (
-        <div className={styles.panel}>
+        <section className={styles.panel} aria-label={t('sunora.title')} onKeyDown={e => { if (e.key === 'Escape') { setOpen(false); bubble.current?.focus() } }}>
           <div className={styles.header}>
-            <div className={styles.headerIcon}><Sparkles size={18} aria-hidden="true" /></div>
-            <div>
-              <div className={styles.headerTitle}>{t('sunora.title')}</div>
-              <div className={styles.headerSub}>{t('sunora.subtitle')}</div>
-            </div>
+            <h2>{t('sunora.title')}</h2>
+            <p>{t('sunora.subtitle')}</p>
           </div>
 
-          <div className={styles.body} ref={scrollRef}>
+          <div className={styles.body} ref={scrollRef} role="log" tabIndex={0} aria-label={t('sunora.title')}>
             {messages.map((m, i) => (
               <div key={i} className={`${styles.msg} ${m.role === 'user' ? styles.msgUser : styles.msgBot}`}>
                 {m.text}
               </div>
             ))}
             {loading && (
-              <div className={`${styles.msg} ${styles.msgBot}`}>
+              <div className={`${styles.msg} ${styles.msgBot}`} aria-label={t('app.loading')} role="status">
                 <span className={styles.dot} /><span className={styles.dot} /><span className={styles.dot} />
               </div>
             )}
@@ -151,6 +151,7 @@ Rules:
 
           <div className={styles.inputRow}>
             <input
+              maxLength={2000}
               aria-label={t('sunora.placeholder')}
               placeholder={t('sunora.placeholder')}
               value={input}
@@ -161,7 +162,7 @@ Rules:
               <ArrowUp size={18} aria-hidden="true" />
             </button>
           </div>
-        </div>
+        </section>
       )}
     </>
   )

@@ -34,7 +34,7 @@ export function Term({ name, children }) {
 /** A table that turns into one block per row on a phone. columns: [{ label, end }], rows: arrays of cells. */
 export function DataTable({ caption, columns, rows, highlight = -1, plain = false }) {
   return (
-    <div className={plain ? styles.scroll : undefined}>
+    <div className={plain ? styles.scroll : undefined} {...(plain && { tabIndex: 0, role: 'group', 'aria-label': caption })}>
       <table className={plain ? styles.plainTable : styles.dataTable}>
         {caption && <caption className={styles.hidden}>{caption}</caption>}
         <thead><tr>{columns.map(c => <th key={c} scope="col">{c}</th>)}</tr></thead>

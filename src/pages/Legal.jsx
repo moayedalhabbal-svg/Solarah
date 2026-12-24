@@ -6,7 +6,7 @@ import styles from '../styles/page.module.css'
 export default function Legal({ page }) {
   const { t } = useTranslation()
   return (
-    <div className={styles.wrap}>
+    <main className={styles.wrap}>
       <h1>{t(`legal.${page}.title`)}</h1>
       <p>{t('legal.updated')}</p>
       <div className={styles.note}>{t('legal.draft')}</div>
@@ -21,6 +21,6 @@ export default function Legal({ page }) {
       {CONTACT_EMAIL
         ? <p><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></p>
         : <p>{t('legal.noContact')}</p>}
-    </div>
+    </main>
   )
 }

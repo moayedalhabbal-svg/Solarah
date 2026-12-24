@@ -8,7 +8,11 @@
     "dashboard": "Dashboard",
     "signIn": "Sign in",
     "signOut": "Sign out",
-    "getReport": "Design my system"
+    "methodology": "Method",
+    "admin": "Admin",
+    "menu": "Main menu",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
   },
   "appError": {
     "title": "Something went wrong",
@@ -16,54 +20,61 @@
     "reload": "Reload page"
   },
   "landing": {
-    "badge": "Solar design tool",
-    "h1Line1": "Your solar system,",
-    "h1Line2": "designed for you.",
-    "heroSub": "Enter your electricity use, location and budget. Solarah estimates a solar system to match, shows its cost and payback, and lists the assumptions behind the numbers.",
-    "designBtn": "Design my system",
-    "meetEngineers": "Ask for a design review",
-    "stat1Val": "Free",
-    "stat1Label": "No payment and no card",
-    "stat2Val": "2 modes",
-    "stat2Label": "Guided or full technical control",
-    "stat3Val": "PDF",
-    "stat3Label": "A report you can download",
-    "stat4Val": "Open",
-    "stat4Label": "The method and its limits are published",
-    "howItWorksLabel": "How it works",
-    "howItWorksTitle1": "From question to system",
-    "howItWorksTitle2": "in four steps",
-    "howItWorksSub": "Answer a few questions and get a first design with its assumptions.",
-    "step1Title": "Tell us your needs",
-    "step1Desc": "Enter your monthly bill or your appliances, and choose your region.",
-    "step2Title": "We size your system",
-    "step2Desc": "The calculator estimates the number of panels, the inverter size and the battery capacity from your use and the sunshine in your region.",
-    "step3Title": "Get your report",
-    "step3Desc": "Download a PDF with the system size, estimated cost, savings and payback, and the assumptions used.",
-    "step4Title": "Ask for a review",
-    "step4Desc": "Send your design for a qualified person to look at. We cannot promise that a reviewer is available.",
-    "quote": "A first design to discuss with an installer. It does not replace a site survey.",
-    "featuresLabel": "Features",
-    "featuresTitle1": "What you get,",
-    "featuresTitle2": "in plain terms",
-    "featuresSub": "Made for homeowners and businesses who want to understand solar before they pay for it.",
-    "feat1Title": "Sized for your region",
-    "feat1Desc": "Uses an average sunshine figure for your region. Your site can differ, so treat the result as a first estimate.",
-    "feat2Title": "Equipment sizes",
-    "feat2Desc": "Shows the panel, inverter and battery sizes your design needs, so you can compare installer quotes.",
-    "feat3Title": "Payback and savings",
-    "feat3Desc": "Estimates payback and 25-year savings from a tariff you can change, and says so when solar does not pay back.",
-    "feat4Title": "PDF report export",
-    "feat4Desc": "A document you can share with family, a bank or an installer.",
-    "feat5Title": "Review requests",
-    "feat5Desc": "Ask for a qualified person to look at your design. Reviewers are not always available.",
-    "feat6Title": "English and Arabic",
-    "feat6Desc": "Switch language at any time. The PDF report is in English only for now.",
-    "earlyAccess": "Updates",
-    "ctaTitle1": "Hear about",
-    "ctaTitle2": "major changes.",
-    "ctaSub": "Solarah is live and still being improved. Leave your email to hear about major updates.",
-    "joinWaitlist": "Get updates"
+    "title": "Know whether solar pays before you buy it",
+    "intro": "Solarah sizes a solar system from your bill or your appliances, then simulates every hour of a typical year. You see the price, the savings, the wiring, and the source behind each number.",
+    "start": "Design my system",
+    "method": "How it calculates",
+    "free": "Free. No account needed.",
+    "exampleTitle": "Example: a home in Cairo that pays {{bill}} a month",
+    "exampleOpen": "Open this example in full",
+    "exampleNote": "Calculated by the same engine you will use, version {{version}}, with prices and exchange rates of {{date}}.",
+    "getTitle": "What you get",
+    "get": [
+      "Several sizes compared, with and without a battery, including the case where solar does not pay.",
+      "A real panel, inverter and battery from their datasheets, with the string layout, cables and breakers.",
+      "A single-line diagram, a roof plan and a parts list you can download.",
+      "A report to print or save as a PDF, in English or Arabic."
+    ],
+    "checkTitle": "How close the numbers are",
+    "checkIntro": "Each part was compared with an established tool or an official document. These are the largest differences found.",
+    "checkHead": [
+      "Part",
+      "Compared with",
+      "Largest difference"
+    ],
+    "check": {
+      "sun": "Position of the sun",
+      "sunWith": "NREL Solar Position Algorithm",
+      "sunIs": "{{degrees}}° and {{seconds}} seconds",
+      "yield": "Yearly energy, same weather",
+      "yieldWith": "pvlib, 10 cities",
+      "weather": "Yearly energy, their own weather",
+      "weatherWith": "NREL PVWatts, 8 cities",
+      "bill": "Egyptian electricity bill",
+      "billWith": "12 bills printed by the regulator",
+      "billIs": "EGP 0.50"
+    },
+    "range": "{{low}} to {{high}}",
+    "checkNote": "The weather file changes the answer more than any formula, so every result shows a range. Nothing has been compared with a real installation yet, and Solarah is not certified.",
+    "checkMore": "Read the method and the full tables",
+    "fromTitle": "Where the numbers come from",
+    "from": {
+      "weather": "Sun and temperature",
+      "weatherIs": "NASA POWER, hourly, 2005 to 2024",
+      "tariff": "Electricity prices",
+      "tariffIs": "Published rates for homes in {{count}} countries. Elsewhere you type your price.",
+      "gear": "Equipment",
+      "gearIs": "Manufacturer datasheets",
+      "cost": "System prices",
+      "costIs": "Published price ranges, not quotes. The weakest input: replace them with offers from local installers."
+    },
+    "limitTitle": "What it cannot do",
+    "limits": [
+      "It has not seen your roof. Strength, wind, fire rules and shade need a site visit.",
+      "It is a first design to discuss, not one to build from. A qualified person must check and install it.",
+      "It does not sell anything or recommend an installer."
+    ],
+    "updates": "Get an email about major changes"
   },
   "footer": {
     "tagline": "A free tool for estimating a solar system, its cost and its payback.",
@@ -92,15 +103,30 @@
     "safe": "I could not check the numbers in my answer, so here is what the calculation says:"
   },
   "products": {
-    "label": "Equipment",
-    "title": "Manufacturers to compare",
-    "sub": "Examples of solar equipment makers and product lines, listed as a starting point. Check the current datasheet and local availability before buying.",
+    "title": "Equipment in the calculator",
+    "sub": "The calculator checks each design against these real products. The values come from the manufacturers’ datasheets, read on {{date}}.",
     "transparency": "Solarah has no sales or commission agreement with any company on this page.",
-    "visit": "Visit {{supplier}}",
     "panels": "Solar panels",
     "inverters": "Inverters",
     "batteries": "Batteries",
-    "disclaimer": "The order is not a ranking. Whether an inverter, battery and panel layout work together must be checked for your design."
+    "disclaimer": "This is not a ranking or a recommendation. Another product can be just as good if its datasheet values suit your design. Check the current datasheet and what is sold in your country before you buy.",
+    "model": "Model",
+    "power": "Power",
+    "size": "Size",
+    "openVoltage": "Open-circuit voltage",
+    "heat": "Power change per °C",
+    "phases": "Phases",
+    "maxVoltage": "Highest DC voltage",
+    "efficiency": "Efficiency (European)",
+    "withBattery": "Works with a battery",
+    "yes": "Yes",
+    "no": "No",
+    "usable": "Usable energy",
+    "voltage": "Nominal voltage",
+    "datasheet": "Datasheet",
+    "datasheetOf": "Datasheet for {{model}}",
+    "watts": "{{value}} W",
+    "metres": "{{length}} × {{width}} m"
   },
   "forms": {
     "name": "Your name",
@@ -208,10 +234,9 @@
           "items": [
             "Supabase: database, sign-in and server functions.",
             "Vercel: hosting.",
-            "Google: Gemini, sign-in with Google, and web fonts.",
+            "Google: Gemini, and sign-in with Google.",
             "NASA POWER: the coordinates of your site, rounded to about 1 km, when you choose a point away from the cities in our list. They are used to fetch the weather.",
-            "Resend: sending email.",
-            "jsDelivr and Unsplash: icons and photos. Like any web server, they see your IP address when a page loads."
+            "Resend: sending email."
           ]
         },
         {
@@ -540,7 +565,8 @@
       "offGrid": "It serves {{share}} of your demand over a typical year. Each kWh costs about {{lcoe}} over the life of the system.",
       "generator": "Solar alone does not reach the target of {{target}}. A backup generator is the sensible answer for the darkest days.",
       "batteryLeftOut": "No battery is included: a site this large needs a commercial storage system, which our equipment library does not cover.",
-      "fewerPanels": "You asked for {{asked}}. The most that can be wired safely to a suitable inverter is {{used}}."
+      "fewerPanels": "You asked for {{asked}}. The most that can be wired safely to a suitable inverter is {{used}}.",
+      "even": "It roughly breaks even. Savings repay the price in about {{payback}}, a return of {{irr}} a year, about the same as the {{rate}} assumed for your money."
     },
     "stat": {
       "cost": "Price, installed",
@@ -1131,6 +1157,135 @@
       "prove": "Prove that the inverter inputs and the AC terminals are dead, with a meter rated for at least 1,000 V DC.",
       "after": "The unplugged ends that come from the panels are still live.",
       "manual": "Another inverter may need other steps or a longer wait. Follow the manual of the one you install."
+    }
+  },
+  "app": {
+    "title": "Solarah: solar system estimator with its sources",
+    "loading": "Loading",
+    "skip": "Skip to content",
+    "deniedTitle": "This page is for administrators",
+    "deniedText": "Your account does not have access to it."
+  },
+  "method": {
+    "title": "How Solarah calculates",
+    "intro": "Every formula, constant and source behind a result, so that an engineer can check it. The values below are read from the same file the calculation uses. Engine version {{version}}.",
+    "status": "This is a first estimate. Solarah is not certified, nobody independent has audited it, and no result has been compared with a real installation yet.",
+    "contents": "On this page",
+    "constant": "Constant",
+    "sun": {
+      "title": "Sunlight and temperature",
+      "text": [
+        "The weather comes from NASA POWER: sunlight and air temperature for every hour. For each month of the year we take the real month between 2005 and 2024 whose sunlight is closest to the 20-year average, and join the twelve into one year of 8,760 hours.",
+        "The position of the sun follows the NOAA equations, taken at the middle of each hour. Light on the tilted panels is the sum of four parts: direct light, the bright area around the sun, the rest of the sky (Hay and Davies model) and light reflected from the ground.",
+        "Glass reflects more light at low angles (ASHRAE model). Panels lose power as they heat up. Their temperature follows the PVsyst model without wind, which is the cautious choice."
+      ]
+    },
+    "losses": {
+      "title": "Losses",
+      "text": [
+        "After reflection and heat, these losses are taken one after the other, each once. Shade is whatever you choose in the form. The inverter takes its own loss, and cuts anything above its rated power."
+      ]
+    },
+    "load": {
+      "title": "Your electricity use",
+      "text": [
+        "A bill is turned into kWh by searching for the use that gives exactly that bill under the official rate table, with its brackets, fixed fees and taxes. Dividing the bill by one price would be wrong wherever prices rise with use.",
+        "The hours of use come from typical buildings modelled by NREL in the United States, matched to your climate and scaled to your total. The seasons are swapped south of the equator and weekends follow the country. Habits elsewhere differ, so your own meter data is better if you have it.",
+        "If you list appliances, each runs from its usual starting hour for the hours you give. Air conditioning runs only on days with an average of 22 °C or more. That limit is our own assumption."
+      ]
+    },
+    "flow": {
+      "title": "Hour by hour",
+      "text": [
+        "In every hour, sunlight serves the building first, then charges the battery, and only then goes to the grid. The battery serves the building when the sun is not enough. If you asked for backup, that energy stays in the battery.",
+        "Steps of one hour hide short peaks, such as a kettle, so the share of solar used directly is slightly overstated."
+      ]
+    },
+    "choice": {
+      "title": "Choosing the size",
+      "text": [
+        "With a grid, the tool tries 12 sizes, from 10% to 120% of the size that would match your yearly use. Each is tried without a battery and with batteries of about 25%, 50% and 75% of a day of use. It recommends the one with the highest net present value, unless you ask for backup power or the most solar.",
+        "Without a grid, it tries 8 larger sizes with 6 battery sizes, and recommends the best value among those that serve 99% of the demand.",
+        "Every candidate uses a real panel, inverter and battery. The tool suggests nothing below 1.8 kWp, and no battery for sites above 90 kWp, because the equipment library has no suitable product there."
+      ]
+    },
+    "strings": {
+      "title": "Strings and inverter limits",
+      "text": [
+        "Cold raises the voltage of a panel. On the coldest day on record, the string must stay below the limits of the inverter and of the panel. Heat lowers it, and at the hottest panel temperature of the year the string must stay above the inverter minimum. The current of parallel strings must fit each inverter input."
+      ]
+    },
+    "cables": {
+      "title": "Cables and protection",
+      "text": [
+        "The breaker is the next standard size above 1.25 times the current. The cable must carry at least the breaker rating in the hottest air on record, and keep the voltage drop below the target. String fuses are included only when the other strings could push back more current than the panel allows.",
+        "Cable tables come from manufacturers. National wiring rules override them, and a qualified person must check the result."
+      ]
+    },
+    "money": {
+      "title": "Savings and payback",
+      "text": [
+        "The saving is your yearly bill without solar minus the bill with it. Both are calculated month by month from the rate table. Power sent to the grid counts only as the rules of your country allow, and as zero where no current rule could be confirmed.",
+        "All amounts are in today's prices. Upkeep, one or more inverter replacements and worn-out batteries are subtracted. Electricity is assumed to rise only with inflation, which is cautious where prices are rising faster.",
+        "The price of a system comes from published ranges for the country or region. It is the least certain input, so the result shows a low and a high case."
+      ]
+    },
+    "carbon": {
+      "title": "Emissions avoided",
+      "text": [
+        "Energy delivered in the first year multiplied by the average emissions of the country's grid. The power stations that really slow down may be cleaner or dirtier than the average, so this is an estimate. It is not shown off grid."
+      ]
+    },
+    "range": {
+      "title": "Ranges",
+      "text": [
+        "The low case combines 10% less energy with the highest price. The high case combines 10% more energy with the lowest price. The chart of what matters most moves one input at a time: energy by 10%, electricity price and use by 20%, and system price across its range."
+      ]
+    },
+    "checked": {
+      "title": "How it was checked",
+      "text": [
+        "The table shows one kWp for one year. With identical weather, pvlib tests the formulas. PVWatts and the Global Solar Atlas use their own weather, so they show how much the choice of weather matters. Five of the eight PVWatts cities differ by more than 5%. Energy per unit of sunlight still agrees within about 1%, so no formula was changed to hide this.",
+        "The sun was compared at 20 places and dates with the NREL algorithm: the largest differences were {{degrees}}° and {{seconds}} seconds. The electrical and financial formulas have no outside comparison. They are tested against calculations worked out by hand."
+      ],
+      "caption": "Energy of one kWp in a year",
+      "head": [
+        "City",
+        "Solarah, kWh",
+        "pvlib, same weather",
+        "PVWatts, own weather",
+        "Global Solar Atlas, own weather"
+      ],
+      "note": "The first column is energy before the inverter, with 3% shade. The PVWatts and atlas comparisons also include a 96% efficient inverter.",
+      "none": "not obtained"
+    },
+    "open": {
+      "title": "What nobody has checked",
+      "list": [
+        "Output of a real installed system, or the design of a real installer.",
+        "Appliance wattages, the effect of heavy shade, and how fast batteries age. These are planning values and are marked as unverified.",
+        "Dust. The allowance assumes regular cleaning. Studies in Egypt report much higher losses without it.",
+        "Roof strength, wind, fire rules and local wiring rules."
+      ]
+    },
+    "sources": {
+      "title": "All sources",
+      "text": [
+        "Everything the tool uses from outside, with the date we read it."
+      ]
+    },
+    "rows": {
+      "albedo": "Light reflected by the ground",
+      "b0": "Reflection factor b₀",
+      "uOpen": "Cooling U, open frames, W/m²K",
+      "uRoof": "Cooling U, close to a roof, W/m²K",
+      "margin": "Margin over current",
+      "fuse": "String fuse over short-circuit current",
+      "hotRoof": "Solar cable behind hot panels",
+      "dcDrop": "Voltage drop target, DC",
+      "acDrop": "Voltage drop target, AC",
+      "batteryDrop": "Voltage drop target, battery",
+      "batteryAge": "Longest battery life, years"
     }
   }
 }

@@ -1,8 +1,6 @@
-import { useCallback, useEffect, useState } from 'react'
-
-export const card = { background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 12, padding: '1.25rem' }
-export const label = { fontSize: 13, color: 'rgba(255,255,255,0.7)' }
-export const button = { background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.2)', padding: '6px 12px', borderRadius: 6, color: '#fff', fontSize: 13, cursor: 'pointer' }
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { X } from 'lucide-react'
+import styles from '../Admin.module.css'
 
 // Runs a query (must be a stable function). A failed query gives an error, never an empty list.
 export function useQuery(query) {
@@ -19,31 +17,62 @@ export function useQuery(query) {
   return { ...state, reload }
 }
 
+export const Button = ({ danger, ...props }) => <button type="button" className={styles.button} data-danger={danger || undefined} {...props} />
+
 export function ErrorNote({ children }) {
-  return <div role="alert" style={{ ...card, borderColor: 'rgba(239,68,68,0.6)', color: '#FF9C8F', fontSize: 14 }}>{children}</div>
+  return <p role="alert" className={`${styles.card} ${styles.danger} ${styles.bad}`}>{children}</p>
 }
 
 // Shows loading, failure and empty states before the content.
 export function Loaded({ state, empty, children }) {
-  if (state.loading) return <div style={label}>Loading…</div>
+  if (state.loading) return <p className={styles.label} role="status">Loading…</p>
   if (state.error) return <ErrorNote>Could not load this from the database: {state.error}</ErrorNote>
-  if (empty && state.data?.length === 0) return <div style={label}>{empty}</div>
+  if (empty && state.data?.length === 0) return <p className={styles.label}>{empty}</p>
   return children(state.data)
 }
 
 export function Table({ head, rows }) {
   return (
-    <div style={{ ...card, padding: 0, overflowX: 'auto' }}>
-      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, textAlign: 'left' }}>
-        <thead><tr>{head.map(h => <th key={h} style={{ ...label, padding: '12px 16px' }}>{h}</th>)}</tr></thead>
-        <tbody>
-          {rows.map(({ key, cells }) => (
-            <tr key={key} style={{ borderTop: '1px solid rgba(255,255,255,0.08)' }}>
-              {cells.map((c, i) => <td key={i} style={{ padding: '12px 16px', verticalAlign: 'top' }}>{c}</td>)}
-            </tr>
-          ))}
-        </tbody>
+    <div className={styles.table} tabIndex={0} role="group" aria-label="Table">
+      <table>
+        <thead><tr>{head.map((h, i) => <th key={i} scope="col">{h}</th>)}</tr></thead>
+        <tbody>{rows.map(({ key, cells }) => <tr key={key}>{cells.map((c, i) => <td key={i}>{c}</td>)}</tr>)}</tbody>
       </table>
     </div>
   )
 }
+
+export function Figures({ items }) {
+  return (
+    <div className={styles.cards}>
+      {items.map(({ name, value, note, state }) => (
+        <div key={name} className={styles.card}>
+          <div className={styles.label}>{name}</div>
+          <div className={styles.value}>{value}</div>
+          {note && <div className={`${styles.label} ${state ? styles[state] : ''}`}>{note}</div>}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+export const Facts = ({ items }) => <dl className={styles.facts}>{items.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value ?? '–'}</dd></div>)}</dl>
+
+export function Select({ label, value, onChange, options }) {
+  return <label>{label}<select value={value} onChange={e => onChange(e.target.value)}>{options.map(o => <option key={o}>{o}</option>)}</select></label>
+}
+
+/** Details at the side of the page. The browser's dialog handles Escape and keyboard focus. */
+export function Panel({ title, onClose, children }) {
+  const ref = useRef(null)
+  useEffect(() => { ref.current.showModal() }, [])
+  return (
+    <dialog ref={ref} className={styles.panel} aria-label={title} onClose={onClose} onClick={e => { if (e.target === ref.current) ref.current.close() }}>
+      <div className={styles.panelHead}><h2>{title}</h2><Button aria-label="Close" onClick={() => ref.current.close()}><X size={18} aria-hidden="true" /></Button></div>
+      <div className={styles.stack}>{children}</div>
+    </dialog>
+  )
+}
+
+export const when = value => new Date(value).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })
+export const day = value => new Date(value).toLocaleDateString('en-GB', { dateStyle: 'medium' })

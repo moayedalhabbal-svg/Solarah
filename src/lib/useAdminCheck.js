@@ -1,49 +1,26 @@
-import { useState, useEffect } from 'react'
-import { supabase } from './supabase'
+import { useEffect, useState } from 'react'
 
-export function useAdminCheck() {
-  const [isAdmin, setIsAdmin] = useState(false)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
+async function askDatabase(id) {
+  const { supabase } = await import('./supabase')
+  const { data, error } = await supabase.rpc('check_is_admin')
+  if (!error) return data === true
+  // An older database without that function still has the role in the profile.
+  console.warn('check_is_admin failed, reading the profile instead:', error.message)
+  const { data: profile } = await supabase.from('profiles').select('role').eq('id', id).single()
+  return profile?.role === 'admin'
+}
 
+/** Asks the database whether this user is an administrator. The database checks again on every admin request. */
+export function useAdminCheck(user) {
+  const [state, setState] = useState({ id: undefined, isAdmin: false })
+  const id = user === undefined ? undefined : user?.id ?? null
   useEffect(() => {
-    async function checkAdmin() {
-      try {
-        const { data: { user } } = await supabase.auth.getUser()
-        if (!user) {
-          setIsAdmin(false)
-          setLoading(false)
-          return
-        }
-
-        // Use dedicated RPC function — bypasses all RLS issues
-        const { data, error: rpcError } = await supabase.rpc('check_is_admin')
-
-        if (rpcError) {
-          // Fallback: query profiles table directly (for backwards compat)
-          console.warn('check_is_admin RPC failed, falling back to direct query:', rpcError.message)
-          const { data: profile, error: profileError } = await supabase
-            .from('profiles')
-            .select('role')
-            .eq('id', user.id)
-            .single()
-
-          if (profileError) throw profileError
-          setIsAdmin(profile?.role === 'admin')
-        } else {
-          setIsAdmin(data === true)
-        }
-      } catch (err) {
-        console.error('Admin check error:', err)
-        setError(err)
-        setIsAdmin(false)
-      } finally {
-        setLoading(false)
-      }
-    }
-
-    checkAdmin()
-  }, [])
-
-  return { isAdmin, loading, error }
+    if (id === undefined) return
+    if (id === null) { setState({ id, isAdmin: false }); return }
+    let current = true
+    const answer = isAdmin => { if (current) setState({ id, isAdmin }) }
+    askDatabase(id).then(answer, () => answer(false))
+    return () => { current = false }
+  }, [id])
+  return { isAdmin: state.id === id && state.isAdmin, loading: id === undefined || state.id !== id }
 }

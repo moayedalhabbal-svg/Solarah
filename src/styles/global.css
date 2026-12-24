@@ -1,31 +1,21 @@
-/* ── Solarah Global Styles ── */
+/* Design tokens. Every colour, text size, gap and corner on the site comes from here.
+   The report page (Report.module.css) replaces the colours with a set for white paper. */
 :root {
-  --navy:    #0B1F3A;
-  --navy-2:  #162d50;
-  --navy-3:  #1e3a63;
-  --amber:   #F5A623;
-  --amber-2: #ffc043;
-  --white:   #ffffff;
-  --gray-1:  rgba(255,255,255,0.07);
-  --gray-2:  rgba(255,255,255,0.12);
-  --gray-3:  rgba(255,255,255,0.45);
-  --gray-4:  rgba(255,255,255,0.65);
-  --green:   #27AE60;
-  --red:     #E74C3C;
-  --border:  rgba(255,255,255,0.12);
-  --radius:  12px;
-  --radius-sm: 8px;
-  --radius-lg: 16px;
-
-  /* Surfaces and text. Text colours meet WCAG AA on every surface. */
+  color-scheme: dark;
+  /* Navy surfaces */
   --surface-0: #0B1F3A;
   --surface-1: #122848;
   --surface-2: #1A3459;
+  /* Text. All three pass WCAG AA (4.5:1) on every surface above. */
   --text-1: #F3F6FA;
   --text-2: #B9C5D6;
   --text-3: #94A4BA;
   --line: rgb(255 255 255 / 12%);
   --line-strong: rgb(255 255 255 / 26%);
+  /* Amber marks the main action and the current choice, nothing else. */
+  --amber: #F5A623;
+  --amber-hover: #FFC043;
+  --on-amber: #0B1F3A;
   --good: #5FD08F;
   --warn: #F5B84A;
   --danger: #FF9C8F;
@@ -35,208 +25,77 @@
   --chart-grid: #9887EF;
   --chart-export: #E76624;
   --chart-line: #F3F6FA;
+
+  /* Text sizes. 13px is the smallest on screen. */
+  --type-1: 13px;
+  --type-2: 14px;
+  --type-3: 15px;
+  --type-4: 16px;
+  --type-5: 18px;
+  --type-6: 23px;
+  --type-7: 26px;
+  --type-title: clamp(26px, 4vw, 34px);
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 40px;
+  --space-7: 64px;
+
+  --radius: 12px;
+  --radius-sm: 8px;
+  --page: 1040px;
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
-html { scroll-behavior: smooth; }
-
 body {
-  font-family: 'Inter', -apple-system, sans-serif;
-  background: var(--navy);
-  color: var(--white);
+  font-family: 'Inter Variable', system-ui, sans-serif;
+  background: var(--surface-0);
+  color: var(--text-1);
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
 }
+[dir='rtl'] body { font-family: 'Cairo Variable', 'Inter Variable', system-ui, sans-serif; }
 
 a { color: inherit; text-decoration: none; }
-
 button { font-family: inherit; cursor: pointer; }
-
-input, select, textarea {
-  font-family: inherit;
-  color: var(--white);
+input, select, textarea { font-family: inherit; color: var(--text-1); }
+/* The browser draws its arrow against the edge, so we draw our own. */
+select:not([multiple]):not([size]) {
+  appearance: none; padding-inline-end: 38px; background-repeat: no-repeat; background-position: right 12px center; background-size: 16px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B9C5D6' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
+[dir='rtl'] select:not([multiple]):not([size]) { background-position: left 12px center; }
 
-/* ── Utility classes ── */
-.text-amber  { color: var(--amber); }
-.text-green  { color: var(--green); }
-.text-muted  { color: var(--gray-3); }
-.text-center { text-align: center; }
+:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+/* A full screen high, so the footer does not jump when the page arrives. */
+.content { min-height: 100vh; }
+.content:focus { outline: none; }
+.skip { position: absolute; inset-inline-start: var(--space-3); top: -80px; z-index: 200; padding: 10px 14px; background: var(--amber); color: var(--on-amber); font-weight: 600; border-radius: var(--radius-sm); }
+.skip:focus { top: var(--space-2); }
 
-.btn-primary {
-  background: var(--amber);
-  color: var(--navy);
-  border: none;
-  padding: 0.75rem 1.5rem;
-  border-radius: var(--radius-sm);
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  transition: background 0.2s;
+.btn-primary, .btn-secondary {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 20px;
+  font-size: var(--type-3); font-weight: 600; border-radius: var(--radius-sm); border: 1px solid transparent; cursor: pointer;
 }
-.btn-primary:hover { background: var(--amber-2); }
+.btn-primary { background: var(--amber); color: var(--on-amber); }
+.btn-primary:hover { background: var(--amber-hover); }
+.btn-secondary { background: transparent; color: var(--text-1); border-color: var(--line-strong); }
+.btn-secondary:hover { border-color: var(--text-3); }
+.btn-primary:disabled, .btn-secondary:disabled { opacity: 0.7; cursor: default; }
 
-.btn-secondary {
-  background: transparent;
-  color: var(--white);
-  border: 0.5px solid var(--border);
-  padding: 0.75rem 1.5rem;
-  border-radius: var(--radius-sm);
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  transition: all 0.2s;
-}
-.btn-secondary:hover { background: var(--gray-1); border-color: rgba(255,255,255,0.4); }
+/* Only arrows that mean "back" or "forward" turn around in Arabic. */
+[dir='rtl'] .flip { transform: scaleX(-1); }
 
-.btn-ghost {
-  background: transparent;
-  color: var(--gray-3);
-  border: none;
-  padding: 0.6rem 1rem;
-  border-radius: var(--radius-sm);
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-.btn-ghost:hover { color: var(--white); background: var(--gray-1); }
-
-.card {
-  background: var(--gray-1);
-  border: 0.5px solid var(--border);
-  border-radius: var(--radius);
-  padding: 1.5rem;
-}
-
-.field { margin-bottom: 1.25rem; }
-
-.field label {
-  display: block;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--gray-3);
-  letter-spacing: 0.7px;
-  text-transform: uppercase;
-  margin-bottom: 6px;
-}
-
-.field input,
-.field select,
-.field textarea {
-  width: 100%;
-  padding: 0.7rem 1rem;
-  border-radius: var(--radius-sm);
-  border: 0.5px solid var(--border);
-  background: rgba(255,255,255,0.07);
-  color: var(--white);
-  font-size: 14px;
-  outline: none;
-  transition: border-color 0.2s;
-}
-
-.field input:focus,
-.field select:focus,
-.field textarea:focus { border-color: var(--amber); }
-.field input::placeholder,
-.field textarea::placeholder { color: rgba(255,255,255,0.25); }
-
-.field select { background: var(--navy-2); cursor: pointer; }
-
-.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-.grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 1rem; }
-.grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 1rem; }
-
-.section-label {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  color: var(--amber);
-  margin-bottom: 0.5rem;
-}
-
-.divider {
-  height: 0.5px;
-  background: var(--border);
-  margin: 2rem 0;
-}
-
-.badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  background: rgba(245,166,35,0.12);
-  color: var(--amber);
-  border: 0.5px solid rgba(245,166,35,0.3);
-  border-radius: 100px;
-  padding: 3px 10px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
-}
-
-/* ── Scrollbar ── */
-::-webkit-scrollbar { width: 6px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 3px; }
-
-/* ── Global mobile responsiveness ── */
-@media (max-width: 640px) {
-  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr 1fr; gap: 0.6rem; }
-  .card { padding: 1.1rem; }
-  .btn-primary, .btn-secondary { padding: 0.65rem 1.1rem; font-size: 13px; }
-}
-
-@media (max-width: 420px) {
-  .grid-3, .grid-4 { grid-template-columns: 1fr 1fr; }
-}
-
-/* ── RTL support (Arabic) ──────────────────────────────────────────────────── */
-/* html[dir="rtl"] is set automatically by src/i18n.js when Arabic is active.   */
-
-html[dir="rtl"] body {
-  font-family: 'Cairo', 'Inter', -apple-system, sans-serif;
-}
-
-/* Flip horizontal icon-text gaps and directional icons */
-html[dir="rtl"] .ti-arrow-right::before { content: "\ea5e"; } /* mirror to left-pointing equivalent */
-html[dir="rtl"] .ti-arrow-left::before  { content: "\ea60"; } /* mirror to right-pointing equivalent */
-
-/* Flex rows visually reverse automatically since 'gap' + 'flex-direction: row'
-   already follow inline direction in RTL — no extra rule usually needed.
-   Only special-case items that use hardcoded left/right (not start/end). */
-
-html[dir="rtl"] .field input,
-html[dir="rtl"] .field select,
-html[dir="rtl"] .field textarea {
-  text-align: right;
-}
-
-html[dir="rtl"] .badge i,
-html[dir="rtl"] .btn-primary i,
-html[dir="rtl"] .btn-secondary i {
-  transform: scaleX(-1);
-}
-
-/* Numbers, currency, and codes should stay LTR even inside RTL text */
-html[dir="rtl"] .ltr-always {
-  direction: ltr;
-  unicode-bidi: embed;
-  display: inline-block;
-}
-
-
-.page-spinner { min-height: 60vh; display: grid; place-items: center; }
+.page-spinner { min-height: 100vh; display: grid; place-items: center; }
 .page-spinner span { width: 36px; height: 36px; border: 3px solid var(--line-strong); border-top-color: var(--amber); border-radius: 50%; animation: page-spin 0.8s linear infinite; }
 @keyframes page-spin { to { transform: rotate(360deg); } }
 
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { transition: none !important; scroll-behavior: auto !important; }
+  .page-spinner span { animation-duration: 3s; }
+}
 @media print { html, body { background: #fff; } }

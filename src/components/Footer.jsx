@@ -1,49 +1,32 @@
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { CONTACT_EMAIL, SOCIAL_LINKS } from '../config/site'
 import styles from './Footer.module.css'
 
+const TOOL = [['/calculator', 'nav.calculator'], ['/sun-path', 'nav.sunPath'], ['/methodology', 'nav.methodology'], ['/engineers', 'nav.engineers'], ['/products', 'nav.products']]
+const ABOUT = [['/updates', 'footer.updates'], ['/privacy', 'footer.privacy'], ['/terms', 'footer.terms']]
+
 export default function Footer() {
-  const navigate = useNavigate()
   const { t } = useTranslation()
+  const links = list => list.map(([path, name]) => <li key={path}><Link to={path}>{t(name)}</Link></li>)
   return (
     <footer className={styles.footer}>
-      <div className={styles.top}>
-        <div className={styles.brandCol}>
-          <div className={styles.logo}>Solar<span>ah</span></div>
+      <div className={styles.columns}>
+        <div>
+          <p className={styles.logo}>Solar<span>ah</span></p>
           <p className={styles.tagline}>{t('footer.tagline')}</p>
         </div>
-
-        <div className={styles.linkCol}>
-          <div className={styles.colTitle}>{t('footer.product')}</div>
-          <button onClick={() => navigate('/calculator')}>{t('nav.calculator')}</button>
-          <button onClick={() => navigate('/engineers')}>{t('nav.engineers')}</button>
-          <button onClick={() => navigate('/products')}>{t('nav.products')}</button>
-        </div>
-
-        <div className={styles.linkCol}>
-          <div className={styles.colTitle}>{t('footer.company')}</div>
-          <button onClick={() => navigate('/updates')}>{t('footer.updates')}</button>
-          {CONTACT_EMAIL && <a href={`mailto:${CONTACT_EMAIL}`}>{t('footer.contact')}</a>}
-        </div>
-
-        {SOCIAL_LINKS.length > 0 && (
-          <div className={styles.linkCol}>
-            <div className={styles.colTitle}>{t('footer.follow')}</div>
-            {SOCIAL_LINKS.map(s => (
-              <a key={s.label} href={s.url} target="_blank" rel="noopener noreferrer"><i className={`ti ${s.icon}`} aria-hidden="true" /> {s.label}</a>
-            ))}
-          </div>
-        )}
+        <nav aria-labelledby="footer-tool"><h2 id="footer-tool">{t('footer.product')}</h2><ul>{links(TOOL)}</ul></nav>
+        <nav aria-labelledby="footer-about">
+          <h2 id="footer-about">{t('footer.company')}</h2>
+          <ul>
+            {links(ABOUT)}
+            {CONTACT_EMAIL && <li><a href={`mailto:${CONTACT_EMAIL}`}>{t('footer.contact')}</a></li>}
+            {SOCIAL_LINKS.map(s => <li key={s.label}><a href={s.url} target="_blank" rel="noopener noreferrer">{s.label}</a></li>)}
+          </ul>
+        </nav>
       </div>
-
-      <div className={styles.bottom}>
-        <span>© {new Date().getFullYear()} Solarah. {t('footer.rights')}</span>
-        <span className={styles.bottomLinks}>
-          <Link to="/privacy">{t('footer.privacy')}</Link>
-          <Link to="/terms">{t('footer.terms')}</Link>
-        </span>
-      </div>
+      <p className={styles.rights}>© {new Date().getFullYear()} Solarah. {t('footer.rights')}</p>
     </footer>
   )
 }

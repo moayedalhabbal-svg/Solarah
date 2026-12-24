@@ -5,7 +5,7 @@ import { useFormat } from '../../lib/format.js'
 import { useWidth } from '../../lib/useWidth.js'
 
 const COLOURS = ['#F2B84B', '#7CC7B8', '#B9AEF5', '#F2A07B']
-const FONT = "Inter, Cairo, 'Helvetica Neue', Arial, sans-serif"
+const FONT = "'Inter Variable', Inter, 'Cairo Variable', Cairo, 'Helvetica Neue', Arial, sans-serif"
 const MAX_WIDTH = 760, MARGIN = 44, TEXT = 13
 
 /** Plan of the free area with every panel, drawn to scale. The near edge, where panels face, is at the bottom. */

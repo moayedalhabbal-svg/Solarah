@@ -7,7 +7,7 @@ import { useFormat } from '../../lib/format.js'
 const WHITE = { paper: '#ffffff', ink: '#111827', soft: '#4B5563', dc: '#B45309', ac: '#1D4ED8' }
 const DARK = { paper: '#0B1F3A', ink: '#F3F6FA', soft: '#B9C5D6', dc: '#F5B84A', ac: '#8FB4FF' }
 const WIDTH = 820, MAIN_X = 48, SIDE_X = 470, BOX = 40, LINE = 18
-const FONT = "Inter, Cairo, 'Helvetica Neue', Arial, sans-serif"
+const FONT = "'Inter Variable', Inter, 'Cairo Variable', Cairo, 'Helvetica Neue', Arial, sans-serif"
 
 /** Small block drawings, 40 x 40, centred on 0,0. */
 const SYMBOLS = {
@@ -19,7 +19,7 @@ const SYMBOLS = {
   breaker: <><path d="M0-20V-9M0 9V20M0 9 11-8M-4-13 4-5M4-13-4-5" /></>,
   board: <><rect x="-18" y="-14" width="36" height="28" /><path d="M-11-6V6M0-6V6M11-6V6" /></>,
   transformer: <><circle cy="-6" r="10" /><circle cy="6" r="10" /></>,
-  meter: <><circle r="16" /><text y="4" textAnchor="middle" fontSize="11" stroke="none" fill="currentColor">kWh</text></>,
+  meter: <><circle r="16" /><text y="4" textAnchor="middle" fontSize="12" stroke="none" fill="currentColor">kWh</text></>,
   grid: <path d="M-10 18 0-18 10 18M-6 4H6M-14-8H14M-8-2H8" />,
   battery: <><path d="M0-20V-6M-14-6H14M-8 2H8M0 2V20" /></>,
 }
@@ -131,7 +131,7 @@ export default function SingleLine({ design, name = '', dark = false, svgRef }) 
         <path d={`M0 0H${WIDTH - 12}M0 42H${WIDTH - 12}M460 0V42M640 0V42`} stroke={colour.ink} fill="none" />
         {[[14, 'project', name || '–'], [474, 'date', f.date(design.date)], [654, 'revision', design.engineVersion]].map(([x, key, value]) => (
           <g key={key}>
-            <text x={x} y={16} fontSize="11" fill={colour.soft} {...text}>{block(key)}</text>
+            <text x={x} y={16} fontSize="12" fill={colour.soft} {...text}>{block(key)}</text>
             <text x={x} y={33} fontSize="13" fontWeight="600" fill={colour.ink} {...text}>{value.length > 48 ? `${value.slice(0, 47)}…` : value}</text>
           </g>
         ))}

@@ -7,7 +7,7 @@ export const SITE_URL = 'https://solarah-five.vercel.app'
 export const CONTACT_EMAIL = ''
 
 // Add an account only after confirming it exists and belongs to Solarah, e.g.
-// { icon: 'ti-brand-linkedin', url: 'https://…', label: 'LinkedIn' }
+// { url: 'https://…', label: 'LinkedIn' }
 export const SOCIAL_LINKS = []
 
 export const SITE_HOST = new URL(SITE_URL).host

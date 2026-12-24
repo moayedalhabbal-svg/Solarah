@@ -28,7 +28,7 @@ export default function Dashboard({ user }) {
     <main className={styles.page}>
       <h1 className={styles.title}>{d('title')}</h1>
       <p className={styles.small}>{t('dash.hello', { name: user.user_metadata?.full_name || user.email })}</p>
-      <p><Link className="btn-primary" to="/calculator"><Plus size={16} aria-hidden="true" /> {d('new')}</Link></p>
+      <p className={styles.action}><Link className="btn-primary" to="/calculator"><Plus size={16} aria-hidden="true" /> {d('new')}</Link></p>
       {status === 'loading' && <p role="status" className={styles.verdict}>{d('loading')}</p>}
       {status === 'failed' && <div role="alert"><h2 className={styles.heading}>{d('failed')}</h2><p className={styles.verdict}>{d('failedText')}</p></div>}
       {status === 'ready' && reports.length === 0 && <><h2 className={styles.heading}>{d('none')}</h2><p className={styles.verdict}>{d('noneText')}</p></>}

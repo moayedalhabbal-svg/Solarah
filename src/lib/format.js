@@ -21,13 +21,16 @@ export function makeFormat(language, t) {
   const unit = (value, name) => (value === DASH ? DASH : t(`units.${name}`, { value }))
   return {
     num, estimate,
-    money: (value, currency) => show(value, { style: 'currency', currency, currencyDisplay: 'code', maximumSignificantDigits: 3 }),
+    // The word joiner keeps a minus sign on the same line as its amount.
+    money: (value, currency) => show(value, { style: 'currency', currency, currencyDisplay: 'code', maximumSignificantDigits: 3 }).replace('-', '-\u2060'),
     price: (value, currency) => show(value, { style: 'currency', currency, currencyDisplay: 'code', minimumFractionDigits: 2, maximumFractionDigits: value < 0.1 ? 4 : 2 }),
     percent: (value, digits = 0) => show(value, { style: 'percent', maximumFractionDigits: digits }),
+    /** A signed percentage, for differences. Isolated, so the sign stays in front in Arabic. */
+    change: (value, digits = 1) => `\u2066${show(value, { style: 'percent', maximumFractionDigits: digits, signDisplay: 'exceptZero' })}\u2069`,
     kwh: value => unit(estimate(value), 'kwh'),
     kw: (value, digits = 1) => unit(num(value, digits), 'kw'),
     kwp: value => unit(num(value, 1), 'kwp'),
-    volts: value => unit(num(value), 'v'),
+    volts: (value, digits = 0) => unit(num(value, digits), 'v'),
     amps: (value, digits = 1) => unit(num(value, digits), 'a'),
     metres: value => unit(num(value, 1), 'm'),
     years: value => (value === null || value === undefined ? t('result.never') : t('units.years', { value: num(value, value < 10 ? 1 : 0), count: rounded(value, value < 10 ? 1 : 0) })),

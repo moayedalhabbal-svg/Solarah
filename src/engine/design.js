@@ -18,8 +18,9 @@ import { buildLoad } from './load.js'
 import { optimalTilt, pvOutput } from './pv.js'
 import { fitRoof, placePanels } from './roof.js'
 import { normalise } from './validate.js'
+import { ENGINE_VERSION } from './version.js'
 
-export const ENGINE_VERSION = '3.0.0'
+export { ENGINE_VERSION }
 
 // PV sizes tried, as shares of the size whose yearly output equals yearly demand.
 const GRID_SIZES = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2]

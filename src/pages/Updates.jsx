@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { subscribeToUpdates } from '../lib/supabase'
-import FormField, { isEmail } from '../components/FormField'
+import { Field } from '../components/form/Fields.jsx'
+import { isEmail } from '../lib/email.js'
 import styles from '../styles/page.module.css'
 
 export default function Updates() {
@@ -24,25 +25,25 @@ export default function Updates() {
   }
 
   return (
-    <div className={styles.wrap}>
+    <main className={styles.wrap}>
       <h1>{t('updates.title')}</h1>
       <p className={styles.lead}>{t('updates.intro')}</p>
       {state.done ? (
         <div className={`${styles.card} ${styles.success}`} role="status">
-          <h2 style={{ marginTop: 0 }}>{t('updates.savedTitle')}</h2>
+          <h2>{t('updates.savedTitle')}</h2>
           <p>{t('updates.savedText')}</p>
           <Link to="/calculator">{t('updates.toCalculator')}</Link>
         </div>
       ) : (
         <form className={styles.card} onSubmit={submit} noValidate>
-          <FormField label={t('forms.name')} maxLength={100} autoComplete="name" required {...bind('name')} />
-          <FormField label={t('forms.email')} type="email" maxLength={254} autoComplete="email" required {...bind('email')} />
-          <FormField label={t('forms.countryOptional')} maxLength={80} autoComplete="country-name" {...bind('country')} />
+          <Field label={t('forms.name')} maxLength={100} autoComplete="name" required {...bind('name')} />
+          <Field label={t('forms.email')} type="email" maxLength={254} autoComplete="email" required {...bind('email')} />
+          <Field label={t('forms.countryOptional')} maxLength={80} autoComplete="country-name" {...bind('country')} />
           {state.error && <div className={styles.error} role="alert">{state.error}</div>}
           <button type="submit" className={`btn-primary ${styles.submit}`} disabled={state.busy}>{state.busy ? t('forms.sending') : t('updates.join')}</button>
           <p>{t('updates.privacy')} <Link to="/privacy">{t('footer.privacy')}</Link></p>
         </form>
       )}
-    </div>
+    </main>
   )
 }

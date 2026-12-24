@@ -1,263 +1,97 @@
-import { useState, useEffect } from 'react'
-import { supabase } from '../../lib/supabase'
-import { ErrorNote } from './ui'
+import { useCallback, useState } from 'react'
+import { Download } from 'lucide-react'
 import { downloadCsv } from '../../lib/csv'
 import { readReport } from '../../lib/reports.js'
+import { supabase } from '../../lib/supabase'
+import styles from '../Admin.module.css'
+import { Button, day, ErrorNote, Facts, Loaded, Panel, Select, Table, useQuery, when } from './ui'
+
+const PER_PAGE = 25
+const ROLES = { All: null, Users: 'user', Engineers: 'engineer', Admins: 'admin' }
+const SORTS = {
+  Newest: (a, b) => new Date(b.created_at) - new Date(a.created_at),
+  Oldest: (a, b) => new Date(a.created_at) - new Date(b.created_at),
+  'Most reports': (a, b) => b.reports.length - a.reports.length,
+}
+const loadUsers = () => supabase.from('profiles').select('*, reports(id)')
+
+function UserPanel({ user, onClose }) {
+  const load = useCallback(() => supabase.from('reports').select('*').eq('user_id', user.id).order('created_at', { ascending: false }), [user.id])
+  const state = useQuery(load)
+  return (
+    <Panel title={user.full_name || 'No name'} onClose={onClose}>
+      <Facts items={[['Role', user.role], ['Country', user.country], ['Joined', when(user.created_at)], ['ID', user.id]]} />
+      <section>
+        <h2>Saved reports</h2>
+        <Loaded state={state} empty="No reports.">
+          {reports => <Table head={['Size', 'Type', 'Place', 'Saved']} rows={reports.map(readReport).map(r => ({ key: r.id, cells: [`${r.pvPowerKw ?? '–'} kWp${r.answers ? '' : ' (older version)'}`, r.sector, r.country, day(r.createdAt)] }))} />}
+        </Loaded>
+      </section>
+    </Panel>
+  )
+}
 
 export default function AdminUsers() {
-  const [users, setUsers] = useState([])
-  const [loading, setLoading] = useState(true)
+  const state = useQuery(loadUsers)
   const [search, setSearch] = useState('')
-  const [filter, setFilter] = useState('All')
+  const [role, setRole] = useState('All')
   const [sort, setSort] = useState('Newest')
   const [page, setPage] = useState(1)
-  
-  const [selectedUser, setSelectedUser] = useState(null) // for slide-over
-  const [userDetails, setUserDetails] = useState(null)
-  const [loadError, setLoadError] = useState('')
+  const [selected, setSelected] = useState(null)
+  const [problem, setProblem] = useState('')
+  const first = change => value => { change(value); setPage(1) }
 
-  const ITEMS_PER_PAGE = 25
-
-  const loadUsers = async () => {
-    setLoading(true)
-    // In a real app we'd paginate on the server. For simplicity here, fetch all profiles and join with auth.users if we could.
-    // Supabase auth.users is only accessible via admin API. We'll use profiles and fetch other details.
-    const { data: profiles, error } = await supabase
-      .from('profiles')
-      .select('*, reports(id, created_at)')
-    
-    setLoadError(error?.message || '')
-    if (!error) {
-      const formatted = profiles.map(p => {
-        const repCount = p.reports?.length || 0
-        const lastActive = Math.max(
-          new Date(p.created_at).getTime(),
-          ...(p.reports || []).map(r => new Date(r.created_at).getTime()),
-        )
-        return { ...p, repCount, lastActive }
-      })
-      setUsers(formatted)
-    }
-    setLoading(false)
+  const changeRole = async user => {
+    const next = window.prompt(`Role of ${user.full_name || user.id}: user, engineer or admin`, user.role)
+    if (!next || next === user.role) return
+    if (!Object.values(ROLES).includes(next)) { setProblem('The role must be user, engineer or admin.'); return }
+    const { error } = await supabase.rpc('admin_update_profile_role', { p_user_id: user.id, p_role: next })
+    setProblem(error ? `The role was not changed. Check that the role migration has been applied. ${error.message}` : '')
+    state.reload()
   }
-
-  useEffect(() => {
-    loadUsers()
-  }, [])
-
-  // Derived state
-  let filtered = users.filter(u => 
-    (u.full_name?.toLowerCase() || '').includes(search.toLowerCase()) || 
-    (u.id?.toLowerCase() || '').includes(search.toLowerCase()) // missing email in profiles typically, we'll search by name
-  )
-  if (filter !== 'All') {
-    filtered = filtered.filter(u => {
-      if (filter === 'Users') return u.role === 'user'
-      if (filter === 'Engineers') return u.role === 'engineer'
-      if (filter === 'Admins') return u.role === 'admin'
-      return true
-    })
+  const remove = async user => {
+    if (window.prompt('This deletes the profile, not the sign-in account. Remove the account itself in Supabase, Authentication. Type the user ID to confirm:') !== user.id) return
+    const { count, error } = await supabase.from('profiles').delete({ count: 'exact' }).eq('id', user.id)
+    setProblem(error || !count ? `The profile was not deleted. ${error?.message || 'The database did not allow it.'}` : '')
+    state.reload()
   }
-
-  filtered.sort((a, b) => {
-    if (sort === 'Newest') return new Date(b.created_at) - new Date(a.created_at)
-    if (sort === 'Oldest') return new Date(a.created_at) - new Date(b.created_at)
-    if (sort === 'Most reports') return b.repCount - a.repCount
-    return 0
-  })
-
-  const totalPages = Math.ceil(filtered.length / ITEMS_PER_PAGE)
-  const displayed = filtered.slice((page - 1) * ITEMS_PER_PAGE, page * ITEMS_PER_PAGE)
-
-  const handleExport = () => downloadCsv('solarah_users.csv', [
-    ['ID', 'Name', 'Role', 'Country', 'Joined', 'Reports'],
-    ...filtered.map(u => [u.id, u.full_name, u.role, u.country, u.created_at, u.repCount]),
-  ])
-
-  const openUser = async (user) => {
-    setSelectedUser(user)
-    const { data, error } = await supabase
-      .from('reports').select('*').eq('user_id', user.id).order('created_at', { ascending: false })
-    if (error) setLoadError(error.message)
-    setUserDetails({ reports: data || [] })
-  }
-
-  const changeRole = async (userId, currentRole) => {
-    const newRole = window.prompt(`Change role for user (current: ${currentRole}). Enter 'user', 'engineer', or 'admin':`, currentRole)
-    if (newRole && ['user', 'engineer', 'admin'].includes(newRole)) {
-      const { error } = await supabase.rpc('admin_update_profile_role', {
-        p_user_id: userId,
-        p_role: newRole,
-      })
-      if (error) {
-        window.alert('Unable to update the role. Verify the admin role-change migration has been applied.')
-        return
-      }
-      await loadUsers()
-    }
-  }
-
-  const deleteUser = async (userId) => {
-    const confirm = window.prompt('DANGER: Type the user ID to confirm deletion:')
-    if (confirm === userId) {
-      // Deleting profile cascades or we need edge function to delete auth user.
-      const { count, error } = await supabase.from('profiles').delete({ count: 'exact' }).eq('id', userId)
-      if (error || !count) window.alert(`The profile was not deleted. ${error?.message || 'The database did not allow it.'}`)
-      loadUsers()
-    }
-  }
-
-  const btnStyle = { background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', padding: '6px 12px', borderRadius: 6, color: '#fff', fontSize: 13, cursor: 'pointer' }
-  const inputStyle = { background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(255,255,255,0.1)', padding: '6px 12px', borderRadius: 6, color: '#fff', fontSize: 13 }
 
   return (
-    <div style={{ position: 'relative' }}>
-      {/* Top Bar */}
-      <div style={{ display: 'flex', gap: '1rem', marginBottom: '1.5rem', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
-        <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
-          <input 
-            type="text" 
-            placeholder="Search users..." 
-            value={search} 
-            onChange={e => { setSearch(e.target.value); setPage(1) }} 
-            style={inputStyle}
-          />
-          <select value={filter} onChange={e => { setFilter(e.target.value); setPage(1) }} style={inputStyle}>
-            {['All', 'Users', 'Engineers', 'Admins'].map(f => <option key={f} value={f}>{f}</option>)}
-          </select>
-          <select value={sort} onChange={e => { setSort(e.target.value); setPage(1) }} style={inputStyle}>
-            {['Newest', 'Oldest', 'Most reports'].map(s => <option key={s} value={s}>{s}</option>)}
-          </select>
-        </div>
-        <button onClick={handleExport} style={btnStyle}><i className="ti ti-download" /> Export CSV</button>
-      </div>
-
-      {loadError && <ErrorNote>Could not load this from the database: {loadError}</ErrorNote>}
-
-      {/* Table */}
-      <div style={{ background: 'rgba(255,255,255,0.03)', borderRadius: 12, border: '1px solid rgba(255,255,255,0.08)', overflow: 'hidden', overflowX: 'auto' }}>
-        {loading ? <div style={{ padding: '2rem', textAlign: 'center', color: 'rgba(255,255,255,0.5)' }}>Loading users...</div> : (
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, textAlign: 'left' }}>
-            <thead>
-              <tr style={{ background: 'rgba(255,255,255,0.02)', color: 'rgba(255,255,255,0.5)', textTransform: 'uppercase', fontSize: 11, letterSpacing: 0.5 }}>
-                <th style={{ padding: '12px 16px' }}>User</th>
-                <th style={{ padding: '12px 16px' }}>Role</th>
-                <th style={{ padding: '12px 16px' }}>Country</th>
-                <th style={{ padding: '12px 16px' }}>Joined</th>
-                <th style={{ padding: '12px 16px' }}>Activity</th>
-                <th style={{ padding: '12px 16px', textAlign: 'right' }}>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {displayed.map(u => (
-                <tr key={u.id} style={{ borderTop: '1px solid rgba(255,255,255,0.05)' }}>
-                  <td style={{ padding: '12px 16px', display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <div style={{ width: 32, height: 32, borderRadius: '50%', background: 'rgba(255,255,255,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700 }}>
-                      {(u.full_name || 'U')[0].toUpperCase()}
-                    </div>
-                    <div>
-                      <div style={{ fontWeight: 600, cursor: 'pointer' }} onClick={() => openUser(u)}>{u.full_name || 'Anonymous User'}</div>
-                      <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.4)' }}>{u.id.slice(0,8)}...</div>
-                    </div>
-                  </td>
-                  <td style={{ padding: '12px 16px' }}>
-                    <span style={{ 
-                      padding: '4px 8px', borderRadius: 4, fontSize: 11, fontWeight: 600, textTransform: 'uppercase',
-                      background: u.role === 'admin' ? 'rgba(239,68,68,0.15)' : u.role === 'engineer' ? 'rgba(245,166,35,0.15)' : 'rgba(59,130,246,0.15)',
-                      color: u.role === 'admin' ? '#EF4444' : u.role === 'engineer' ? '#F5A623' : '#3B82F6'
-                    }}>{u.role}</span>
-                  </td>
-                  <td style={{ padding: '12px 16px', color: 'rgba(255,255,255,0.6)' }}>{u.country || '—'}</td>
-                  <td style={{ padding: '12px 16px', color: 'rgba(255,255,255,0.6)' }}>{new Date(u.created_at).toLocaleDateString()}</td>
-                  <td style={{ padding: '12px 16px', color: 'rgba(255,255,255,0.6)' }}>
-                    {u.repCount} reports
-                  </td>
-                  <td style={{ padding: '12px 16px', textAlign: 'right' }}>
-                    <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
-                      <button onClick={() => openUser(u)} style={{ ...btnStyle, padding: '4px 8px' }} title="View profile"><i className="ti ti-eye" /></button>
-                      <button onClick={() => changeRole(u.id, u.role)} style={{ ...btnStyle, padding: '4px 8px' }} title="Change role"><i className="ti ti-shield" /></button>
-                      <button onClick={() => deleteUser(u.id)} style={{ ...btnStyle, padding: '4px 8px', color: '#EF4444', borderColor: 'rgba(239,68,68,0.3)' }} title="Delete user"><i className="ti ti-trash" /></button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </div>
-
-      {/* Pagination */}
-      {!loading && (
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '1rem', fontSize: 13, color: 'rgba(255,255,255,0.5)' }}>
-          <div>Showing {(page - 1) * ITEMS_PER_PAGE + 1}–{Math.min(page * ITEMS_PER_PAGE, filtered.length)} of {filtered.length} users</div>
-          <div style={{ display: 'flex', gap: 8 }}>
-            <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1} style={btnStyle}>Prev</button>
-            <button onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page === totalPages} style={btnStyle}>Next</button>
-          </div>
-        </div>
-      )}
-
-      {/* Slide-over Profile Panel */}
-      {selectedUser && (
-        <>
-          <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 999 }} onClick={() => setSelectedUser(null)} />
-          <div style={{ 
-            position: 'fixed', top: 0, right: 0, bottom: 0, width: '100%', maxWidth: 450, 
-            background: '#0B1F3A', borderLeft: '1px solid rgba(255,255,255,0.1)', 
-            zIndex: 1000, display: 'flex', flexDirection: 'column',
-            boxShadow: '-10px 0 30px rgba(0,0,0,0.5)',
-            transform: 'translateX(0)', transition: 'transform 0.3s'
-          }}>
-            <div style={{ padding: '1.5rem', borderBottom: '1px solid rgba(255,255,255,0.05)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h2 style={{ fontSize: 18, margin: 0 }}>User Profile</h2>
-              <button onClick={() => setSelectedUser(null)} style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.5)', cursor: 'pointer', fontSize: 20 }}>×</button>
-            </div>
-            
-            <div style={{ padding: '1.5rem', flex: 1, overflowY: 'auto' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: '2rem' }}>
-                <div style={{ width: 64, height: 64, borderRadius: '50%', background: 'rgba(255,255,255,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 24, fontWeight: 700 }}>
-                  {(selectedUser.full_name || 'U')[0].toUpperCase()}
-                </div>
-                <div>
-                  <div style={{ fontSize: 20, fontWeight: 700 }}>{selectedUser.full_name || 'Anonymous'}</div>
-                  <div style={{ color: 'rgba(255,255,255,0.5)', fontSize: 13 }}>ID: {selectedUser.id}</div>
-                  <div style={{ color: 'rgba(255,255,255,0.5)', fontSize: 13 }}>Joined: {new Date(selectedUser.created_at).toLocaleString()}</div>
-                </div>
+    <div className={styles.stack}>
+      {problem && <ErrorNote>{problem}</ErrorNote>}
+      <Loaded state={state} empty="No users yet.">
+        {users => {
+          const text = search.toLowerCase()
+          const list = users.filter(u => (!ROLES[role] || u.role === ROLES[role]) && `${u.full_name ?? ''} ${u.id}`.toLowerCase().includes(text)).sort(SORTS[sort])
+          const pages = Math.max(1, Math.ceil(list.length / PER_PAGE))
+          const exportAll = () => downloadCsv('solarah_users.csv', [['ID', 'Name', 'Role', 'Country', 'Joined', 'Reports'], ...list.map(u => [u.id, u.full_name, u.role, u.country, u.created_at, u.reports.length])])
+          return (
+            <>
+              <div className={styles.bar}>
+                <label>Name or ID<input type="search" value={search} onChange={e => first(setSearch)(e.target.value)} /></label>
+                <Select label="Role" value={role} onChange={first(setRole)} options={Object.keys(ROLES)} />
+                <Select label="Order" value={sort} onChange={first(setSort)} options={Object.keys(SORTS)} />
+                <Button onClick={exportAll}><Download size={16} aria-hidden="true" /> Export CSV</Button>
               </div>
-
-              {!userDetails ? <div style={{ color: 'rgba(255,255,255,0.4)' }}>Loading details...</div> : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-                  
-                  <div>
-                    <h3 style={{ fontSize: 14, color: '#F5A623', textTransform: 'uppercase', letterSpacing: 1, marginBottom: '1rem', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: 8 }}>Saved Reports ({userDetails.reports.length})</h3>
-                    {userDetails.reports.length === 0 ? <div style={{ fontSize: 13, color: 'rgba(255,255,255,0.4)' }}>No reports</div> : (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                        {userDetails.reports.map(r => {
-                          const design = readReport(r)
-                          return (
-                            <div key={r.id} style={{ padding: 12, background: 'rgba(255,255,255,0.03)', borderRadius: 8, fontSize: 13 }}>
-                              <div style={{ fontWeight: 600 }}>{design.pvPowerKw ?? '—'} kWp {r.sector}</div>
-                              <div style={{ color: 'rgba(255,255,255,0.5)' }}>{new Date(r.created_at).toLocaleDateString()} · {r.region || 'Unknown location'}{design.answers ? '' : ' · older version'}</div>
-                            </div>
-                          )
-                        })}
-                      </div>
-                    )}
-                  </div>
-
-                  <div>
-                    <h3 style={{ fontSize: 14, color: '#F5A623', textTransform: 'uppercase', letterSpacing: 1, marginBottom: '1rem', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: 8 }}>Raw JSON Data</h3>
-                    <pre style={{ background: 'rgba(0,0,0,0.3)', padding: 12, borderRadius: 8, fontSize: 11, color: 'rgba(255,255,255,0.6)', overflowX: 'auto', whiteSpace: 'pre-wrap' }}>
-                      {JSON.stringify(selectedUser, null, 2)}
-                    </pre>
-                  </div>
-
-                </div>
-              )}
-            </div>
-          </div>
-        </>
-      )}
+              <Table head={['User', 'Role', 'Country', 'Joined', 'Reports', 'Actions']} rows={list.slice((page - 1) * PER_PAGE, page * PER_PAGE).map(u => ({ key: u.id, cells: [
+                <span key="n">{u.full_name || 'No name'}<span className={styles.sub}>{u.id.slice(0, 8)}</span></span>,
+                u.role, u.country || '–', day(u.created_at), u.reports.length,
+                <span key="a" className={styles.actions}>
+                  <Button onClick={() => setSelected(u)}>View</Button>
+                  <Button onClick={() => changeRole(u)}>Change role</Button>
+                  <Button danger onClick={() => remove(u)}>Delete profile</Button>
+                </span>,
+              ] }))} />
+              <div className={styles.bar}>
+                <span className={styles.label}>{list.length} users, page {page} of {pages}</span>
+                <Button disabled={page <= 1} onClick={() => setPage(p => p - 1)}>Previous</Button>
+                <Button disabled={page >= pages} onClick={() => setPage(p => p + 1)}>Next</Button>
+              </div>
+            </>
+          )
+        }}
+      </Loaded>
+      {selected && <UserPanel key={selected.id} user={selected} onClose={() => setSelected(null)} />}
     </div>
   )
 }

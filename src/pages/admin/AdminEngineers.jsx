@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { supabase } from '../../lib/supabase'
-import FormField from '../../components/FormField'
-import { button, card, ErrorNote, label, Loaded, Table, useQuery } from './ui'
+import { Field } from '../../components/form/Fields.jsx'
+import styles from '../Admin.module.css'
+import { Button, ErrorNote, Loaded, Table, useQuery } from './ui'
 
 const loadEngineers = () => supabase
   .from('engineers')
@@ -35,37 +36,37 @@ export default function AdminEngineers() {
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-      <p style={{ ...label, maxWidth: 640 }}>
+    <div className={styles.stack}>
+      <p className={styles.label}>
         A person appears on the site only when both boxes are ticked: you checked their identity and qualification, and they agreed in writing to be listed.
       </p>
-      <div><button style={button} onClick={() => { setProblem(''); setEditing({}) }}>Add engineer</button></div>
+      <div><Button onClick={() => { setProblem(''); setEditing({}) }}>Add engineer</Button></div>
       {problem && <ErrorNote>{problem}</ErrorNote>}
 
       {editing && (
-        <form key={editing.id || 'new'} onSubmit={save} style={{ ...card, maxWidth: 560 }}>
-          <FormField label="Full name" name="name" defaultValue={editing.name} maxLength={100} required />
-          <FormField label="Role" name="role" defaultValue={editing.role} />
-          <FormField label="Region" name="region" defaultValue={editing.region} />
-          <FormField label="Licence or registration body" name="licence_body" defaultValue={editing.licence_body} />
-          <FormField label="Professional profile link" name="profile_url" type="url" defaultValue={editing.profile_url} />
-          <FormField label="Specialities, separated by commas" name="tags" defaultValue={editing.tags?.join(', ')} />
-          <FormField label="Languages, separated by commas" name="languages" defaultValue={editing.languages?.join(', ')} />
+        <form key={editing.id || 'new'} onSubmit={save} className={`${styles.card} ${styles.form}`}>
+          <Field label="Full name" name="name" defaultValue={editing.name} maxLength={100} required />
+          <Field label="Role" name="role" defaultValue={editing.role} />
+          <Field label="Region" name="region" defaultValue={editing.region} />
+          <Field label="Licence or registration body" name="licence_body" defaultValue={editing.licence_body} />
+          <Field label="Professional profile link" name="profile_url" type="url" defaultValue={editing.profile_url} />
+          <Field label="Specialities, separated by commas" name="tags" defaultValue={editing.tags?.join(', ')} />
+          <Field label="Languages, separated by commas" name="languages" defaultValue={editing.languages?.join(', ')} />
           <p><label><input type="checkbox" name="identity" defaultChecked={editing.verified} /> I checked their identity and qualification</label></p>
           <p><label><input type="checkbox" name="consent" defaultChecked={Boolean(editing.consented_at)} /> They agreed in writing to be listed</label></p>
-          <button type="submit" style={button}>Save</button>{' '}
-          <button type="button" style={button} onClick={() => setEditing(null)}>Cancel</button>
+          <Button type="submit">Save</Button>{' '}
+          <Button onClick={() => setEditing(null)}>Cancel</Button>
         </form>
       )}
 
       <Loaded state={state} empty="No engineers have been added.">
         {engineers => (
           <Table
-            head={['Name', 'Role', 'Licence', 'Shown on site', '']}
+            head={['Name', 'Role', 'Licence', 'Shown on site', 'Actions']}
             rows={engineers.map(e => ({ key: e.id, cells: [
               e.name, e.role, e.licence_body,
               e.active && e.verified && e.consented_at ? 'Yes' : 'No',
-              <button key="edit" style={button} onClick={() => { setProblem(''); setEditing(e) }}>Edit</button>,
+              <Button key="edit" onClick={() => { setProblem(''); setEditing(e) }}>Edit</Button>,
             ] }))}
           />
         )}

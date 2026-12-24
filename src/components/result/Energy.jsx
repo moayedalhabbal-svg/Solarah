@@ -25,11 +25,27 @@ function DayChart({ design, month }) {
   )
 }
 
+/** Twelve months of where each kWh went. */
+export function YearChart({ design }) {
+  const { t } = useTranslation()
+  const f = useFormat()
+  const { energy: e, demand } = design
+  return (
+    <StackedColumns title={t('result.energy.year')} unit={t('result.energy.yearUnit')} corner={t('result.energy.month')}
+      summary={design.offGrid
+        ? t('result.energy.yearSummaryOffGrid', { served: f.kwh(e.servedKwh), unserved: f.kwh(e.unservedKwh) })
+        : t('result.energy.yearSummary', { yield: f.kwh(e.annualYieldKwh), used: f.percent(e.selfConsumption), exported: f.kwh(e.exportedKwh) })}
+      labels={f.months('short')} format={v => f.num(v)}
+      series={FLOWS.map(k => ({ label: t(`result.energy.${k}`), color: COLOURS[k], values: e.monthly[k] }))}
+      line={{ label: t('result.energy.load'), color: 'var(--chart-line)', values: demand.monthlyKwh }} />
+  )
+}
+
 export default function Energy({ design, print = false }) {
   const { t } = useTranslation()
   const f = useFormat()
   const [month, setMonth] = useState(5)
-  const { energy: e, demand } = design
+  const { energy: e } = design
   const long = f.months('long')
   const losses = e.losses.filter(l => l.kwhPerKw >= 0.5)
   return (
@@ -43,13 +59,7 @@ export default function Energy({ design, print = false }) {
         </>
       )}
       <p className={styles.small}>{t('result.energy.standardTime')}</p>
-      <StackedColumns title={t('result.energy.year')} unit={t('result.energy.yearUnit')} corner={t('result.energy.month')}
-        summary={design.offGrid
-          ? t('result.energy.yearSummaryOffGrid', { served: f.kwh(e.servedKwh), unserved: f.kwh(e.unservedKwh) })
-          : t('result.energy.yearSummary', { yield: f.kwh(e.annualYieldKwh), used: f.percent(e.selfConsumption), exported: f.kwh(e.exportedKwh) })}
-        labels={f.months('short')} format={v => f.num(v)}
-        series={FLOWS.map(k => ({ label: t(`result.energy.${k}`), color: COLOURS[k], values: e.monthly[k] }))}
-        line={{ label: t('result.energy.load'), color: 'var(--chart-line)', values: demand.monthlyKwh }} />
+      <YearChart design={design} />
       <Bars title={t('result.energy.losses')} unit={t('result.energy.lossesUnit')} corner={t('result.energy.losses')}
         summary={t('result.energy.lossSummary', { sun: f.num(e.irradiationKwhPerM2), yield: f.num(e.specificYieldKwhPerKw), pr: f.percent(e.performanceRatio) })}
         rows={losses.map(l => ({ label: t(`result.energy.loss.${l.name}`), value: l.kwhPerKw }))} format={v => f.num(v)} />

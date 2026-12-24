@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { getVerifiedEngineers, submitEngineerApplication, submitReviewRequest } from '../lib/supabase'
-import FormField, { isEmail } from '../components/FormField'
+import { Field } from '../components/form/Fields.jsx'
+import { isEmail } from '../lib/email.js'
 import styles from '../styles/page.module.css'
 
 const PROJECT_TYPES = ['home', 'business', 'factory', 'offgrid', 'other']
@@ -31,7 +32,7 @@ function useSubmit(t) {
 function Saved({ title, text, reference }) {
   return (
     <div className={`${styles.card} ${styles.success}`} role="status">
-      <h2 style={{ marginTop: 0 }}>{title}</h2>
+      <h2>{title}</h2>
       <p>{text}</p>
       <p>{reference}</p>
     </div>
@@ -63,13 +64,13 @@ function ReviewForm({ user, designInputs }) {
 
   return (
     <form className={styles.card} onSubmit={submit} noValidate>
-      <FormField label={t('forms.name')} maxLength={100} autoComplete="name" required {...bind('name')} />
-      <FormField label={t('forms.email')} type="email" maxLength={254} autoComplete="email" required {...bind('email')} />
-      <FormField label={t('forms.countryOptional')} maxLength={80} autoComplete="country-name" {...bind('country')} />
-      <FormField as="select" label={t('review.projectType')} {...bind('projectType')}>
+      <Field label={t('forms.name')} maxLength={100} autoComplete="name" required {...bind('name')} />
+      <Field label={t('forms.email')} type="email" maxLength={254} autoComplete="email" required {...bind('email')} />
+      <Field label={t('forms.countryOptional')} maxLength={80} autoComplete="country-name" {...bind('country')} />
+      <Field as="select" label={t('review.projectType')} {...bind('projectType')}>
         {PROJECT_TYPES.map(type => <option key={type} value={type}>{t(`review.types.${type}`)}</option>)}
-      </FormField>
-      <FormField as="textarea" rows={5} label={t('review.question')} maxLength={2000} required placeholder={t('review.questionHint')} {...bind('message')} />
+      </Field>
+      <Field as="textarea" rows={5} label={t('review.question')} maxLength={2000} required placeholder={t('review.questionHint')} {...bind('message')} />
       {designInputs && (
         <label className={styles.check}><input type="checkbox" {...bindCheck('attach')} /><span>{t('review.attach')}</span></label>
       )}
@@ -106,14 +107,14 @@ function ApplyForm({ user }) {
 
   return (
     <form className={styles.card} onSubmit={submit} noValidate>
-      <p style={{ marginTop: 0 }}>{t('apply.intro')}</p>
-      <FormField label={t('forms.name')} maxLength={100} autoComplete="name" required {...bind('name')} />
-      <FormField label={t('forms.email')} type="email" maxLength={254} autoComplete="email" required {...bind('email')} />
-      <FormField label={t('forms.country')} maxLength={80} autoComplete="country-name" required {...bind('country')} />
-      <FormField label={t('apply.qualification')} maxLength={300} required placeholder={t('apply.qualificationHint')} {...bind('qualification')} />
-      <FormField label={t('apply.licence')} maxLength={200} {...bind('licence')} />
-      <FormField label={t('apply.profile')} type="url" maxLength={300} placeholder="https://" {...bind('profileUrl')} />
-      <FormField as="textarea" rows={4} label={t('apply.message')} maxLength={2000} {...bind('message')} />
+      <p>{t('apply.intro')}</p>
+      <Field label={t('forms.name')} maxLength={100} autoComplete="name" required {...bind('name')} />
+      <Field label={t('forms.email')} type="email" maxLength={254} autoComplete="email" required {...bind('email')} />
+      <Field label={t('forms.country')} maxLength={80} autoComplete="country-name" required {...bind('country')} />
+      <Field label={t('apply.qualification')} maxLength={300} required placeholder={t('apply.qualificationHint')} {...bind('qualification')} />
+      <Field label={t('apply.licence')} maxLength={200} {...bind('licence')} />
+      <Field label={t('apply.profile')} type="url" maxLength={300} placeholder="https://" {...bind('profileUrl')} />
+      <Field as="textarea" rows={4} label={t('apply.message')} maxLength={2000} {...bind('message')} />
       <label className={styles.check}><input type="checkbox" {...bindCheck('consent')} /><span>{t('apply.consent')}</span></label>
       {error && <div className={styles.error} role="alert">{error}</div>}
       <button type="submit" className={`btn-primary ${styles.submit}`} disabled={busy}>{busy ? t('forms.sending') : t('apply.send')}</button>
@@ -130,7 +131,7 @@ export default function Engineers({ user }) {
   useEffect(() => { getVerifiedEngineers().then(({ data }) => setEngineers(data)) }, [])
 
   return (
-    <div className={styles.wrap}>
+    <main className={styles.wrap}>
       <h1>{t('review.title')}</h1>
       <p className={styles.lead}>{t('review.intro')}</p>
       {engineers.length === 0 && <div className={styles.note}>{t('review.nobodyYet')}</div>}
@@ -160,6 +161,6 @@ export default function Engineers({ user }) {
         <button type="button" className={styles.tab} aria-pressed={tab === 'apply'} onClick={() => setTab('apply')}>{t('review.tabApply')}</button>
       </div>
       {tab === 'review' ? <ReviewForm user={user} designInputs={location.state?.designInputs} /> : <ApplyForm user={user} />}
-    </div>
+    </main>
   )
 }
