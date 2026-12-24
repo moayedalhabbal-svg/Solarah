@@ -16,8 +16,11 @@
 .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px 24px; margin: 0 0 20px; }
 .fields dt { font-size: var(--type-1); color: var(--text-2); }
 .fields dd { margin: 0; font-size: var(--type-3); font-weight: 600; }
-@page { size: A4; margin: 14mm; }
+@page {
+  size: A4; margin: 14mm 14mm 16mm;
+  @bottom-center { direction: ltr; content: counter(page) " / " counter(pages); font: 9pt system-ui, sans-serif; color: #4B5563; }
+}
 @media print {
   .bar { display: none; }
-  .body { max-width: none; padding: 0; }
+  .body { padding: 0; }
 }

@@ -35,7 +35,11 @@ export default function Report() {
   }, [answers?.name, place, t])
 
   if (!design) return <Status {...view} />
-  const fields = [['project', answers.name], ['place', t('result.at', { place, sector: t(`form.sectors.${design.site.sector}`) })], ['date', f.date(design.date)], ['version', design.engineVersion]]
+  const fields = [
+    ['project', answers.name], ['place', t('result.at', { place, sector: t(`form.sectors.${design.site.sector}`) })],
+    ['system', t(`result.type.${design.systemType}`)], ['detail', t(answers.mode === 'expert' ? 'form.modeExpert' : 'form.modeSimple')],
+    ['date', f.date(design.date)], ['version', design.engineVersion],
+  ]
   return (
     <div className={styles.sheet}>
       <div className={styles.bar}>

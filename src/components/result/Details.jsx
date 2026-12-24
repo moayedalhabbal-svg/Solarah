@@ -28,7 +28,7 @@ export default function Details({ design, name, print = false }) {
   ].filter(Boolean)
 
   const wiring = groupLayouts(design).flatMap(g => g.trackers.map(x => [
-    g.units.length > 1 ? `${g.units[0]}–${g.units.at(-1)}` : g.units[0], x.tracker, x.strings, x.modulesPerString,
+    f.span(g.units[0], g.units.at(-1)), x.tracker, x.strings, x.modulesPerString,
   ]))
 
   const cables = [['string', e.string], ['inverterAc', e.inverterAc], ['mainAc', e.mainAc], ['battery', e.battery]].filter(([, c]) => c).map(([id, c]) => [
@@ -36,7 +36,8 @@ export default function Details({ design, name, print = false }) {
     f.percent(c.dropFraction, 1), c.breakerA ? f.amps(c.breakerA, 0) : id === 'string' && e.fuse.required ? d('fuse', { size: f.amps(e.fuse.sizeA, 0) }) : '–',
   ])
 
-  const parts = partsList(design).map(p => [t(`parts.${p.id}`, p.values), p.quantity, t(`parts.units.${p.unit}`)])
+  const shown = values => Object.fromEntries(Object.entries(values ?? {}).map(([k, v]) => [k, typeof v === 'number' ? f.num(v, 1) : v]))
+  const parts = partsList(design).map(p => [t(`parts.${p.id}`, shown(p.values)), p.quantity, t(`parts.units.${p.unit}`)])
   const saveParts = () => downloadCsv('solarah-parts.csv', [[d('part'), d('quantity'), d('unit')], ...parts])
   const Save = ({ onClick, children }) => (print ? null : <button type="button" className={styles.button} onClick={onClick}><Download size={16} aria-hidden="true" /> {children}</button>)
 

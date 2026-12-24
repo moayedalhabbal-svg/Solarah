@@ -17,7 +17,7 @@ export default function NextSteps({ design }) {
   const { t, i18n } = useTranslation()
   const f = useFormat()
   const { country } = design.site
-  const volts = f.volts(design.inverter.coldVocV)
+  const volts = f.peakVolts(design.inverter.coldVocV)
   return (
     <Section id="next" title={t('next.title')} intro={t('next.intro')}>
       <div className={styles.safety}>

@@ -11,7 +11,7 @@ function sentence({ id, status, value, limit }, design, t, f) {
   if (DROPS.has(id) && value === null) return t(`checks.${id}None`)
   if (id === 'roofFit') return t(value === 'unknown' ? 'checks.roofFitUnknown' : status === 'warn' ? 'checks.roofFitWarn' : 'checks.roofFit')
   const show = {
-    coldVoltage: f.volts, mpptWindow: f.volts, batteryVoltage: f.volts, trackerCurrent: f.percent, dcAcRatio: v => f.num(v, 2),
+    coldVoltage: f.peakVolts, mpptWindow: f.volts, batteryVoltage: f.volts, trackerCurrent: f.percent, dcAcRatio: v => f.num(v, 2),
     dcVoltageDrop: v => f.percent(v, 1), acVoltageDrop: v => f.percent(v, 1), mainCable: v => f.percent(v, 1),
     backup: v => f.num(v, 1), reliability: v => f.percent(v, 1), payback: f.years, smallSystemPrice: f.kwp, gridStudy: v => f.kw(v, 0),
   }[id] ?? String

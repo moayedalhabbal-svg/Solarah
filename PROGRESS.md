@@ -7,7 +7,7 @@ The full brief is `SOLARAH_MASTER_PROMPT.md`, kept on disk but not committed bec
 Never push to `main`, merge, run SQL on the live database, or deploy. Push only `revision/v3`, at the end of a stage.
 
 ## Status
-**Stages 0 to 7 complete. Current stage: 8 (PDF report).**
+**Stages 0 to 8 complete. Current stage: 9 (database, security and AI).**
 
 ### Done
 - Uncommitted work saved on local branch `backup/before-v3` (not pushed).
@@ -76,8 +76,13 @@ Stage 7
 - Left in Latin letters on purpose: product and source names, standards, currency codes, the logo. Admin pages are English only.
 - Right to left checked on every page in screenshots; charts, diagrams and formulas are not mirrored.
 
+Stage 8
+- `e2e/report.e2e.js` prints cases A, C, F and H (off grid) in both modes, half in Arabic, and fails if any value on the results page is missing from the report. The PDFs stay in `test-results/reports`.
+- All 110 pages were turned into images and looked at. Found and fixed: black paper margins (caused by the dark colour scheme), 0.000000000000356 kWh to the grid, headings and table heads left alone at the end of a page, reversed page numbers and ranges in Arabic, 920 V in the diagram and 921 V in the parts list, 13 notes still in English.
+- Page 1 is the summary with place, type of system and mode. Pages are numbered. Some pages are half empty because tables are kept whole.
+
 ### Next
-- Stage 8: report pages for cases A, C, F and off-grid in both modes, looked at one by one; automatic check that report and screen agree.
+- Stage 9: ordered migrations, diagnose and repair scripts, assistant fallback and health, security tests, email templates.
 
 ## Decisions
 - The master prompt stays out of git: the repo is public and the prompt describes live database weaknesses.

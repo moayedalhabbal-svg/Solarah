@@ -79,7 +79,7 @@ export async function placeStep(page, t, { city, sector, expert }) {
 export async function result(page) {
   await page.locator('#details').waitFor()
   const text = await page.locator('main').innerText()
-  expect(text).not.toMatch(/NaN|undefined|Infinity|\bnull\b|\{\{/)
+  expect(text).not.toMatch(/NaN|undefined|Infinity|\bnull\b|\{\{|0\.00000/)
   const wider = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
   expect(wider).toBeLessThanOrEqual(0)
   return text

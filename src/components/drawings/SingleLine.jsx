@@ -30,11 +30,11 @@ function mainNodes(d, t, f) {
   const lengths = [...new Set(strings.map(s => s.panels))].sort((a, b) => a - b)
   const { model } = inverter
   const cable = c => t('sld.acCable', { runs: c.runs > 1 ? `${c.runs} × ` : '', size: c.sizeMm2 ?? '?', length: f.metres(c.lengthM), current: f.amps(c.currentA) })
-  const volts = f.volts(inverter.coldVocV)
+  const volts = f.peakVolts(inverter.coldVocV)
   const nodes = [
     { id: 'array', kind: 'dc', lines: [
-      t('sld.arrayPanels', { panels: d.panelCount, watts: module.powerW, kwp: f.kwp(d.pvPowerKw) }),
-      t('sld.arrayStrings', { strings: strings.length, range: lengths.length > 1 ? `${lengths[0]}–${lengths.at(-1)}` : lengths[0] }),
+      t('sld.arrayPanels', { panels: f.num(d.panelCount), watts: f.num(module.powerW), kwp: f.kwp(d.pvPowerKw) }),
+      t('sld.arrayStrings', { strings: strings.length, range: f.span(lengths[0], lengths.at(-1)) }),
       t('sld.arrayVolts', { voc: volts, isc: f.amps(module.isc) }),
       t('sld.dcCable', { size: e.string.sizeMm2 ?? '?', length: f.metres(e.string.lengthM), drop: f.percent(e.string.dropFraction, 1) }),
     ] },

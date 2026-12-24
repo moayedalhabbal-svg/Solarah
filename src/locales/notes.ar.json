@@ -10,7 +10,7 @@
   "Reflection at low sun angles": "الانعكاس عندما تكون الشمس منخفضة",
   "Ordinary ground or roof. PVWatts uses the same value": "أرض أو سطح عادي. يستخدم PVWatts القيمة نفسها",
   "Study period, close to the usual power warranty": "مدة الدراسة، وهي قريبة من مدة ضمان القدرة المعتادة",
-  "Our choice, near the middle of the range IRENA reports for large projects: about 3% in the United States to above 10% in high-risk economies. The user can change it": "اختيارنا، قرب منتصف النطاق الذي تذكره IRENA للمشاريع الكبيرة: من نحو 3% في الولايات المتحدة إلى أكثر من 10% في الاقتصادات عالية المخاطر. ويمكنك تغييره",
+  "Our choice, near the middle of the range IRENA reports for large projects: about 3% in the United States to above 10% in high-risk economies. You can change it": "اختيارنا، قرب منتصف النطاق الذي تذكره IRENA للمشاريع الكبيرة: من نحو 3% في الولايات المتحدة إلى أكثر من 10% في الاقتصادات عالية المخاطر. ويمكنك تغييره",
   "Prices are assumed to rise only with inflation": "نفترض أن الأسعار ترتفع مع التضخم فقط",
   "Median of nearly 2,000 published rates": "وسيط نحو 2,000 معدل منشور",
   "Nothing is counted for old equipment at the end": "لا تُحتسب أي قيمة للمعدات القديمة في النهاية",
@@ -72,5 +72,18 @@
   "Band A maximum demand. Lower bands pay much less.": "الفئة A لأقصى حمل. تدفع الفئات الأدنى أقل بكثير.",
   "Eskom Homepower, VAT included: energy, ancillary and network demand charges. Municipal customers pay different rates.": "تعرفة Eskom Homepower شاملة ضريبة القيمة المضافة: الطاقة والخدمات المساندة ورسوم الشبكة. يدفع عملاء البلديات أسعارًا مختلفة.",
   "Eskom Businessrate 1 to 3, VAT included, all charges per kWh.": "تعرفة Eskom Businessrate من 1 إلى 3 شاملة ضريبة القيمة المضافة، وكل الرسوم لكل ك.و.س.",
-  "Price entered by you.": "سعر أدخلته أنت."
+  "Price entered by you.": "سعر أدخلته أنت.",
+  "Range of three published 2026 price guides for 5 to 10 kW. Guides quoting 8,000 to 19,000 EGP/kW were left out because they do not say what is included. The mid value is the middle of the range.": "نطاق ثلاثة أدلة أسعار منشورة في 2026 لأنظمة من 5 إلى 10 ك.و. استُبعدت أدلة تذكر 8,000 إلى 19,000 جنيه لكل ك.و لأنها لا توضح ما يشمله السعر. القيمة المتوسطة هي منتصف النطاق.",
+  "One published 2026 range. The mid value is the middle of the range.": "نطاق واحد منشور في 2026. القيمة المتوسطة هي منتصف النطاق.",
+  "Most European and Asian markets, 2025. National figures are not harmonised. The mid value is the middle of the range.": "معظم أسواق أوروبا وآسيا، 2025. الأرقام الوطنية غير موحّدة المنهج. القيمة المتوسطة هي منتصف النطاق.",
+  "Many European and Asian markets, 2025, commercial and industrial. The mid value is the middle of the range.": "أسواق كثيرة في أوروبا وآسيا، 2025، للقطاعين التجاري والصناعي. القيمة المتوسطة هي منتصف النطاق.",
+  "Most European and Asian markets, 2025. National figures are not harmonised. The mid value is the middle of the range. This country is not in the source, so treat it as a rough guide and get local quotes.": "معظم أسواق أوروبا وآسيا، 2025. الأرقام الوطنية غير موحّدة المنهج. القيمة المتوسطة هي منتصف النطاق. هذا البلد غير موجود في المصدر، فاعتبره دليلًا تقريبيًا واطلب عروضًا محلية.",
+  "Many European and Asian markets, 2025, commercial and industrial. The mid value is the middle of the range. This country is not in the source, so treat it as a rough guide and get local quotes.": "أسواق كثيرة في أوروبا وآسيا، 2025، للقطاعين التجاري والصناعي. القيمة المتوسطة هي منتصف النطاق. هذا البلد غير موجود في المصدر، فاعتبره دليلًا تقريبيًا واطلب عروضًا محلية.",
+  "Median with 20th and 80th percentiles read from a chart, systems installed in 2025.": "الوسيط مع المئينين 20 و80، مقروءة من رسم بياني لأنظمة رُكّبت في 2025.",
+  "From 30,000 to 60,000 EGP for a 5 kWh lithium battery.": "من 30,000 إلى 60,000 جنيه لبطارية ليثيوم سعتها 5 ك.و.س.",
+  "United States installed prices, 2026. Hardware is often cheaper elsewhere.": "أسعار شاملة التركيب في الولايات المتحدة، 2026. تكون المعدات أرخص غالبًا في بلدان أخرى.",
+  "Fee for studying the technical file and measurements, up to 500 kW. The two-way meter costs extra.": "رسوم دراسة الملف الفني والقياسات حتى 500 ك.و. وتُضاف تكلفة العداد ثنائي الاتجاه.",
+  "Fee for studying the technical file and measurements, above 500 kW. The two-way meter costs extra.": "رسوم دراسة الملف الفني والقياسات فوق 500 ك.و. وتُضاف تكلفة العداد ثنائي الاتجاه.",
+  "Hours from United States buildings, scaled to your use. Habits elsewhere differ.": "ساعات من مبانٍ في الولايات المتحدة، معدّلة حسب استهلاكك. تختلف العادات في أماكن أخرى.",
+  "No verified export rate for this country, so exports count as zero.": "لا يوجد سعر تصدير مؤكد لهذا البلد، لذلك تُحسب الكهرباء المصدّرة بصفر."
 }

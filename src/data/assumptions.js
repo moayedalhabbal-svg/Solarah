@@ -35,7 +35,7 @@ export const OPTICS = Object.freeze({
 
 export const FINANCE = Object.freeze({
   years: record(25, 'years', null, 'unverified', 'Study period, close to the usual power warranty'),
-  realDiscountRate: record(0.07, 'fraction per year, after inflation', 'irena2025', 'low', 'Our choice, near the middle of the range IRENA reports for large projects: about 3% in the United States to above 10% in high-risk economies. The user can change it'),
+  realDiscountRate: record(0.07, 'fraction per year, after inflation', 'irena2025', 'low', 'Our choice, near the middle of the range IRENA reports for large projects: about 3% in the United States to above 10% in high-risk economies. You can change it'),
   realTariffEscalation: record(0, 'fraction per year, above inflation', null, 'unverified', 'Prices are assumed to rise only with inflation'),
   degradation: record(0.005, 'fraction per year', 'jordanKurtz', 'high', 'Median of nearly 2,000 published rates'),
   residualValue: record(0, 'share of price', null, 'unverified', 'Nothing is counted for old equipment at the end'),

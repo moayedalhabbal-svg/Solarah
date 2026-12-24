@@ -46,6 +46,6 @@ IDs A to F come from the revision brief. N items were found during Stage 0.
 | N14 | `schema.sql` fails on an empty database: `is_admin()` reads `profiles` before it exists | open, Stage 9 |
 | N15 | Guests could never join the waitlist: the code read the row back, which the policy refuses. Reproduced on a local Postgres with the repo schema | fixed in code |
 | N16 | Text written by the calculator was labelled as AI output whenever the AI was unavailable | wording fixed; exact label in Stage 9 |
-| N17 | The PDF prints "[non-English text omitted]" in place of the degree sign, and long values overlap on the cover | open, Stage 8 |
+| N17 | The PDF prints "[non-English text omitted]" in place of the degree sign, and long values overlap on the cover | fixed: the report is printed by the browser, so any text works. 110 pages checked by eye |
 | N18 | `onboarding@resend.dev` is Resend's test sender, so emails to users are not expected to arrive until a domain is verified | open, needs Mouayad |
 | N19 | "Forgot password" sent a link, but no page let the user type a new password | fixed: sign-in page asks for it after the link |

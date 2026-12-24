@@ -99,6 +99,13 @@
   .help { display: none; }
   .stats, .stat, .checks li, .paper, .dataTable tr, .plainTable tr, .facts { break-inside: avoid; }
   .heading, .intro, .section h3 { break-after: avoid; }
+  .intro { break-inside: avoid; }
+  /* The first page is the summary. */
+  :global(#options), :global(#assumptions) { break-before: page; }
+  /* Browsers may leave a heading row alone at the end of a page, so tables that fit on one page are kept whole. */
+  .dataTable, .plainTable { break-inside: avoid; }
+  :global(#assumptions) .dataTable { break-inside: auto; }
+  .plainTable :is(th, td) { padding-block: 4px; }
   .section { padding-top: 22px; }
   .dataTable, .plainTable { font-size: 12px; }
   .rowNote, .small, .note { font-size: 12px; }

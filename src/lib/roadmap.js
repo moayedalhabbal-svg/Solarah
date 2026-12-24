@@ -48,7 +48,7 @@ export function roadmap(design, f) {
       point(array.surface === 'ground' ? 'ground' : 'strength', null, { kg: f.num(array.weightKg) }),
       point('board', null, { amps: f.amps((electrical.mainAc ?? electrical.inverterAc).breakerA, 0) }),
     ] },
-    { id: 'quotes', points: [point('three'), point('substitute', null, { panels: lengths.length > 1 ? `${lengths[0]}–${lengths.at(-1)}` : f.num(lengths[0]) })] },
+    { id: 'quotes', points: [point('three'), point('substitute', null, { panels: f.span(lengths[0], lengths.at(-1)) })] },
     { id: 'permission', points: [
       ...(systemType === 'offGrid' ? [point('noGrid')] : local.permission ? rules('permission') : [point('unknown')]),
       point('building'),

@@ -98,4 +98,8 @@ select:not([multiple]):not([size]) {
   *, ::before, ::after { transition: none !important; scroll-behavior: auto !important; }
   .page-spinner span { animation-duration: 3s; }
 }
-@media print { html, body { background: #fff; } }
+@media print {
+  /* A dark scheme would paint the paper margins black. */
+  :root { color-scheme: light; }
+  html, body { background: #fff; }
+}
