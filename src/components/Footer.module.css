@@ -1,5 +1,5 @@
 .footer { border-top: 1px solid var(--line); margin-top: 64px; padding: 36px 20px 96px; font-size: 14px; }
-.columns { max-width: var(--page); margin: 0 auto; padding: 0 20px; display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 28px; }
+.columns { max-width: var(--page); margin: 0 auto; padding: 0 20px; display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 28px; }
 .logo { font-size: 18px; font-weight: 800; direction: ltr; text-align: start; }
 :global([dir='rtl']) .logo { text-align: end; }
 .logo span { color: var(--amber); }
@@ -8,10 +8,11 @@
 .footer h2 { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
 .footer ul { list-style: none; }
 .footer a { display: inline-flex; align-items: center; min-height: 32px; color: var(--text-2); }
+.soon { display: flex; align-items: center; min-height: 32px; color: var(--text-2); }
 .footer a:hover { color: var(--text-1); text-decoration: underline; }
 .rights { max-width: var(--page); margin: 24px auto 0; padding: 0 20px; }
 @media (max-width: 720px) {
   .columns { grid-template-columns: 1fr 1fr; padding: 0; }
-  .columns > div { grid-column: span 2; }
+  .columns > div:first-child { grid-column: span 2; }
   .rights { padding: 0; }
 }

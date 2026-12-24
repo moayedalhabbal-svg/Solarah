@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { CONTACT_EMAIL, SOCIAL_LINKS } from '../config/site'
+import { CONTACT_EMAIL, SOCIAL_COMING_SOON, SOCIAL_LINKS } from '../config/site'
 import styles from './Footer.module.css'
 
 const TOOL = [['/calculator', 'nav.calculator'], ['/sun-path', 'nav.sunPath'], ['/methodology', 'nav.methodology'], ['/engineers', 'nav.engineers'], ['/products', 'nav.products']]
@@ -8,6 +8,7 @@ const ABOUT = [['/updates', 'footer.updates'], ['/privacy', 'footer.privacy'], [
 
 export default function Footer() {
   const { t } = useTranslation()
+  const soon = [!CONTACT_EMAIL && t('footer.email'), ...SOCIAL_COMING_SOON.filter(name => !SOCIAL_LINKS.some(s => s.label === name))].filter(Boolean)
   const links = list => list.map(([path, name]) => <li key={path}><Link to={path}>{t(name)}</Link></li>)
   return (
     <footer className={styles.footer}>
@@ -25,6 +26,12 @@ export default function Footer() {
             {SOCIAL_LINKS.map(s => <li key={s.label}><a href={s.url} target="_blank" rel="noopener noreferrer">{s.label}</a></li>)}
           </ul>
         </nav>
+        {soon.length > 0 && (
+          <div>
+            <h2>{t('footer.follow')}</h2>
+            <ul>{soon.map(name => <li key={name} className={styles.soon}>{t('footer.soon', { name })}</li>)}</ul>
+          </div>
+        )}
       </div>
       <p className={styles.rights}>{t('footer.rights', { year: new Date().getFullYear() })}</p>
     </footer>
