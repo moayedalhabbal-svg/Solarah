@@ -31,7 +31,7 @@ export function sanitizePdfText(value) {
     .replace(/[•·]/g, '-')
     .normalize('NFKD')
     .replace(/\p{M}/gu, '')
-    .replace(/[^\x00-\x7F]+/g, '[non-English text omitted]')
+    .replace(/[^\p{ASCII}]+/gu, '[non-English text omitted]')
 }
 
 function enableEnglishOnlyPdfText(doc) {

@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formatPayback } from '../lib/calculator'
-import { buildSafeDesignSummary, getAiDesignFacts, hasOnlyDesignNumbers } from '../lib/aiDesignContext'
+import { buildSafeDesignSummary, hasOnlyDesignNumbers } from '../lib/aiDesignContext'
 import styles from './Sunora.module.css'
 
 export default function Sunora() {
@@ -97,7 +97,7 @@ Your job: answer user questions about solar energy, how Solarah works, help them
             const j = JSON.parse(d)
             const textDelta = j.candidates?.[0]?.content?.parts?.[0]?.text
             if (textDelta) full += textDelta
-          } catch { }
+          } catch { /* incomplete stream line */ }
         }
       }
       const reply = designFacts

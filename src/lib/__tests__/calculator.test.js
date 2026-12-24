@@ -324,7 +324,7 @@ describe('computeDesign reference estimates', () => {
   })
 
   it('derives CO2 expectations from generation and the explicitly unverified factor', () => {
-    for (const [caseId, input] of Object.entries(CASES)) {
+    for (const input of Object.values(CASES)) {
       const design = computeDesign(input)
       const expectedTonnes = Math.round(
         (design.systemKW

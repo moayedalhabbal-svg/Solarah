@@ -86,7 +86,7 @@ function MonthlyChart({ annualKWh, lat }) {
     const idx = Math.floor(x / (chartW / 12))
     if (idx >= 0 && idx < 12) setHover(idx)
     else setHover(null)
-  }, [chartW])
+  }, [chartW, pad.l])
 
   return (
     <div className="syc-card">
@@ -181,7 +181,7 @@ function DegradationChart({ annualProjection, lifetimeSavings, payback }) {
     const idx = Math.round((x / chartW) * 24)
     if (idx >= 0 && idx < 25) setHover(idx)
     else setHover(null)
-  }, [chartW])
+  }, [chartW, pad.l])
 
   return (
     <div className="syc-card">
@@ -399,7 +399,7 @@ function DailyProfileChart({ lat: latProp }) {
     const h = 5 + (x / chartW) * 16
     if (h >= 5 && h <= 21) setHover(Math.round(h * 2) / 2)
     else setHover(null)
-  }, [chartW])
+  }, [chartW, pad.l])
 
   return (
     <div className="syc-card">

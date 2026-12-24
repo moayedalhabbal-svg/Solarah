@@ -1,6 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
-import jsPDF from 'jspdf';
-import { useTranslation } from 'react-i18next';
+import { useState } from 'react';
 import { computeDesignForConsumer } from '../lib/designConsumers'
 
 // ── Stage definitions ─────────────────────────────────────────────────────────
@@ -209,7 +207,7 @@ function SVGPlaceholder({ title }) {
 
 // ── Main Component ────────────────────────────────────────────────────────────
 
-export default function SystemAssembly({ specs, state, sector, systemType, products }) {
+export default function SystemAssembly({ specs, state, systemType }) {
   const [modalImg, setModalImg] = useState(null);
   const design = state ? computeDesignForConsumer('system-assembly', state) : specs
 

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CheckCircle2, Circle, AlertTriangle, DollarSign, User, ShieldAlert, ChevronDown, ChevronUp } from 'lucide-react';
+import { CheckCircle2, Circle, DollarSign, User, ShieldAlert, ChevronDown, ChevronUp } from 'lucide-react';
 import { computeDesignForConsumer } from '../lib/designConsumers'
 
 const ROLES = {
@@ -117,7 +117,7 @@ function TimelineItem({ item, isActive }) {
   );
 }
 
-export default function InstallationSteps({ specs, state, sector, systemType }) {
+export default function InstallationSteps({ specs, state, systemType }) {
   const design = state ? computeDesignForConsumer('installation-steps', state) : specs
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>

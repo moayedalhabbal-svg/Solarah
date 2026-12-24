@@ -172,7 +172,7 @@ Use ONLY the computed design values above for every numeric claim; do not invent
             if (textDelta) {
               full += textDelta
             }
-          } catch { }
+          } catch { /* incomplete stream line */ }
         }
       }
       if (full.trim() && hasOnlyDesignNumbers(full, designFacts)) {

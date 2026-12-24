@@ -14,7 +14,7 @@ import Dashboard from './pages/Dashboard'
 import SunPath from './pages/SunPath'
 import SystemDesign from './pages/SystemDesign'
 import Admin from './pages/Admin'
-import { supabase, signOut, getUserProfile } from './lib/supabase'
+import { supabase, signOut } from './lib/supabase'
 
 // ── Auth guard: requires login, redirects to /login if not ────────────
 function RequireAuth({ user, children }) {
@@ -80,7 +80,6 @@ function SaveBanner({ user }) {
 
 export default function App() {
   const [user, setUser] = useState(null)
-  const [profile, setProfile] = useState(null)
   const [authLoading, setAuthLoading] = useState(true)
   const location = useLocation()
 
@@ -88,20 +87,12 @@ export default function App() {
     // Check existing session
     supabase.auth.getUser().then(({ data }) => {
       setUser(data?.user || null)
-      if (data?.user) {
-        getUserProfile(data.user.id).then(({ data: p }) => setProfile(p))
-      }
       setAuthLoading(false)
     })
     // Listen for auth state changes
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       const u = session?.user || null
       setUser(u)
-      if (u) {
-        getUserProfile(u.id).then(({ data: p }) => setProfile(p))
-      } else {
-        setProfile(null)
-      }
       setAuthLoading(false)
     })
     return () => listener?.subscription?.unsubscribe()
@@ -110,7 +101,6 @@ export default function App() {
   const handleSignOut = async () => {
     await signOut()
     setUser(null)
-    setProfile(null)
   }
 
   // Show loading spinner while checking session — prevents flash of unauthenticated content

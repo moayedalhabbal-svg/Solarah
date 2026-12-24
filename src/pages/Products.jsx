@@ -36,7 +36,7 @@ const BADGE_COLORS = {
 }
 
 export default function Products({ user }) {
-  const handleBuy = (product, categoryId) => {
+  const handleBuy = (product) => {
     logAffiliateClick({
       userId: user?.id,
       productId: product.id,
@@ -85,7 +85,7 @@ export default function Products({ user }) {
                     <div className={styles.price}>{p.price}</div>
                     <div className={styles.commLabel}>Comm: {p.commission}</div>
                   </div>
-                  <button className={styles.buyBtn} onClick={() => handleBuy(p, cat.id)}>
+                  <button className={styles.buyBtn} onClick={() => handleBuy(p)}>
                     <i className="ti ti-external-link" aria-hidden="true" /> Buy from {p.supplier} ↗
                   </button>
                   </div>

@@ -67,7 +67,6 @@ export const INDUSTRIAL_TYPES = [
 ]
 
 // ── Constants ─────────────────────────────────────────────────────────────────
-const COST_PER_KW = { economy: 900, medium: 1200, premium: 1600 }
 const PANEL_W = 400
 const PANEL_ROOF_AREA_M2 = { pitched: 2, flat: 3.5 }
 const DERATE = 0.80
@@ -540,7 +539,6 @@ function getBatteryCapacity(dailyKWh, panels, systemKW, sun, derate, isGridTied)
 
 export function optimizeArray(state) {
   const lat = parseFloat(state.latitude) || 30
-  const lon = parseFloat(state.longitude) || 31
   const region = state.region || 'North Africa / Middle East'
 
   // Optimal tilt angle (Lorenzo 1994)
