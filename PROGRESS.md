@@ -7,7 +7,7 @@ The full brief is `SOLARAH_MASTER_PROMPT.md`, kept on disk but not committed bec
 Never push to `main`, merge, run SQL on the live database, or deploy. Push only `revision/v3`, at the end of a stage.
 
 ## Status
-**Stages 0 and 1 complete. Current stage: 2 (real data)**
+**Stages 0 to 2 complete. Current stage: 3 (rebuild the engine)**
 
 ### Done
 - Uncommitted work saved on local branch `backup/before-v3` (not pushed).
@@ -27,8 +27,14 @@ Stage 1
 - `supabase/migrations/20261224000000_design_reviews.sql` prepared and tested on an in-memory Postgres (17 checks). **Not run on the live database**, so the review forms will show an honest error until Mouayad runs it.
 - Site address, contact and social links live in `src/config/site.js`.
 
+Stage 2 (`src/data/`, tested in `src/data/__tests__`)
+- `sources.js`: every source once, with URL, year and access date. Records point to it by id.
+- Solar: NASA POWER typical year (12 real months picked from 2005 to 2024). 50 cities bundled in `public/data/cities`, live lookup for any other point, nearest city as fallback. Rebuild with `node scripts/build-cities.mjs`.
+- Tariffs with real bracket rules, export rules, exchange rates, costs, grid emissions, 4 modules, 11 inverters, 5 batteries, load shapes. `src/engine/bill.js` turns them into bills and reproduces the 12 bills in the Egyptian regulator's statement.
+- `docs/validation/pvwatts-reference.json`: PVWatts yields saved before any engine code existed, for Stage 4.
+
 ### Next
-- Stage 2: `src/data/` with solar resource, tariffs, currency, export rules, costs, emissions, equipment and load profiles.
+- Stage 3: `src/engine/` modules, then connect the screens, PDF and AI to the new result. The new data is not used by any screen yet. `src/engine/sun.js` is written.
 
 ## Decisions
 - The master prompt stays out of git: the repo is public and the prompt describes live database weaknesses.
@@ -42,6 +48,16 @@ Stage 1
 - Product links are counted without a user id. The equipment page names makers only, until the datasheet library exists.
 - The calculator shows required sizes instead of invented model names until Stage 3 picks real models.
 - Invented engineers are hidden by the migration, not deleted, because old bookings may refer to them.
+
+- NASA POWER is used instead of PVGIS: PVGIS is offline until 4 January 2027 and does not allow calls from a web page. NASA allows both and needs no key.
+- Egyptian household rates use 0.98, 1.15, 1.73, 2.14, 2.41 and 2.74 EGP, not the newspaper set in the brief (0.87, 1.06, 1.74, 2.18, 2.35, 2.89). Only the first set reproduces the bills printed by the regulator. Crossing 200, 650 or 1,000 kWh reprices every unit.
+- No verified tariff: Australia, India, Kenya, UAE industry, Morocco and Canada and South Africa industry. The user types a price. Kenya's only document found is a proposal, not an approved tariff.
+- Costs are whole-system price ranges. No current source for a split by component was found, so none is shown. Real quotes go in `src/data/installerQuotes.js` and replace the ranges once there are three.
+- Factories have no default consumption, because no source supports one. The user gives a bill or meter data.
+
+## Data to check again
+- Saudi rates change on 1 January 2027 (already in the data). UK cap changes every three months. Exchange rates are from 24 December 2026.
+- German feed-in after 31 December 2026, Dutch payment from 2027, Jordanian export price: not confirmed, so counted as zero.
 
 ## Open questions for Mouayad
 - Which contact email address do you control for the site?
