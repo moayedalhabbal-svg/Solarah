@@ -12,8 +12,13 @@
   --text-3: #94A4BA;
   --line: rgb(255 255 255 / 12%);
   --line-strong: rgb(255 255 255 / 26%);
-  /* Amber marks the main action and the current choice, nothing else. */
+  /* Glass cards on navy or on a photo. */
+  --glass: rgb(255 255 255 / 5%);
+  --glass-2: rgb(255 255 255 / 9%);
+  /* Amber is sunlight: the main action, the current choice and the headline. */
   --amber: #F5A623;
+  --amber-soft: rgb(245 166 35 / 13%);
+  --amber-line: rgb(245 166 35 / 38%);
   --amber-hover: #FFC043;
   --on-amber: #0B1F3A;
   --good: #5FD08F;
@@ -34,7 +39,8 @@
   --type-5: 18px;
   --type-6: 23px;
   --type-7: 26px;
-  --type-title: clamp(26px, 4vw, 34px);
+  --type-title: clamp(30px, 4.6vw, 44px);
+  --font-display: 'Fraunces Variable', Georgia, serif;
 
   --space-1: 4px;
   --space-2: 8px;
@@ -44,9 +50,9 @@
   --space-6: 40px;
   --space-7: 64px;
 
-  --radius: 12px;
-  --radius-sm: 8px;
-  --page: 1040px;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --page: 1100px;
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -58,7 +64,13 @@ body {
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
 }
+[dir='rtl'] { --font-display: 'Cairo Variable', 'Inter Variable', system-ui, sans-serif; }
 [dir='rtl'] body { font-family: 'Cairo Variable', 'Inter Variable', system-ui, sans-serif; }
+
+h1, h2 { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.015em; }
+[dir='rtl'] :is(h1, h2) { letter-spacing: 0; font-weight: 700; }
+h1 em, h2 em { color: var(--amber); font-style: italic; }
+[dir='rtl'] :is(h1, h2) em { font-style: normal; }
 
 a { color: inherit; text-decoration: none; }
 button { font-family: inherit; cursor: pointer; }
@@ -80,12 +92,21 @@ select:not([multiple]):not([size]) {
 .btn-primary, .btn-secondary {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 20px;
   font-size: var(--type-3); font-weight: 600; border-radius: var(--radius-sm); border: 1px solid transparent; cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, transform 0.2s;
 }
+:is(.btn-primary, .btn-secondary):not(:disabled):hover { transform: translateY(-2px); }
 .btn-primary { background: var(--amber); color: var(--on-amber); }
 .btn-primary:hover { background: var(--amber-hover); }
-.btn-secondary { background: transparent; color: var(--text-1); border-color: var(--line-strong); }
+/* A see-through button that also works on top of a photo. */
+.btn-secondary { background: var(--glass-2); backdrop-filter: blur(10px); color: var(--text-1); border-color: var(--line-strong); }
 .btn-secondary:hover { border-color: var(--text-3); }
 .btn-primary:disabled, .btn-secondary:disabled { opacity: 0.7; cursor: default; }
+
+/* Small amber label that says what a photo or a card is about. */
+.pill {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; font-size: var(--type-1); font-weight: 600; line-height: 1.5;
+  color: #FFC763; background: rgb(11 31 58 / 55%); border: 1px solid var(--amber-line); border-radius: 100px;
+}
 
 /* Only arrows that mean "back" or "forward" turn around in Arabic. */
 [dir='rtl'] .flip { transform: scaleX(-1); }
@@ -95,8 +116,8 @@ select:not([multiple]):not([size]) {
 @keyframes page-spin { to { transform: rotate(360deg); } }
 
 @media (prefers-reduced-motion: reduce) {
-  *, ::before, ::after { transition: none !important; scroll-behavior: auto !important; }
-  .page-spinner span { animation-duration: 3s; }
+  *, ::before, ::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  .page-spinner span { animation: page-spin 3s linear infinite !important; }
 }
 @media print {
   /* A dark scheme would paint the paper margins black. */
