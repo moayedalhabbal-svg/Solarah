@@ -27,7 +27,7 @@ export function Field({ label, hint, problem, optional, as: Tag = 'input', child
 
 export const NumberField = props => <Field type="text" inputMode="decimal" autoComplete="off" dir="ltr" {...props} />
 
-/** Radio buttons drawn as tiles. options: [{ value, label, hint }] */
+/** Radio buttons drawn as tiles. options: [{ value, label, hint, icon }]. With icons the tiles are pictures. */
 export function Choice({ label, options, value, onChange, hint, problem }) {
   const id = useId()
   return (
@@ -35,8 +35,9 @@ export function Choice({ label, options, value, onChange, hint, problem }) {
       <legend className={styles.label}>{label}</legend>
       <div className={styles.tiles}>
         {options.map(option => (
-          <label key={option.value} className={styles.tile}>
+          <label key={option.value} className={styles.tile} data-picture={Boolean(option.icon) || undefined}>
             <input type="radio" name={id} value={option.value} checked={value === option.value} onChange={() => onChange(option.value)} />
+            {option.icon && <span className={styles.tileIcon}><option.icon size={26} strokeWidth={1.7} aria-hidden="true" /></span>}
             <span className={styles.tileText}>
               <span className={styles.tileLabel}>{option.label}</span>
               {option.hint && <span className={styles.tileHint}>{option.hint}</span>}

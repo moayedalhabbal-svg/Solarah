@@ -1,0 +1,6 @@
+.tabs { position: sticky; top: 65px; z-index: 20; display: flex; gap: 6px; margin: 36px -20px 0; padding: 10px 20px; overflow-x: auto; background: rgb(11 31 58 / 94%); backdrop-filter: blur(10px); border-block: 1px solid var(--line); scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; min-height: 44px; padding: 8px 16px; font-size: var(--type-3); font-weight: 600; color: var(--text-2); background: none; border: 1px solid transparent; border-radius: 100px; transition: background 0.2s, color 0.2s; }
+.tab:hover { color: var(--text-1); background: var(--glass); }
+.tab[aria-selected='true'] { color: var(--on-amber); background: var(--amber); }
+.tab:focus-visible { outline-offset: -2px; outline-color: var(--text-1); }

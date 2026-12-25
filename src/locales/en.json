@@ -3,8 +3,8 @@
     "home": "Home",
     "calculator": "Calculator",
     "sunPath": "Sun Path",
-    "engineers": "Design review",
-    "products": "Equipment",
+    "engineers": "Engineers",
+    "products": "Marketplace",
     "dashboard": "Dashboard",
     "signIn": "Sign in",
     "signOut": "Sign out",
@@ -12,7 +12,8 @@
     "admin": "Admin",
     "menu": "Main menu",
     "openMenu": "Open menu",
-    "closeMenu": "Close menu"
+    "closeMenu": "Close menu",
+    "start": "Get free report"
   },
   "appError": {
     "title": "Something went wrong",
@@ -20,61 +21,71 @@
     "reload": "Reload page"
   },
   "landing": {
-    "title": "Know whether solar pays before you buy it",
-    "intro": "Solarah sizes a solar system from your bill or your appliances, then simulates every hour of a typical year. You see the price, the savings, the wiring, and the source behind each number.",
+    "badge": "Renewable energy, simplified",
+    "title": "Your solar system,<br/><em>designed for you.</em>",
+    "intro": "Enter your energy use and your location, and Solarah designs the right solar system for your home or business. No complicated software. No guesswork. Anywhere in the world.",
     "start": "Design my system",
-    "method": "How it calculates",
-    "free": "Free. No account needed.",
-    "exampleTitle": "Example: a home in Cairo that pays {{bill}} a month",
-    "exampleOpen": "Open this example in full",
-    "exampleNote": "Calculated by the same engine you will use, version {{version}}, with prices and exchange rates of {{date}}.",
-    "getTitle": "What you get",
-    "get": [
-      "Several sizes compared, with and without a battery, including the case where solar does not pay.",
-      "A real panel, inverter and battery from their datasheets, with the string layout, cables and breakers.",
-      "A single-line diagram, a roof plan and a parts list you can download.",
-      "A report to print or save as a PDF, in English or Arabic."
-    ],
-    "checkTitle": "How close the numbers are",
-    "checkIntro": "Each part was compared with an established tool or an official document. These are the largest differences found.",
-    "checkHead": [
-      "Part",
-      "Compared with",
-      "Largest difference"
-    ],
+    "engineers": "Meet the engineers",
+    "method": "See the method",
+    "stats": {
+      "steps": "4 steps",
+      "stepsIs": "From your bill to a design",
+      "online": "100% online",
+      "onlineIs": "Start without a site visit",
+      "free": "Free",
+      "freeIs": "Your full report, no account needed",
+      "global": "Global",
+      "globalIs": "Works for any country"
+    },
+    "howTitle": "From question to system<br/>in four steps",
+    "howText": "Solarah guides you through a few easy questions, then designs a complete solar system for you.",
+    "how": {
+      "needs": "Tell us your needs",
+      "needsText": "Choose home, office or factory. Enter your bill, or tap the appliances you have.",
+      "size": "We size your system",
+      "sizeText": "Solarah works out the panels, the inverter and the battery from the sun at your place, hour by hour.",
+      "report": "Get your report",
+      "reportText": "See the price, the savings and how everything connects, then save it all as a PDF.",
+      "review": "Talk to an engineer",
+      "reviewText": "Send your design and ask for a review. Booking a call is a demo for now."
+    },
+    "dayTitle": "Drag the sun.<br/><em>Watch it work.</em>",
+    "dayText": "A real calculated June day for a home in Cairo. Move the slider and see where its power comes from.",
+    "dayNote": "Average of all June days, local standard time.",
+    "exampleTitle": "This home pays {{bill}} a month",
+    "exampleRange": "The payback could be {{low}} to {{high}}, depending on the price you are offered.",
+    "exampleOpen": "Open this design",
+    "quote": "From bill to blueprint in four easy steps.",
+    "getTitle": "Everything you need,<br/>nothing you don’t",
+    "getText": "Made for people who want solar without learning engineering software first.",
+    "get": {
+      "place": "Made for your place",
+      "placeText": "Uses NASA sun and temperature data for your exact location.",
+      "products": "Real products",
+      "productsText": "Your design uses real panels, inverters and batteries, with their datasheets.",
+      "savings": "Savings and payback",
+      "savingsText": "See what you save each year and when the system has paid for itself.",
+      "report": "PDF report",
+      "reportText": "One clean document for your family, your bank or your installer.",
+      "wiring": "How it all connects",
+      "wiringText": "Tap any part of your system to see its cable, its breaker and what it does.",
+      "language": "English and Arabic",
+      "languageText": "Everything on the site works in both languages."
+    },
+    "checkTitle": "Simple to use.<br/>Serious underneath.",
+    "checkText": "You see an easy picture. Behind it, Solarah simulates all 8,760 hours of a year, and we compared the results with trusted tools.",
     "check": {
-      "sun": "Position of the sun",
-      "sunWith": "NREL Solar Position Algorithm",
-      "sunIs": "{{degrees}}° and {{seconds}} seconds",
-      "yield": "Yearly energy, same weather",
-      "yieldWith": "pvlib, 10 cities",
-      "weather": "Yearly energy, their own weather",
-      "weatherWith": "NREL PVWatts, 8 cities",
-      "bill": "Egyptian electricity bill",
-      "billWith": "12 bills printed by the regulator",
+      "sun": "Largest difference in the sun’s position, against the NREL algorithm",
+      "degrees": "{{degrees}}°",
+      "yield": "Yearly energy in 10 cities, against pvlib with the same weather",
+      "bill": "Largest difference on 12 official Egyptian electricity bills",
       "billIs": "EGP 0.50"
     },
     "range": "{{low}} to {{high}}",
-    "checkNote": "The weather file changes the answer more than any formula, so every result shows a range. Nothing has been compared with a real installation yet, and Solarah is not certified.",
-    "checkMore": "Read the method and the full tables",
-    "fromTitle": "Where the numbers come from",
-    "from": {
-      "weather": "Sun and temperature",
-      "weatherIs": "NASA POWER, hourly, 2005 to 2024",
-      "tariff": "Electricity prices",
-      "tariffIs": "Published rates for homes in {{count}} countries. Elsewhere you type your price.",
-      "gear": "Equipment",
-      "gearIs": "Manufacturer datasheets",
-      "cost": "System prices",
-      "costIs": "Published price ranges, not quotes. The weakest input: replace them with offers from local installers."
-    },
-    "limitTitle": "What it cannot do",
-    "limits": [
-      "It has not seen your roof. Strength, wind, fire rules and shade need a site visit.",
-      "It is a first design to discuss, not one to build from. A qualified person must check and install it.",
-      "It does not sell anything or recommend an installer."
-    ],
-    "updates": "Get an email about major changes"
+    "checkNote": "Your design is a first estimate, not a certified one. A qualified engineer must check it before anyone builds it.",
+    "lastTitle": "Ready to<br/><em>go solar smarter?</em>",
+    "lastText": "Design your system now, or leave your email and we will tell you about big changes.",
+    "updates": "Keep me updated"
   },
   "footer": {
     "tagline": "A free tool for estimating a solar system, its cost and its payback.",
@@ -108,8 +119,8 @@
     "noNumbers": "My answer had numbers that I could not check, so I left it out. For figures, please use the calculator. I can also explain how things work without numbers."
   },
   "products": {
-    "title": "Equipment in the calculator",
-    "sub": "The calculator checks each design against these real products. The values come from the manufacturers’ datasheets, read on {{date}}.",
+    "title": "The real equipment behind your design",
+    "sub": "Your design is made with these real products. The values come from the manufacturers’ datasheets, read on {{date}}.",
     "transparency": "Solarah has no sales or commission agreement with any company on this page.",
     "panels": "Solar panels",
     "inverters": "Inverters",
@@ -158,14 +169,12 @@
     "title": "Ask for a design review",
     "intro": "A calculator cannot see your roof, your switchboard or your local rules. Send your design and question, and we will try to find a qualified person to look at it.",
     "nobodyYet": "There are no listed reviewers yet. Your request is stored, but we cannot promise a reply or a date.",
-    "coversTitle": "What a review covers",
     "covers": [
       "Whether the system size fits your electricity use and roof",
       "Whether the panel strings, inverter and battery suit each other",
       "Whether the cost, savings and payback look realistic for your country",
       "What to ask an installer before you sign"
     ],
-    "notTitle": "What it is not",
     "notText": "It is not a site survey, a structural check, a permit or a signed engineering design. Those need a licensed professional in your country.",
     "peopleTitle": "Reviewers",
     "licensedBy": "Licence: {{body}}",
@@ -188,7 +197,9 @@
     "savedTitle": "Your request is saved",
     "savedText": "If a reviewer is available, they will write to your email address. No appointment has been made.",
     "reference": "Reference: {{reference}}",
-    "notSaved": "Your form was not saved because of a problem on our side. Nothing was sent. Please try again later."
+    "notSaved": "Your form was not saved because of a problem on our side. Nothing was sent. Please try again later.",
+    "pageTitle": "Meet the engineers",
+    "pageText": "Talk through your design with someone who knows solar. This page shows how it will work: the profiles and the calendar are a demo until real engineers join."
   },
   "apply": {
     "intro": "For qualified solar or electrical engineers. We check each application and list a person only with their agreement.",
@@ -207,7 +218,7 @@
     "text": "This address does not exist on Solarah. The link may be old or mistyped."
   },
   "legal": {
-    "updated": "Last updated: 24 December 2026",
+    "updated": "Last updated: 25 December 2026",
     "draft": "Draft. This text describes what the app does today, but a lawyer has not reviewed it.",
     "contactTitle": "Contact",
     "noContact": "Our contact email is coming soon.",
@@ -229,7 +240,7 @@
         },
         {
           "title": "What stays in your browser",
-          "text": "Your language choice, your sign-in session and your calculator answers. The answers leave your browser only when you save them, share a link or attach them to a review request. We do not use advertising cookies or analytics."
+          "text": "Your language choice, your sign-in session and your calculator answers. The answers leave your browser only when you save them, share a link or attach them to a review request. We do not use advertising cookies or analytics. What you try in the demo marketplace and the demo calendar. It is never sent to us."
         },
         {
           "title": "Artificial intelligence",
@@ -242,7 +253,8 @@
             "Vercel: hosting.",
             "Google: Gemini, and sign-in with Google.",
             "NASA POWER: the coordinates of your site, rounded to about 1 km, when you choose a point away from the cities in our list. They are used to fetch the weather.",
-            "Resend: sending email."
+            "Resend: sending email.",
+            "Unsplash: the photos on this site come from its server, which sees your internet address when they load."
           ]
         },
         {
@@ -313,13 +325,8 @@
   },
   "form": {
     "title": "Design a solar system",
-    "intro": "Four short steps. Your answers stay in this browser until you share or save them.",
-    "modeLabel": "How much detail do you want?",
     "modeSimple": "Simple",
     "modeExpert": "Expert",
-    "modeSimpleHint": "Only the questions that matter most.",
-    "modeExpertHint": "Also cables, equipment, prices and discount rate.",
-    "stepOf": "Step {{step}} of {{total}}",
     "steps": {
       "place": "Place",
       "use": "Electricity use",
@@ -376,13 +383,21 @@
       "ac": "Air conditioner",
       "fridge": "Fridge",
       "wm": "Washing machine",
-      "tv": "TV",
+      "tv": "TV or screen",
       "lights": "Lights",
       "water": "Water heater",
-      "pc": "Computer and internet",
-      "pump": "Water pump"
+      "pc": "Computer",
+      "pump": "Water pump",
+      "fan": "Fan",
+      "dish": "Dishwasher",
+      "oven": "Electric oven",
+      "micro": "Microwave",
+      "coffee": "Coffee machine",
+      "printer": "Printer",
+      "server": "Server",
+      "ev": "Car charger"
     },
-    "appliancesHint": "Tick what you use, then correct the numbers. Watts are average power while running.",
+    "appliancesHint": "Tap everything you use, then set how many and how long.",
     "coolingHint": "Air conditioning is counted only on days that average above 22 °C.",
     "quantity": "Number",
     "watts": "Watts",
@@ -413,7 +428,8 @@
     "connection": "Is there a grid connection?",
     "connections": {
       "grid": "Yes",
-      "offGrid": "No, or I want to leave it"
+      "offGrid": "No, or I want to leave it",
+      "offGridShort": "Off-grid"
     },
     "connectionHint": "Without a grid the system must cover every hour of the year.",
     "roofType": "Where will the panels go?",
@@ -494,7 +510,39 @@
     "discountRate": "Discount rate, after inflation (%)",
     "discountHint": "Empty means 7%. Use your loan rate minus inflation.",
     "escalation": "Yearly electricity price rise above inflation (%)",
-    "escalationHint": "Empty means 0%, the cautious choice."
+    "escalationHint": "Empty means 0%, the cautious choice.",
+    "modeTitle": "How would you like to design your system?",
+    "modeIntro": "Choose your level. Both use the same calculation.",
+    "modeNote": "You can switch at any time.",
+    "modes": {
+      "simple": "I’m new to solar",
+      "simpleText": "I just want to know if solar makes sense for me and how much I would save. Keep it simple.",
+      "simpleGo": "Easy mode",
+      "expert": "I know solar",
+      "expertText": "I understand kWp, inverters and strings. Give me full technical control.",
+      "expertGo": "Full engineering mode"
+    },
+    "changeMode": "Change",
+    "stepTitles": {
+      "place": "Tell us about the place",
+      "use": "How much power do you use?",
+      "roof": "Let’s look at your space",
+      "goal": "Choose your goal"
+    },
+    "sectorHints": {
+      "residential": "House or apartment",
+      "commercial": "Office, shop, hotel",
+      "industrial": "Factory or warehouse"
+    },
+    "whatHome": "What do you have at home?",
+    "whatWork": "What do you have at work?",
+    "more": "One more",
+    "less": "One less",
+    "usesAbout": "That is about",
+    "usesWhen": "on a day when all of it runs.",
+    "sevenDays": "Counted on all seven days. If you close at the weekend, choose fewer hours.",
+    "perDay": "{{kwh}} a day",
+    "preview": "Your system so far"
   },
   "errors": {
     "locationMissing": "Choose a city or enter valid coordinates.",
@@ -657,7 +705,9 @@
       "pass": "Pass",
       "warn": "Look at this",
       "fail": "Problem",
-      "intro": "Calculated from datasheet limits. They do not replace an engineer's check."
+      "intro": "Calculated from datasheet limits. They do not replace an engineer's check.",
+      "passed_one": "{{count}} check passed",
+      "passed_other": "{{count}} checks passed"
     },
     "assumptions": {
       "title": "What this is based on",
@@ -805,6 +855,15 @@
       "gridTied": "The best option we found is {{panels}} ({{kwp}}) with {{inverter}} of grid-tied inverter power and no battery.",
       "hybrid": "The best option we found is {{panels}} ({{kwp}}) with {{inverter}} of hybrid inverter power and a {{battery}} battery.",
       "offGrid": "The best option we found is {{panels}} ({{kwp}}) with {{inverter}} of off-grid inverter power and a {{battery}} battery."
+    },
+    "averageDay": "Average day in {{month}}",
+    "tabs": {
+      "options": "Options",
+      "connect": "How it connects",
+      "energy": "Energy",
+      "money": "Money",
+      "install": "Installation",
+      "checks": "Checks and sources"
     }
   },
   "checks": {
@@ -980,7 +1039,7 @@
   },
   "dash": {
     "title": "Your saved designs",
-    "hello": "Signed in as {{name}}",
+    "hello": "Hello, {{name}}",
     "new": "New design",
     "loading": "Loading your designs…",
     "failed": "Your designs could not be loaded",
@@ -998,12 +1057,11 @@
     "saving": "Saving a year",
     "payback": "Payback",
     "note": "Numbers are as they were on the day you saved. Opening a design calculates it again.",
-    "design": "Design",
-    "again": "Open again"
+    "intro": "Your designs, calls and products in one place."
   },
   "sunPath": {
-    "title": "Path of the sun",
-    "intro": "Where the sun is in the sky at any place, on any date from 1900 to 2100. It helps you judge which way panels should face and what could shade them.",
+    "title": "Follow the sun",
+    "intro": "See where the sun is at any place, on any date. It shows which way your panels should face and what could shade them.",
     "date": "Date",
     "zone": "Time zone",
     "zoneHint": "We do not know the legal time at this place, so this is estimated from its longitude. Choose the right zone if it is wrong.",
@@ -1048,7 +1106,11 @@
     "seconds_one": "{{value}} second",
     "seconds_other": "{{value}} seconds",
     "limits": "Sunrise and sunset are for a flat horizon at sea level with an average atmosphere. Hills, buildings and weather are not included, and can change them by several minutes.",
-    "clockFixed": "Times are in {{zone}}, without daylight saving."
+    "clockFixed": "Times are in {{zone}}, without daylight saving.",
+    "view": "The sky seen from the ground, facing the midday sun",
+    "drag": "Move the sun through the day",
+    "dragHint": "Drag to move the sun along its real track for this date. The number on the end is its height above the horizon.",
+    "exact": "Exact sky map and hourly heights"
   },
   "auth": {
     "title": {
@@ -1171,11 +1233,21 @@
       "unplug": "Only then release the DC plugs.",
       "prove": "Prove that the inverter inputs and the AC terminals are dead, with a meter rated for at least 1,000 V DC.",
       "after": "The unplugged ends that come from the panels are still live.",
-      "manual": "Another inverter may need other steps or a longer wait. Follow the manual of the one you install."
+      "manual": "Another inverter may need other steps or a longer wait. Follow the manual of the one you install.",
+      "how": "How an installer makes it safe to work on"
+    },
+    "short": {
+      "survey": "Measure and confirm",
+      "quotes": "Ask at least three installers",
+      "permission": "Papers before work starts",
+      "install": "The work on site",
+      "test": "Prove that it is safe",
+      "connection": "Switch on with the grid",
+      "upkeep": "Keep it working well"
     }
   },
   "app": {
-    "title": "Solarah: solar system estimator with its sources",
+    "title": "Solarah: your solar system, designed for you",
     "loading": "Loading",
     "skip": "Skip to content",
     "deniedTitle": "This page is for administrators",
@@ -1335,23 +1407,22 @@
   },
   "demo": {
     "badge": "Demo",
-    "engineersTitle": "How reviewer profiles will look",
-    "engineersNote": "These are invented examples, not real people. They cannot be contacted, and nobody has been checked or listed yet.",
-    "productsTitle": "How the marketplace will look",
-    "productsNote": "These are invented products with invented prices. Nothing here is for sale, and the calculator does not use them. The real equipment it uses is listed above.",
-    "price": "Example price: {{price}}",
-    "notForSale": "Not for sale",
+    "engineersNote": "These six people are invented. Try the calendar to see how booking will feel. Nothing is sent and nobody will call.",
+    "productsNote": "These brands, products and prices are invented to show how the marketplace will look. Nothing is for sale yet, and your design never uses them.",
     "roles": {
       "designer": "Solar design engineer",
       "electrical": "Electrical engineer",
       "storage": "Battery storage engineer",
-      "industrial": "Industrial solar engineer"
+      "industrial": "Industrial solar engineer",
+      "installer": "Installation engineer"
     },
     "places": {
       "cairo": "Cairo, Egypt",
       "dubai": "Dubai, UAE",
       "berlin": "Berlin, Germany",
-      "mumbai": "Mumbai, India"
+      "mumbai": "Mumbai, India",
+      "accra": "Accra, Ghana",
+      "madrid": "Madrid, Spain"
     },
     "skills": {
       "homes": "Homes",
@@ -1366,14 +1437,94 @@
       "en": "English",
       "fr": "French",
       "de": "German",
-      "hi": "Hindi"
+      "hi": "Hindi",
+      "es": "Spanish"
     },
     "kinds": {
       "panel": "Solar panel",
       "inverter": "Inverter",
       "battery": "Battery",
-      "mount": "Roof mounting kit",
+      "mount": "Mounting kit",
       "charger": "EV charger"
+    },
+    "marketTitle": "Solar marketplace",
+    "marketText": "Panels, inverters, batteries and more in one place. This is a demo shop until real suppliers join. The real equipment behind your design is listed further down.",
+    "book": "Book a call",
+    "bookWith": "Book a call with {{name}}",
+    "bookNote": "Pick a day and a time to see how it works.",
+    "pickDay": "Day",
+    "pickTime": "Time",
+    "tryBooking": "Try the booking",
+    "close": "Close",
+    "callWith": "Call with {{name}}",
+    "bookedNote": "This is a demo booking, kept only in this browser. Nobody was contacted.",
+    "remove": "Remove",
+    "joinTitle": "Your profile here",
+    "joinText": "Are you a solar engineer? Apply to review designs.",
+    "filter": "Category",
+    "all": "Everything",
+    "onList_one": "{{value}} on your list",
+    "onList_other": "{{value}} on your list",
+    "examplePrice": "example price",
+    "add": "Add to my list",
+    "added": "On my list",
+    "categories": {
+      "panel": "Solar panels",
+      "inverter": "Inverters",
+      "battery": "Batteries",
+      "mount": "Mounting",
+      "charger": "Car chargers"
+    },
+    "calls": "Your calls",
+    "noCalls": "No calls yet.",
+    "goEngineers": "Meet the engineers",
+    "myList": "Your product list",
+    "noList": "Your list is empty.",
+    "goMarket": "Open the marketplace"
+  },
+  "scene": {
+    "label": "Picture of a solar system with a building, panels, inverter and grid",
+    "array": "Panels",
+    "inverter": "Inverter",
+    "battery": "Battery",
+    "meter": "Meter",
+    "grid": "Grid",
+    "play": "Play the day",
+    "pause": "Pause",
+    "time": "Time of day",
+    "kw": {
+      "sun": "From the sun",
+      "use": "Used now",
+      "battery": "From the battery",
+      "imported": "From the grid",
+      "exported": "Sent to the grid"
+    }
+  },
+  "connect": {
+    "title": "How it connects",
+    "intro": "Follow the power from the sun to your sockets. Tap a part of the picture, or walk through it step by step.",
+    "dc": "DC side, before the inverter",
+    "ac": "AC side, after the inverter",
+    "before": "Before",
+    "next": "Next part",
+    "warning": "This explains your design. It is not a wiring manual: only a qualified electrician may connect it.",
+    "what": {
+      "array": "The panels turn sunlight into direct current (DC). They are joined in rows called strings, so that their voltages add up.",
+      "fuse": "Protects each string if another string pushes current back into it.",
+      "dcSpd": "Catches voltage spikes, for example from nearby lightning, before they reach the inverter.",
+      "dcIsolator": "A switch that separates the panels from the inverter, so that the inverter can be worked on.",
+      "inverter": "The heart of the system. It turns the panels’ direct current into the alternating current (AC) your building uses.",
+      "acIsolator": "A switch that separates the inverter from the building.",
+      "acProtection": "Switches off by itself when the current is too high or leaks to earth.",
+      "combiner": "Joins the output of several inverters into one cable.",
+      "board": "The board you already have. Solar power enters here and spreads to every room.",
+      "transformer": "Raises the voltage for a large site that is connected to the medium-voltage grid.",
+      "meter": "Counts what you take from the grid and what you send back.",
+      "grid": "Covers the hours without enough sun, and takes what you do not use.",
+      "loads": "Feeds everything in the building. There is no grid in this design.",
+      "battery": "Keeps some of the day’s sun for the evening or for a power cut.",
+      "batteryProtection": "Cuts the battery off if something goes wrong.",
+      "backup": "The circuits you chose to keep running in a power cut."
     }
   }
 }

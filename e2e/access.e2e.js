@@ -8,7 +8,7 @@ import { expect, signedIn, test } from './site.js'
 const english = JSON.parse(readFileSync(new URL('../src/locales/en.json', import.meta.url), 'utf8'))
 const cairo = placeFromCity(CITIES.find(c => c.id === 'cairo'))
 const ANSWERS = { ...DEFAULT_ANSWERS, place: cairo, country: 'EG', loadMethod: 'energy', kwh: '900', goal: 'backup', backupKw: '2', backupHours: '4', roofKnown: true, roofWidth: '12', roofDepth: '9' }
-const PAGES = ['/', '/calculator', '/system-design', '/report', '/sun-path', '/methodology', '/engineers', '/products', '/login', '/updates', '/privacy', '/no-such-page', '/dashboard']
+const PAGES = ['/', '/calculator', '/calculator?step=place', '/calculator?step=use', '/calculator?step=roof', '/calculator?step=goal', '/system-design#details', '/system-design#money', '/system-design#next', '/system-design#checks', '/system-design', '/report', '/sun-path', '/methodology', '/engineers', '/products', '/login', '/updates', '/privacy', '/no-such-page', '/dashboard']
 const ADMIN = ['', '/users', '/engineers', '/reports', '/reviews', '/waitlist', '/products', '/emails', '/health', '/settings'].map(p => `/admin${p}`)
 const SMALLEST_PX = 12
 

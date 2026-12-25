@@ -9,7 +9,7 @@ const FORMS = {
     await page.getByRole('checkbox').last().check()
   }, saved: t => t.review.savedTitle, failed: t => t.review.notSaved },
   apply: { path: '/engineers', table: '/engineer_applications', async complete(page, t) {
-    await page.getByRole('button', { name: t.review.tabApply }).click()
+    await page.getByRole('button', { name: t.review.tabApply, exact: true }).click()
     await fill(page, t.forms.name, 'Test Person')
     await fill(page, t.forms.email, USER.email)
     await fill(page, t.forms.country, 'Egypt')
@@ -26,7 +26,7 @@ for (const [name, form] of Object.entries(FORMS)) {
   test(`${name}: an empty form is not sent, a complete one is stored`, async ({ page, t, store }) => {
     const sent = () => store.calls.filter(c => c.method === 'POST' && c.pathname.endsWith(form.table))
     await page.goto(form.path)
-    if (name === 'apply') await page.getByRole('button', { name: t.review.tabApply }).click()
+    if (name === 'apply') await page.getByRole('button', { name: t.review.tabApply, exact: true }).click()
     await next(page)
     await expect(page.getByRole('alert')).toBeVisible()
     expect(sent()).toEqual([])

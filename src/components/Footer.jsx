@@ -3,7 +3,10 @@ import { useTranslation } from 'react-i18next'
 import { CONTACT_EMAIL, SOCIAL_COMING_SOON, SOCIAL_LINKS } from '../config/site'
 import styles from './Footer.module.css'
 
-const TOOL = [['/calculator', 'nav.calculator'], ['/sun-path', 'nav.sunPath'], ['/methodology', 'nav.methodology'], ['/engineers', 'nav.engineers'], ['/products', 'nav.products']]
+// Simple marks of our own, not the companies' logos.
+const SHORT = { LinkedIn: 'in', Instagram: 'ig', X: 'x', TikTok: 'tt' }
+
+const TOOL = [['/calculator', 'nav.calculator'], ['/sun-path', 'nav.sunPath'], ['/engineers', 'nav.engineers'], ['/products', 'nav.products'], ['/methodology', 'nav.methodology']]
 const ABOUT = [['/updates', 'footer.updates'], ['/privacy', 'footer.privacy'], ['/terms', 'footer.terms']]
 
 export default function Footer() {
@@ -29,7 +32,7 @@ export default function Footer() {
         {soon.length > 0 && (
           <div>
             <h2>{t('footer.follow')}</h2>
-            <ul>{soon.map(name => <li key={name} className={styles.soon}>{t('footer.soon', { name })}</li>)}</ul>
+            <ul>{soon.map(name => <li key={name} className={styles.soon}><span className={styles.chip} aria-hidden="true">{SHORT[name] ?? '@'}</span> {t('footer.soon', { name })}</li>)}</ul>
           </div>
         )}
       </div>

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import Photo from '../components/Photo.jsx'
 import { Field } from '../components/form/Fields.jsx'
 import { resetPassword, setPassword, signIn, signInWithGoogle, signUp } from '../lib/supabase'
 import styles from './Auth.module.css'
@@ -81,6 +82,8 @@ export default function Auth({ onAuth, recovering, onRecovered }) {
 
   if (sent) return (
     <main className={styles.wrap}>
+      <Photo name="roof" className={styles.photo} eager />
+      <div className={styles.shade} />
       <div className={styles.card} role="status">
         <h1 className={styles.title}>{t(`auth.${sent}Title`)}</h1>
         <p className={styles.sub}>{t(`auth.${sent}Text`)} <bdi className={styles.email}>{form.email.trim()}</bdi></p>
@@ -92,6 +95,8 @@ export default function Auth({ onAuth, recovering, onRecovered }) {
 
   return (
     <main className={styles.wrap}>
+      <Photo name="roof" className={styles.photo} eager />
+      <div className={styles.shade} />
       <div className={styles.card}>
         <h1 className={styles.title}>{t(`auth.title.${mode}`)}</h1>
         <p className={styles.sub}>{t(`auth.intro.${mode}`)}</p>

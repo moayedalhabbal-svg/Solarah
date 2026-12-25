@@ -1,4 +1,4 @@
-.header { position: sticky; top: 0; z-index: 100; background: var(--surface-0); border-bottom: 1px solid var(--line); }
+.header { position: sticky; top: 0; z-index: 100; background: rgb(11 31 58 / 92%); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
 .bar { max-width: var(--page); margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 20px; }
 .logo { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; padding: 6px 0; direction: ltr; }
 .logo span { color: var(--amber); }
@@ -9,11 +9,14 @@
   display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 6px 12px; font: inherit; font-size: 14px; font-weight: 500; white-space: nowrap;
   color: var(--text-2); background: none; border: 0; border-radius: var(--radius-sm); text-align: start;
 }
-.link:hover { color: var(--text-1); background: var(--surface-1); }
-.link[aria-current='page'] { color: var(--text-1); box-shadow: inset 0 -2px 0 var(--amber); border-radius: 0; }
+.link svg { flex-shrink: 0; }
+.link:hover { color: var(--text-1); background: var(--glass); }
+.link[aria-current='page'] { color: var(--text-1); background: var(--glass-2); }
+.link[aria-current='page'] svg { color: var(--amber); }
+.start { min-height: 40px; margin-inline-start: 8px; padding: 6px 16px; font-size: 14px; white-space: nowrap; }
 .toggle { display: none; }
 
-@media (max-width: 960px) {
+@media (max-width: 1080px) {
   .bar { flex-wrap: wrap; justify-content: space-between; }
   .toggle { display: grid; place-items: center; width: 44px; height: 44px; color: var(--text-1); background: none; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); }
   .menu { display: none; flex-basis: 100%; }
@@ -21,6 +24,5 @@
   .links, .account { display: grid; gap: 0; }
   .account { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 8px; }
   .link { min-height: 46px; font-size: 16px; }
-  .link[aria-current='page'] { box-shadow: inset 2px 0 0 var(--amber); }
-  :global([dir='rtl']) .link[aria-current='page'] { box-shadow: inset -2px 0 0 var(--amber); }
+  .start { min-height: 46px; margin: 8px 0 0; font-size: 16px; }
 }

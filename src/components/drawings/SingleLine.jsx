@@ -24,7 +24,8 @@ const SYMBOLS = {
   battery: <><path d="M0-20V-6M-14-6H14M-8 2H8M0 2V20" /></>,
 }
 
-function mainNodes(d, t, f) {
+/** Every part between the panels and the grid, in the order in which the power passes it. */
+export function mainNodes(d, t, f) {
   const { inverter, module, electrical: e } = d
   const strings = listStrings(d)
   const lengths = [...new Set(strings.map(s => s.panels))].sort((a, b) => a - b)
@@ -61,7 +62,8 @@ function mainNodes(d, t, f) {
   return nodes
 }
 
-function sideNodes(d, t, f) {
+/** The battery branch of the inverter. */
+export function sideNodes(d, t, f) {
   const { battery, electrical: e } = d
   if (!battery) return []
   const nodes = [

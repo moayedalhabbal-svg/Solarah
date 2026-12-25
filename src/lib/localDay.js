@@ -57,7 +57,7 @@ export function sunDay(date, { lat, lon }, timeZone) {
   const track = []
   for (let ms = event.noonMs - DAY / 2; ms <= event.noonMs + DAY / 2; ms += HOUR / 12) {
     const p = sunPosition(ms, lat, lon)
-    if (p.altitudeDeg >= 0) track.push(p)
+    if (p.altitudeDeg >= 0) track.push({ ms, ...p })
   }
   return { ...event, noonAzimuthDeg: sunPosition(event.noonMs, lat, lon).azimuthDeg, hours, track }
 }

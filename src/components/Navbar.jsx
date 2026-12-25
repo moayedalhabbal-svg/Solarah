@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Menu, X } from 'lucide-react'
+import { BookOpen, Calculator, Menu, ShoppingCart, SunMedium, Users, X } from 'lucide-react'
 import { useAdminCheck } from '../lib/useAdminCheck'
 import LanguageSwitcher from './LanguageSwitcher'
 import styles from './Navbar.module.css'
 
-const PAGES = [['/calculator', 'calculator'], ['/sun-path', 'sunPath'], ['/methodology', 'methodology'], ['/engineers', 'engineers'], ['/products', 'products']]
+const PAGES = [['/calculator', 'calculator', Calculator], ['/sun-path', 'sunPath', SunMedium], ['/engineers', 'engineers', Users], ['/products', 'products', ShoppingCart], ['/methodology', 'methodology', BookOpen]]
 
 export default function Navbar({ user, onSignOut }) {
   const { isAdmin } = useAdminCheck(user)
@@ -22,7 +22,7 @@ export default function Navbar({ user, onSignOut }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [open])
 
-  const link = ([path, name]) => <NavLink key={path} to={path} className={styles.link} onClick={close}>{t(`nav.${name}`)}</NavLink>
+  const link = ([path, name, Icon]) => <NavLink key={path} to={path} className={styles.link} onClick={close}>{Icon && <Icon size={16} aria-hidden="true" />} {t(`nav.${name}`)}</NavLink>
   return (
     <header className={styles.header}>
       <div className={styles.bar}>
@@ -42,6 +42,7 @@ export default function Navbar({ user, onSignOut }) {
                 <button type="button" className={styles.link} onClick={() => { close(); onSignOut() }}>{t('nav.signOut')}</button>
               </>
             ) : link(['/login', 'signIn'])}
+            <Link to="/calculator" className={`btn-primary ${styles.start}`} onClick={close}>{t('nav.start')}</Link>
           </div>
         </nav>
       </div>

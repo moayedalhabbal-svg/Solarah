@@ -15,8 +15,6 @@ export default function TryPanel({ answers: a, update, failed }) {
   const expert = a.mode === 'expert', grid = a.connection !== 'offGrid'
   return (
     <div className={styles.try}>
-      <h3>{t('result.assumptions.tryTitle')}</h3>
-      <p className={styles.small}>{t('result.assumptions.tryHint')}</p>
       {failed && <p className={styles.alert} role="alert">{t('result.kept')} {failed}</p>}
       <div className={form.pair}>
         <NumberField label={t('form.price', { currency })} {...number('price')} />

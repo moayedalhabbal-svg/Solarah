@@ -4,7 +4,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { CITIES } from '../src/data/cities.js'
 import { applianceById } from '../src/data/appliances.js'
 import { DEFAULT_ANSWERS, placeFromCity } from '../src/lib/answers.js'
-import { expect, result, test } from './site.js'
+import { expect, openTab, result, test } from './site.js'
 
 const at = id => { const city = CITIES.find(c => c.id === id); return { place: placeFromCity(city), country: city.country } }
 const uses = list => list.map(([id, hours]) => ({ id, watts: String(applianceById(id).watts), quantity: '1', hours: String(hours) }))
@@ -20,8 +20,8 @@ const EXPERT = { A: { battery: 'yes' }, C: { discountRate: '9', dcLength: '60' }
 /** Every value cell of each section, including the tables that are folded away on the screen. */
 const cells = page => page.locator('main').evaluate(main => {
   const text = el => el.textContent.trim()
-  const found = { summary: [...main.querySelectorAll(':scope > p, :scope > dl > div dd')].map(text) }
-  for (const section of main.querySelectorAll('section[id]')) found[section.id] = [...section.querySelectorAll('td, tbody th, dd, li')].map(text)
+  const found = { summary: [...main.querySelectorAll('[data-figures] dd')].map(text) }
+  for (const section of main.querySelectorAll('section[id]')) found[section.id] = [...section.querySelectorAll('td, tbody th, dd, li:not(:has(li))')].map(text)
   return found
 })
 
@@ -36,6 +36,7 @@ for (const [name, answers] of Object.entries(CASES)) {
         await page.goto('/system-design')
         await result(page)
         // The report prints January and July, so show July on the screen too.
+        await openTab(page, 'energy')
         await page.locator('#energy select').selectOption('6')
         const screen = await cells(page)
         await page.goto('/report')

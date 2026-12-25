@@ -1,0 +1,38 @@
+.scene { display: block; align-self: start; width: 100%; height: auto; overflow: hidden; border-radius: var(--radius); }
+.panel polygon { fill: #1F4C8C; stroke: #A9C6EA; stroke-width: 1; }
+.stand { fill: none; stroke: #C4D2E2; stroke-width: 2.5; }
+.wall { fill: #E9EEF5; }
+.roof { fill: #51647F; }
+.door { fill: #6C819C; }
+.window { stroke: #fff; stroke-width: 2; transition: fill 0.4s; }
+.frame { fill: none; stroke: #fff; stroke-width: 2; }
+.box { fill: #F3F6FA; stroke: #51647F; stroke-width: 2; }
+.zone { fill: transparent; }
+.part { transition: filter 0.2s; }
+.part[data-active] { filter: drop-shadow(0 0 7px #FFC043) drop-shadow(0 0 2px #FFC043); }
+.wire { fill: none; stroke: #33507A; stroke-width: 5; stroke-linejoin: round; }
+.cable[data-marked] .wire { stroke: #FFC043; stroke-width: 9; }
+.flow { fill: none; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 2 13; animation: flow 0.9s linear infinite; }
+.flow[data-reverse] { animation-direction: reverse; }
+.flow[data-kind='solar'] { stroke: #FFC043; }
+.flow[data-kind='home'] { stroke: #FFFFFF; }
+.flow[data-kind='battery'] { stroke: #5FD08F; }
+.flow[data-kind='grid'] { stroke: #C4B8FF; }
+@keyframes flow { from { stroke-dashoffset: 15; } to { stroke-dashoffset: 0; } }
+.name { font-size: 15px; font-weight: 600; fill: #fff; paint-order: stroke; stroke: rgb(11 31 58 / 75%); stroke-width: 4px; stroke-linejoin: round; }
+@media (max-width: 640px) { .names { display: none; } }
+
+.live { overflow: hidden; background: var(--glass); border: 1px solid var(--line); border-radius: var(--radius); }
+.live .scene { border-radius: 0; }
+.controls { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; padding: 14px 18px; }
+.play { display: grid; place-items: center; width: 44px; height: 44px; color: var(--on-amber); background: var(--amber); border: 0; border-radius: 50%; }
+.play:hover { background: var(--amber-hover); }
+.time { min-width: 4.2em; font-size: var(--type-5); font-weight: 700; text-align: end; direction: ltr; }
+.range { width: 100%; height: 28px; accent-color: var(--amber); cursor: grab; }
+.readings { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); border-top: 1px solid var(--line); }
+.readings > div { display: flex; flex-direction: column; justify-content: space-between; padding: 12px 14px; box-shadow: 0 0 0 0.5px var(--line); }
+.readings dt { display: flex; align-items: center; gap: 7px; font-size: var(--type-1); color: var(--text-2); }
+.readings dd { font-size: var(--type-5); font-weight: 700; }
+.dot { width: 9px; height: 9px; border-radius: 50%; }
+.hint { padding: 0 18px 14px; font-size: var(--type-1); line-height: 1.5; color: var(--text-2); }
+.high { min-width: 2.6em; font-size: var(--type-5); font-weight: 700; color: var(--amber); }

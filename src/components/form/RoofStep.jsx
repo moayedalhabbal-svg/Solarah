@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { SHADING } from '../../data/assumptions.js'
 import { MODULES } from '../../data/equipment.js'
 import { Choice, Field, NumberField } from './Fields.jsx'
+import { ROOF_ICONS } from './icons.js'
 import styles from './form.module.css'
 
 const DIRECTIONS = ['180', '135', '225', '90', '270', '45', '315', '0']
@@ -13,7 +14,7 @@ export default function RoofStep({ answers: a, update, problems }) {
   return (
     <>
       <Choice label={t('form.roofType')} value={a.roofType} onChange={roofType => update({ roofType })}
-        options={['flat', 'pitched', 'ground'].map(value => ({ value, label: t(`form.roofs.${value}`) }))} />
+        options={['flat', 'pitched', 'ground'].map(value => ({ value, icon: ROOF_ICONS[value], label: t(`form.roofs.${value}`) }))} />
       <Choice label={t('form.roofKnown')} value={a.roofKnown} onChange={roofKnown => update({ roofKnown })} hint={a.roofKnown ? null : t('form.roofUnknownHint')}
         options={[{ value: true, label: t('form.yes') }, { value: false, label: t('form.no') }]} />
       {a.roofKnown && (

@@ -14,14 +14,23 @@
 .note { font-size: var(--type-3); line-height: 1.6; color: var(--text-2); margin: 0 0 20px; }
 
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.tiles:has([data-picture]) { grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 12px; }
 .tile {
   position: relative; display: flex; gap: 10px; align-items: flex-start; padding: 12px; min-height: 48px; cursor: pointer;
-  background: var(--surface-0); border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+  background: var(--surface-0); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); transition: border-color 0.2s, background 0.2s, transform 0.2s;
 }
-.tile:hover { border-color: var(--text-3); }
+.tile:hover { border-color: var(--amber-line); }
 .tile:has(input:checked) { border-color: var(--amber); box-shadow: inset 0 0 0 1px var(--amber); }
 .tile:has(input:focus-visible) { outline: 2px solid var(--amber); outline-offset: 2px; }
 .tile input { width: 18px; height: 18px; margin: 2px 0 0; flex-shrink: 0; accent-color: var(--amber); }
+/* A picture tile: icon on top, words below, and the radio button in the corner. */
+.tile[data-picture] { flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 118px; padding: 18px 12px 14px; text-align: center; border-radius: 14px; }
+.tile[data-picture]:hover { transform: translateY(-2px); }
+.tile[data-picture] input { position: absolute; top: 10px; inset-inline-end: 10px; margin: 0; }
+.tile[data-picture] .tileText { justify-items: center; }
+.tileIcon { display: grid; place-items: center; width: 50px; height: 50px; color: var(--amber); background: var(--amber-soft); border-radius: 14px; }
+.tile:has(input:checked) { background: var(--amber-soft); }
+.tile:has(input:checked) .tileIcon { color: var(--on-amber); background: var(--amber); }
 .tileText { display: grid; gap: 4px; }
 .tileLabel { font-size: var(--type-3); font-weight: 600; line-height: 1.4; }
 .tileHint { font-size: var(--type-1); line-height: 1.5; color: var(--text-2); }
@@ -38,8 +47,29 @@
 }
 .small:hover { border-color: var(--text-3); }
 .linkButton { background: none; border: 0; padding: 4px 0; margin: -12px 0 20px; font: inherit; font-size: var(--type-2); color: var(--amber); text-decoration: underline; cursor: pointer; }
-.appliance { border-top: 1px solid var(--line); padding: 10px 0 4px; }
-.appliance:first-of-type { margin-top: 10px; }
+.appliances { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; margin-top: 12px; }
+.appliance { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 8px; min-height: 104px; padding: 16px 8px 12px; text-align: center; font-size: var(--type-2); font-weight: 600; line-height: 1.35; cursor: pointer; background: var(--surface-0); border: 1px solid var(--line-strong); border-radius: 14px; transition: border-color 0.2s, background 0.2s, transform 0.2s; }
+.appliance:hover { border-color: var(--amber-line); transform: translateY(-2px); }
+.appliance:has(input:checked) { background: var(--amber-soft); border-color: var(--amber); box-shadow: inset 0 0 0 1px var(--amber); }
+.appliance:has(input:focus-visible) { outline: 2px solid var(--amber); outline-offset: 2px; }
+.appliance input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.appliance svg { color: var(--amber); }
+.count { position: absolute; top: 7px; inset-inline-end: 7px; min-width: 24px; padding: 2px 6px; font-size: var(--type-1); font-weight: 700; color: var(--on-amber); background: var(--amber); border-radius: 100px; }
+.chosen { list-style: none; padding: 0; margin: 16px 0 0; }
+.chosen li { display: grid; grid-template-columns: minmax(110px, 1.2fr) auto minmax(150px, 1.6fr) 92px; align-items: center; gap: 8px 18px; padding: 12px 0; border-top: 1px solid var(--line); }
+.chosenName { font-size: var(--type-3); font-weight: 600; }
+.stepper { display: inline-flex; align-items: center; background: var(--surface-0); border: 1px solid var(--line-strong); border-radius: 100px; }
+.stepper button { display: grid; place-items: center; width: 38px; height: 38px; padding: 0; color: var(--amber); background: none; border: 0; border-radius: 50%; }
+.stepper button:hover { background: var(--glass-2); }
+.stepper input { width: 42px; height: 38px; padding: 0; text-align: center; font-size: var(--type-4); font-weight: 700; background: none; border: 0; }
+.slide { display: grid; grid-template-columns: 1fr auto; gap: 0 10px; font-size: var(--type-1); color: var(--text-2); }
+.slide input { grid-column: span 2; width: 100%; height: 24px; accent-color: var(--amber); }
+.slide output { font-weight: 700; color: var(--text-1); }
+.watts { display: grid; gap: 4px; font-size: var(--type-1); color: var(--text-2); }
+.watts input { width: 100%; min-height: 38px; padding: 6px 10px; font-size: var(--type-3); background: var(--surface-0); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); }
+.total { margin-top: 14px; padding: 14px 18px; font-size: var(--type-3); line-height: 1.5; background: var(--amber-soft); border: 1px solid var(--amber-line); border-radius: 14px; }
+.total strong { font-size: var(--type-5); color: var(--amber); }
+@media (max-width: 640px) { .chosen li { grid-template-columns: 1fr auto; } .slide { grid-column: span 2; } .watts { grid-column: span 2; grid-template-columns: auto 100px; align-items: center; justify-content: space-between; } }
 .check { display: flex; align-items: center; gap: 10px; min-height: 32px; font-size: var(--type-3); cursor: pointer; }
 .check input { width: 18px; height: 18px; accent-color: var(--amber); }
 .triple { margin-top: 8px; }

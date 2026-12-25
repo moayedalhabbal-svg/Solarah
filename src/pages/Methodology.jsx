@@ -1,6 +1,8 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { BookOpen } from 'lucide-react'
+import PageHero from '../components/PageHero.jsx'
 import { DataTable, Section } from '../components/result/Parts.jsx'
 import Source from '../components/result/Source.jsx'
 import { BATTERY, FINANCE, LOSSES, OPTICS, THERMAL } from '../data/assumptions.js'
@@ -75,9 +77,9 @@ export default function Methodology() {
       rows={list.map(({ id, record, unit, digits = 2 }) => [t(id), f[unit](record.value, digits), <Source key="s" record={record} />, t(`result.assumptions.levels.${record.confidence}`)])} />
   )
   return (
-    <main className={result.page}>
-      <h1 className={result.title}>{t('method.title')}</h1>
-      <p className={result.intro}>{t('method.intro', { version: ENGINE_VERSION })}</p>
+    <main>
+      <PageHero photo="field" icon={BookOpen} label={t('nav.methodology')} title={t('method.title')} text={t('method.intro', { version: ENGINE_VERSION })} />
+      <div className={result.page}>
       <p className={result.banner}>{t('method.status')}</p>
       <nav className={result.contents} aria-label={t('method.contents')}>
         {PARTS.map(id => <a key={id} href={`#${id}`}>{t(`method.${id}.title`)}</a>)}
@@ -93,6 +95,7 @@ export default function Methodology() {
           {id === 'sources' && <AllSources />}
         </Section>
       ))}
+      </div>
     </main>
   )
 }

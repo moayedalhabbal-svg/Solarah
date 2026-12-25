@@ -26,7 +26,7 @@ for (const lang of ['en', 'ar']) {
         await page.getByRole('button', { name: t.sunora.open }).click()
         await page.getByRole('button', { name: t.sunora.suggestion1 }).click()
         await expect(page.getByText(t.sunora.errorMsg)).toBeVisible()
-        await page.goto('/calculator')
+        await page.goto('/calculator?step=place')
         await expect(page.locator('form')).toBeVisible()
       })
     })

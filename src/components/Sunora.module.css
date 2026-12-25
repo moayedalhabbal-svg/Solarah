@@ -1,8 +1,8 @@
 .bubble {
   position: fixed; bottom: 20px; inset-inline-end: 20px; z-index: 90; width: 52px; height: 52px; display: grid; place-items: center;
-  color: var(--text-1); background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: 50%; box-shadow: 0 4px 16px rgb(0 0 0 / 35%);
+  color: var(--on-amber); background: var(--amber); border: 0; border-radius: 50%; box-shadow: 0 6px 22px rgb(245 166 35 / 35%);
 }
-.bubble:hover { border-color: var(--text-2); }
+.bubble:hover { background: var(--amber-hover); }
 .panel {
   position: fixed; bottom: 84px; inset-inline-end: 20px; z-index: 90; width: 360px; max-width: calc(100vw - 24px); height: 480px; max-height: calc(100vh - 170px);
   display: flex; flex-direction: column; overflow: hidden; background: var(--surface-1); border: 1px solid var(--line-strong); border-radius: var(--radius); box-shadow: 0 12px 40px rgb(0 0 0 / 45%);

@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { currencyOf } from '../../lib/answers.js'
 import { Choice, NumberField } from './Fields.jsx'
+import { GOAL_ICONS } from './icons.js'
 import styles from './form.module.css'
 
 const BACKUP_SETS = [['small', '0.5'], ['medium', '2'], ['large', '4']]
@@ -14,7 +15,7 @@ export default function GoalStep({ answers: a, update, problems }) {
     <>
       {offGrid ? <p className={styles.note}>{t('form.offGridGoal')}</p> : (
         <Choice label={t('form.goal')} value={a.goal} onChange={goal => update({ goal })}
-          options={['lowestCost', 'backup', 'maxSolar'].map(value => ({ value, label: t(`form.goals.${value}`), hint: t(`form.goalHints.${value}`) }))} />
+          options={['lowestCost', 'backup', 'maxSolar'].map(value => ({ value, icon: GOAL_ICONS[value], label: t(`form.goals.${value}`), hint: t(`form.goalHints.${value}`) }))} />
       )}
       {a.goal === 'backup' && !offGrid && (
         <>

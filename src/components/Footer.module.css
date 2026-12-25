@@ -5,10 +5,11 @@
 .logo span { color: var(--amber); }
 .tagline, .rights { color: var(--text-2); line-height: 1.6; }
 .tagline { max-width: 320px; margin-top: 6px; }
-.footer h2 { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+.footer h2 { font-family: inherit; font-size: 14px; font-weight: 600; letter-spacing: 0; margin-bottom: 6px; }
 .footer ul { list-style: none; }
 .footer a { display: inline-flex; align-items: center; min-height: 32px; color: var(--text-2); }
-.soon { display: flex; align-items: center; min-height: 32px; color: var(--text-2); }
+.soon { display: flex; align-items: center; gap: 8px; min-height: 36px; color: var(--text-2); }
+.chip { display: grid; place-items: center; width: 28px; height: 28px; font-size: var(--type-1); font-weight: 700; background: var(--glass); border: 1px solid var(--line); border-radius: 8px; direction: ltr; }
 .footer a:hover { color: var(--text-1); text-decoration: underline; }
 .rights { max-width: var(--page); margin: 24px auto 0; padding: 0 20px; }
 @media (max-width: 720px) {
