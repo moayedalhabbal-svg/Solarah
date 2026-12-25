@@ -1,9 +1,9 @@
 import { CITIES } from '../src/data/cities.js'
 import { DEFAULT_ANSWERS, encodeAnswers, placeFromCity } from '../src/lib/answers.js'
-import { choose, expect, figures, fill, next, placeStep, result, session, signedIn, test, USER } from './site.js'
+import { choose, expect, figures, fill, next, openTab, placeStep, result, session, signedIn, test, USER } from './site.js'
 
 test('a beginner designs a home from a monthly bill', async ({ page, t }) => {
-  await page.goto('/calculator')
+  await page.goto('/calculator?step=place')
   await next(page)
   await expect(page.locator('[aria-invalid=true]').first()).toBeFocused()
   await placeStep(page, t, { city: 'cairo' })
@@ -34,17 +34,18 @@ test('an expert changes the assumptions and the result follows', async ({ page, 
   const text = await result(page)
   expect(text).toContain('TSM-440NEG9R.28')
   const before = await figures(page)
+  await openTab(page, 'money')
   await fill(page, t.form.price, '0.60')
   await expect.poll(async () => (await figures(page))[t.result.stat.saving]).not.toBe(before[t.result.stat.saving])
   // A wrong value keeps the page and explains itself.
   await fill(page, t.form.price, '-1')
   await expect(page.locator('[aria-invalid=true]')).toHaveCount(1)
-  await expect(page.locator('#details')).toBeVisible()
+  await expect(page.locator('#details')).toHaveCount(1)
 })
 
 test('a hotel is sized from its floor area', async ({ page, t }) => {
   await placeStep(page, t, { city: 'dubai', sector: 'commercial' })
-  await page.getByLabel(t.form.businessType).selectOption('hotel')
+  await choose(page, t.form.business.hotel)
   await choose(page, t.form.methods.floorArea)
   await fill(page, t.form.area, '12000')
   await next(page)
@@ -199,7 +200,7 @@ test('a design is saved, listed and opened again', async ({ page, t, store, cont
   // Someone else's machine: nothing is left in this browser but the sign-in.
   await page.evaluate(() => localStorage.removeItem('solarah-answers'))
   await page.goto('/dashboard')
-  await page.getByRole('link', { name: t.dash.open }).first().click()
+  await page.locator('main a[href="/system-design"]').first().click()
   await result(page)
   expect(await figures(page)).toEqual(mine)
 })

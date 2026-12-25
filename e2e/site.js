@@ -68,17 +68,30 @@ export const next = page => page.locator('form button[type=submit]').click()
 
 export async function placeStep(page, t, { city, sector, expert }) {
   await page.goto('/calculator')
-  if (expert) await choose(page, t.form.modeExpert)
+  await page.getByRole('button', { name: t.form.modes[expert ? 'expert' : 'simple'] }).click()
   if (sector) await choose(page, t.form.sectors[sector])
   await page.getByRole('combobox', { name: t.form.city }).fill(city)
   await page.getByRole('option').first().click()
   await next(page)
+  // The words of this step also appear in the next one, so wait until it has really changed.
+  await expect(page.getByRole('heading', { name: t.form.stepTitles.use })).toBeVisible()
 }
 
-/** Waits for the result and checks that nothing on it is broken. */
+/** Opens one part of the results page. The printed report has no tabs, so there it does nothing. */
+export async function openTab(page, id) {
+  const tab = page.locator(`#tab-${id}`)
+  if (await tab.count()) await tab.click()
+}
+
+/** Waits for the result, reads every tab and checks that nothing on it is broken. */
 export async function result(page) {
-  await page.locator('#details').waitFor()
-  const text = await page.locator('main').innerText()
+  await page.locator('#details').waitFor({ state: 'attached' })
+  let text = await page.locator('main').innerText()
+  for (const id of ['connect', 'energy', 'money', 'install', 'checks', 'options']) {
+    if (!await page.locator(`#tab-${id}`).count()) continue
+    await openTab(page, id)
+    text += await page.locator(`#panel-${id}`).innerText()
+  }
   expect(text).not.toMatch(/NaN|undefined|Infinity|\bnull\b|\{\{|0\.00000/)
   const wider = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
   expect(wider).toBeLessThanOrEqual(0)

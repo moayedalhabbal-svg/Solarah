@@ -2,7 +2,7 @@
 import { pathToFileURL } from 'node:url'
 import { DEFAULT_ANSWERS, placeFromCity } from '../src/lib/answers.js'
 import { CITIES } from '../src/data/cities.js'
-import { expect, result, test } from './site.js'
+import { expect, openTab, result, test } from './site.js'
 
 const site = (city, extra) => {
   const place = placeFromCity(CITIES.find(c => c.id === city))
@@ -37,6 +37,8 @@ for (const lang of ['en', 'ar']) {
         await context.addInitScript(a => localStorage.setItem('solarah-answers', a), JSON.stringify(answers))
         await page.goto('/system-design')
         await result(page)
+        await openTab(page, 'connect')
+        await page.locator('#details details').evaluateAll(list => list.forEach(x => { x.open = true }))
         const drawings = page.locator('#details svg[role=img]')
         for (const width of [390, 768, 1440]) {
           await page.setViewportSize({ width, height: 900 })

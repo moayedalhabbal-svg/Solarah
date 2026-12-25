@@ -1,6 +1,6 @@
 import { expect, test } from './site.js'
 
-const PAGES = ['/', '/calculator', '/sun-path', '/methodology', '/engineers', '/products', '/login', '/updates', '/privacy', '/terms', '/no-such-page', '/system-design', '/report']
+const PAGES = ['/', '/calculator', '/calculator?step=use', '/sun-path', '/methodology', '/engineers', '/products', '/login', '/updates', '/privacy', '/terms', '/no-such-page', '/system-design', '/report']
 const SIZES = [390, 768, 1440]
 
 for (const lang of ['en', 'ar']) {
