@@ -28,7 +28,7 @@ export function example() {
       ...some(d, ['engineVersion', 'date', 'systemType', 'pvPowerKw', 'panelCount', 'verdict', 'battery', 'offGrid', 'batteryLeftOut']),
       inverter: some(d.inverter, ['acPowerKw']), array: some(d.array, ['requestedPanels']),
       finance: some(d.finance, ['currency', 'capex', 'annualSaving', 'simplePaybackYears', 'npv', 'irr', 'years', 'discountRate', 'lcoePerKwh']),
-      energy: { ...some(d.energy, ['selfSufficiency', 'selfConsumption', 'annualYieldKwh', 'exportedKwh']), monthly: some(d.energy.monthly, ['solarToLoad', 'batteryToLoad', 'imported', 'unserved', 'exported']) },
+      energy: { ...some(d.energy, ['selfSufficiency', 'selfConsumption', 'annualYieldKwh', 'exportedKwh']), monthly: some(d.energy.monthly, ['solarToLoad', 'batteryToLoad', 'imported', 'unserved', 'exported']), typicalDays: { 5: d.energy.typicalDays[5] } },
       demand: some(d.demand, ['monthlyKwh']), emissions: some(d.emissions, ['tonnesPerYear']),
       range: { low: bounds(d.range.low), high: bounds(d.range.high) },
     },
