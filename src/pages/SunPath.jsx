@@ -1,10 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Clock, Sunrise, Sunset, SunMedium, TrendingUp } from 'lucide-react'
 import { StackedColumns } from '../components/charts/Charts.jsx'
 import SkyMap from '../components/charts/SkyMap.jsx'
 import { Field } from '../components/form/Fields.jsx'
 import PlacePicker from '../components/form/PlacePicker.jsx'
 import { DataTable } from '../components/result/Parts.jsx'
+import SunArc from '../components/scene/SunArc.jsx'
+import PageHero from '../components/PageHero.jsx'
 import styles from '../components/result/result.module.css'
 import { CITIES } from '../data/cities.js'
 import validation from '../data/validation.json'
@@ -18,6 +21,9 @@ import { clockAt, clockTime, sunDay, zoneFromLongitude, zoneLabel } from '../lib
 
 const ZONES = Intl.supportedValuesOf?.('timeZone') ?? []
 const isDate = text => /^\d{4}-\d{2}-\d{2}$/.test(text) && !Number.isNaN(Date.parse(text)) && text >= '1900-01-01' && text <= '2100-12-31'
+
+const icon = Icon => <Icon size={18} aria-hidden="true" />
+const ICONS = { sunrise: icon(Sunrise), noon: icon(SunMedium), sunset: icon(Sunset), length: icon(Clock), peak: icon(TrendingUp), now: icon(SunMedium) }
 
 function useNow() {
   const [now, setNow] = useState(Date.now)
@@ -70,24 +76,30 @@ export default function SunPath() {
     result = (
       <>
         <h2 className={styles.heading}>{t('sunPath.heading', { place: where, date: f.date(`${date}T12:00:00`) })}</h2>
-        <p className={styles.sentence}>{summary}</p>
+        {day.track.length > 1 && <SunArc key={`${date}${where}`} day={day} now={live} time={p => at(p.ms)} />}
+        <p className={`${styles.sentence} ${styles.gap}`}>{summary}</p>
         <dl className={styles.stats}>
-          {facts.map(([key, value]) => <div key={key} className={styles.stat}><dt>{t(`sunPath.${key}`)}</dt><dd className={styles.value}>{value}</dd></div>)}
+          {facts.map(([key, value]) => <div key={key} className={styles.stat}><dt>{ICONS[key]}{t(`sunPath.${key}`)}</dt><dd className={styles.value}>{value}</dd></div>)}
         </dl>
         <p className={styles.small}>{t(timeZone.startsWith('Etc/') ? 'sunPath.clockFixed' : 'sunPath.clock', { zone: zoneLabel(timeZone) })}</p>
+        <details className={styles.fold}>
+          <summary><h3>{t('sunPath.exact')}</h3></summary>
+          <div>
         <SkyMap title={t('sunPath.sky')} summary={live ? t('sunPath.ringMeans') : ''} day={day} now={live}
           others={[{ label: t('sunPath.june'), color: 'var(--chart-battery)', track: sky.june }, { label: t('sunPath.december'), color: 'var(--chart-grid)', track: sky.december }]}
           table={{ head: [t('sunPath.time'), t('sunPath.height'), t('sunPath.azimuth')], rows }} />
         {day.state !== 'polarNight' && <StackedColumns title={t('sunPath.heights')} unit={t('sunPath.heightsUnit')} corner={t('sunPath.time')} format={v => f.num(v)}
           labels={day.hours.map(h => h.time)} series={[{ label: t('sunPath.height'), color: 'var(--chart-solar)', values: day.hours.map(h => Math.max(0, h.altitudeDeg)) }]} />}
+          </div>
+        </details>
       </>
     )
   }
 
   return (
-    <main className={styles.page}>
-      <h1 className={styles.title}>{t('sunPath.title')}</h1>
-      <p className={styles.intro}>{t('sunPath.intro')}</p>
+    <main>
+      <PageHero photo="roof" icon={SunMedium} label={t('nav.sunPath')} title={t('sunPath.title')} text={t('sunPath.intro')} />
+      <div className={styles.page}>
       <div className={styles.controls}>
         <PlacePicker place={place} onPick={setPlace} forWeather={false} />
         <Field label={t('sunPath.date')} type="date" min="1900-01-01" max="2100-12-31" value={date ?? ''} onChange={e => setTypedDate(e.target.value)} />
@@ -107,6 +119,7 @@ export default function SunPath() {
         ]} />
         <p className={styles.small}>{t('sunPath.limits')}</p>
       </section>
+      </div>
     </main>
   )
 }

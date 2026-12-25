@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { CircleCheck, Users } from 'lucide-react'
 import { getVerifiedEngineers, submitEngineerApplication, submitReviewRequest } from '../lib/supabase'
 import { Field } from '../components/form/Fields.jsx'
 import { DemoEngineers } from '../components/Demo.jsx'
+import PageHero from '../components/PageHero.jsx'
 import { SHOW_DEMO } from '../data/demo.js'
 import { isEmail } from '../lib/email.js'
 import styles from '../styles/page.module.css'
@@ -127,49 +129,53 @@ function ApplyForm({ user }) {
 export default function Engineers({ user }) {
   const { t } = useTranslation()
   const location = useLocation()
+  const designInputs = location.state?.designInputs
   const [tab, setTab] = useState('review')
   const [engineers, setEngineers] = useState([])
+  const forms = useRef(null)
 
   useEffect(() => { getVerifiedEngineers().then(({ data }) => setEngineers(data)) }, [])
+  // Someone who comes from a design wants the form, not the profiles.
+  useEffect(() => { if (designInputs) forms.current?.scrollIntoView() }, [designInputs])
+  const join = () => { setTab('apply'); forms.current?.scrollIntoView({ behavior: 'smooth' }) }
 
   return (
-    <main className={styles.wrap}>
-      <h1>{t('review.title')}</h1>
-      <p className={styles.lead}>{t('review.intro')}</p>
-      {engineers.length === 0 && <div className={styles.note}>{t('review.nobodyYet')}</div>}
+    <main>
+      <PageHero photo="field" icon={Users} label={t('nav.engineers')} title={t('review.pageTitle')} text={t('review.pageText')} />
+      <div className={styles.wide}>
+        {engineers.length > 0 && (
+          <section>
+            <h2>{t('review.peopleTitle')}</h2>
+            {engineers.map(person => (
+              <div key={person.id} className={`${styles.card} ${styles.person}`}>
+                <span className={styles.personName}>{person.name}</span>
+                <span>{[person.role, person.region].filter(Boolean).join(', ')}</span>
+                {person.licence_body && <span>{t('review.licensedBy', { body: person.licence_body })}</span>}
+                {person.languages?.length > 0 && <span>{person.languages.join(', ')}</span>}
+                {/^https?:\/\//.test(person.profile_url || '') && <a href={person.profile_url} target="_blank" rel="noopener noreferrer">{t('review.profile')}</a>}
+              </div>
+            ))}
+          </section>
+        )}
+        {SHOW_DEMO && engineers.length === 0 && <DemoEngineers onJoin={join} />}
 
-      <h2>{t('review.coversTitle')}</h2>
-      <ul>{t('review.covers', { returnObjects: true }).map(item => <li key={item}>{item}</li>)}</ul>
-      <h2>{t('review.notTitle')}</h2>
-      <p>{t('review.notText')}</p>
-
-      {engineers.length > 0 && (
-        <section>
-          <h2>{t('review.peopleTitle')}</h2>
-          {engineers.map(person => (
-            <div key={person.id} className={`${styles.card} ${styles.person}`}>
-              <span className={styles.personName}>{person.name}</span>
-              <span>{[person.role, person.region].filter(Boolean).join(' · ')}</span>
-              {person.licence_body && <span>{t('review.licensedBy', { body: person.licence_body })}</span>}
-              {person.languages?.length > 0 && <span>{person.languages.join(' · ')}</span>}
-              {/^https?:\/\//.test(person.profile_url || '') && <a href={person.profile_url} target="_blank" rel="noopener noreferrer">{t('review.profile')}</a>}
+        <section ref={forms} className={styles.split} aria-labelledby="ask">
+          <div>
+            <h2 id="ask">{t('review.title')}</h2>
+            <p className={styles.lead}>{t('review.intro')}</p>
+            <ul className={styles.ticks}>{t('review.covers', { returnObjects: true }).map(item => <li key={item}><CircleCheck size={20} aria-hidden="true" /> {item}</li>)}</ul>
+            {engineers.length === 0 && <div className={styles.note}>{t('review.nobodyYet')}</div>}
+            <p>{t('review.notText')}</p>
+          </div>
+          <div>
+            <div className={styles.tabs}>
+              <button type="button" className={styles.tab} aria-pressed={tab === 'review'} onClick={() => setTab('review')}>{t('review.tabReview')}</button>
+              <button type="button" className={styles.tab} aria-pressed={tab === 'apply'} onClick={() => setTab('apply')}>{t('review.tabApply')}</button>
             </div>
-          ))}
+            {tab === 'review' ? <ReviewForm user={user} designInputs={designInputs} /> : <ApplyForm user={user} />}
+          </div>
         </section>
-      )}
-
-      {SHOW_DEMO && engineers.length === 0 && (
-        <section>
-          <h2>{t('demo.engineersTitle')}</h2>
-          <DemoEngineers />
-        </section>
-      )}
-
-      <div className={styles.tabs}>
-        <button type="button" className={styles.tab} aria-pressed={tab === 'review'} onClick={() => setTab('review')}>{t('review.tabReview')}</button>
-        <button type="button" className={styles.tab} aria-pressed={tab === 'apply'} onClick={() => setTab('apply')}>{t('review.tabApply')}</button>
       </div>
-      {tab === 'review' ? <ReviewForm user={user} designInputs={location.state?.designInputs} /> : <ApplyForm user={user} />}
     </main>
   )
 }

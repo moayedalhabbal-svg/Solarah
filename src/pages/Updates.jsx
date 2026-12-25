@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next'
 import { subscribeToUpdates } from '../lib/supabase'
 import { Field } from '../components/form/Fields.jsx'
 import { isEmail } from '../lib/email.js'
+import { Mail } from 'lucide-react'
+import PageHero from '../components/PageHero.jsx'
 import styles from '../styles/page.module.css'
 
 export default function Updates() {
@@ -25,9 +27,9 @@ export default function Updates() {
   }
 
   return (
-    <main className={styles.wrap}>
-      <h1>{t('updates.title')}</h1>
-      <p className={styles.lead}>{t('updates.intro')}</p>
+    <main>
+      <PageHero photo="sunset" icon={Mail} label={t('footer.updates')} title={t('updates.title')} text={t('updates.intro')} />
+      <div className={styles.wrap}>
       {state.done ? (
         <div className={`${styles.card} ${styles.success}`} role="status">
           <h2>{t('updates.savedTitle')}</h2>
@@ -44,6 +46,7 @@ export default function Updates() {
           <p>{t('updates.privacy')} <Link to="/privacy">{t('footer.privacy')}</Link></p>
         </form>
       )}
+      </div>
     </main>
   )
 }

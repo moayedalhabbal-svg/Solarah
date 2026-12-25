@@ -57,12 +57,12 @@ export default function Report() {
         </dl>
         <p className={result.banner}><strong>{t('result.preliminary')}</strong> {t('result.limits')}</p>
         <Summary design={design} />
-        <Options design={design} />
+        <Options design={design} print />
         <Energy design={design} print />
-        <Checks design={design} />
+        <Checks design={design} print />
         <Money design={design} print />
         <Details design={design} name={answers.name} print />
-        <NextSteps design={design} />
+        <NextSteps design={design} print />
         <Assumptions design={design} />
         <p className={result.small} lang="en" dir="ltr">{NASA_CREDIT}</p>
       </main>
