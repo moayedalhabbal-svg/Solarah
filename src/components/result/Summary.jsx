@@ -1,8 +1,12 @@
 import { useTranslation } from 'react-i18next'
+import { Coins, Leaf, PiggyBank, SunMedium, Timer, Wallet, Zap } from 'lucide-react'
 import { useFormat } from '../../lib/format.js'
 import { verdictLines } from '../../lib/verdict.js'
 import { Term } from './Parts.jsx'
 import styles from './result.module.css'
+
+const icon = Icon => <Icon size={18} aria-hidden="true" />
+const ICONS = { cost: icon(Wallet), saving: icon(PiggyBank), payback: icon(Timer), lcoe: icon(Coins), share: icon(SunMedium), yield: icon(Zap), co2: icon(Leaf) }
 
 export default function Summary({ design }) {
   const { t } = useTranslation()
@@ -25,10 +29,10 @@ export default function Summary({ design }) {
     <>
       <p className={styles.sentence}>{sentence}</p>
       {verdict.length > 0 && <p className={styles.verdict}>{verdict.join(' ')}</p>}
-      <dl className={styles.stats}>
+      <dl className={styles.stats} data-figures>
         {stats.map(s => (
           <div key={s.id} className={styles.stat}>
-            <dt>{s.term ? <Term name={s.term}>{t(`result.stat.${s.id}`)}</Term> : t(`result.stat.${s.id}`)}</dt>
+            <dt>{ICONS[s.id]}{s.term ? <Term name={s.term}>{t(`result.stat.${s.id}`)}</Term> : t(`result.stat.${s.id}`)}</dt>
             <dd className={styles.value}>{s.value}</dd>
             {s.note && <dd className={styles.note}>{s.note}</dd>}
           </div>

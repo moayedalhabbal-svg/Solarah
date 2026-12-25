@@ -19,24 +19,29 @@ function sentence({ id, status, value, limit }, design, t, f) {
   return id === 'dcAcRatio' ? `${text} ${t(`checks.dcAcRatioReason.${design.inverter.ratioReason}`)}`.trim() : text
 }
 
-export default function Checks({ design }) {
+/** What needs a look comes first. On the screen, what passed is folded away. */
+export default function Checks({ design, print = false }) {
   const { t } = useTranslation()
   const f = useFormat()
-  const order = ['fail', 'warn', 'pass']
-  const list = [...design.checks].sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status))
+  const show = status => design.checks.filter(check => check.status === status).map(check => {
+    const Icon = ICONS[check.status]
+    return (
+      <li key={check.id} data-status={check.status}>
+        <Icon size={20} aria-hidden="true" />
+        <span><strong>{t(`result.checks.${check.status}`)}.</strong> {sentence(check, design, t, f)}</span>
+      </li>
+    )
+  })
+  const open = [...show('fail'), ...show('warn')], passed = show('pass')
   return (
     <Section id="checks" title={t('result.checks.title')} intro={t('result.checks.intro')}>
-      <ul className={styles.checks}>
-        {list.map(check => {
-          const Icon = ICONS[check.status]
-          return (
-            <li key={check.id} data-status={check.status}>
-              <Icon size={20} aria-hidden="true" />
-              <span><strong>{t(`result.checks.${check.status}`)}.</strong> {sentence(check, design, t, f)}</span>
-            </li>
-          )
-        })}
-      </ul>
+      {open.length > 0 && <ul className={styles.checks}>{open}</ul>}
+      {passed.length > 0 && (print ? <ul className={styles.checks}>{passed}</ul> : (
+        <details className={styles.fold} open={open.length === 0}>
+          <summary><CircleCheck size={20} aria-hidden="true" /> {t('result.checks.passed', { count: passed.length })}</summary>
+          <ul className={styles.checks}>{passed}</ul>
+        </details>
+      ))}
     </Section>
   )
 }

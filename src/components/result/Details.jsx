@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Download } from 'lucide-react'
+import { BatteryCharging, Download, SunMedium, Zap } from 'lucide-react'
 import RoofPlan from '../drawings/RoofPlan.jsx'
 import SingleLine from '../drawings/SingleLine.jsx'
 import { groupLayouts, partsList } from '../../engine/plan.js'
@@ -8,8 +8,13 @@ import { downloadCsv } from '../../lib/csv.js'
 import { directionKey } from '../../lib/direction.js'
 import { downloadSvg } from '../../lib/download.js'
 import { useFormat } from '../../lib/format.js'
-import { DataTable, Section, Term } from './Parts.jsx'
+import { DataTable, Section } from './Parts.jsx'
 import styles from './result.module.css'
+
+/** A part of the page that beginners can leave closed. On paper it is always open. */
+function Fold({ title, print, children }) {
+  return print ? <><h3>{title}</h3>{children}</> : <details className={styles.fold}><summary><h3>{title}</h3></summary>{children}</details>
+}
 
 const Datasheet = ({ href, label }) => <a href={href} target="_blank" rel="noopener noreferrer">{label}</a>
 
@@ -43,9 +48,26 @@ export default function Details({ design, name, print = false }) {
 
   return (
     <Section id="details" title={d('title')}>
-      <h3>{d('equipment')}</h3>
-      <DataTable caption={d('equipment')} columns={[d('item'), d('model'), d('data'), d('datasheet')]}
-        rows={equipment.map(([item, model, data, x]) => [item, <span key="m" dir="ltr">{model}</span>, <bdi key="d">{data}</bdi>, <Datasheet key="l" href={x.datasheet} label={d('datasheet')} />])} />
+      {print ? (
+        <>
+          <h3>{d('equipment')}</h3>
+          <DataTable caption={d('equipment')} columns={[d('item'), d('model'), d('data'), d('datasheet')]}
+            rows={equipment.map(([item, model, data, x]) => [item, <span key="m" dir="ltr">{model}</span>, <bdi key="d">{data}</bdi>, <Datasheet key="l" href={x.datasheet} label={d('datasheet')} />])} />
+        </>
+      ) : (
+        <div className={styles.cards}>
+          {equipment.map(([item, model, data, x]) => {
+            const Icon = x === module ? SunMedium : x === inverter.model ? Zap : BatteryCharging
+            return (
+              <article key={item} className={styles.gear}>
+                <span className={styles.gearIcon}><Icon size={26} strokeWidth={1.6} aria-hidden="true" /></span>
+                <h3>{item}</h3>
+                <dl><dt className={styles.hidden}>{d('model')}</dt><dd dir="ltr">{model}</dd><dt className={styles.hidden}>{d('data')}</dt><dd><bdi>{data}</bdi></dd><dt className={styles.hidden}>{d('datasheet')}</dt><dd><Datasheet href={x.datasheet} label={d('datasheet')} /></dd></dl>
+              </article>
+            )
+          })}
+        </div>
+      )}
       <p className={styles.small}>{d('equipmentNote')}</p>
 
       <h3>{array.roof ? d('roof') : d('array')}</h3>
@@ -58,28 +80,33 @@ export default function Details({ design, name, print = false }) {
         </>
       ) : <p>{d('roofNeed', { area: f.num(array.areaM2) })}</p>}
 
-      <h3><Term name="string">{d('strings')}</Term></h3>
+      <Fold title={d('strings')} print={print}>
       <DataTable plain caption={d('strings')} columns={[d('inverterNo'), d('tracker'), d('stringsIn'), d('panelsIn')]} rows={wiring} />
+      </Fold>
 
-      <h3>{d('cables')}</h3>
+      <Fold title={d('cables')} print={print}>
       <DataTable caption={d('cables')} columns={[d('cable'), d('length'), d('size'), d('drop'), d('breaker')]} rows={cables} />
       <p className={styles.small}>{d('cablesNote')}</p>
+      </Fold>
 
-      <h3>{d('diagram')}</h3>
-      {!print && (
-        <>
-          <p className={styles.swipe}>{t('sld.scroll')}</p>
-          <label className={styles.option}><input type="checkbox" checked={dark} onChange={e => setDark(e.target.checked)} /> {t('sld.dark')}</label>
-        </>
-      )}
-      {/* Focusable so that keyboard users can scroll it too. */}
-      <div className={styles.paper} data-dark={dark || undefined} tabIndex={0} role="region" aria-label={d('diagram')} dir="ltr"><SingleLine design={design} name={name} dark={dark} svgRef={diagram} /></div>
-      <Save onClick={() => downloadSvg(diagram.current, 'solarah-single-line-diagram.svg')}>{d('downloadSvg')}</Save>
+      <Fold title={d('diagram')} print={print}>
+        {!print && (
+          <>
+            <p className={styles.swipe}>{t('sld.scroll')}</p>
+            <label className={styles.option}><input type="checkbox" checked={dark} onChange={e => setDark(e.target.checked)} /> {t('sld.dark')}</label>
+          </>
+        )}
+        {/* Focusable so that keyboard users can scroll it too. */}
+        <div className={styles.paper} data-dark={dark || undefined} tabIndex={0} role="region" aria-label={d('diagram')} dir="ltr"><SingleLine design={design} name={name} dark={dark} svgRef={diagram} /></div>
+        <Save onClick={() => downloadSvg(diagram.current, 'solarah-single-line-diagram.svg')}>{d('downloadSvg')}</Save>
+      </Fold>
 
-      <h3>{d('bom')}</h3>
+      <Fold title={d('bom')} print={print}>
       <DataTable plain caption={d('bom')} columns={[d('part'), d('quantity'), d('unit')]} rows={parts} />
       <p className={styles.small}>{t('parts.note')}</p>
       <Save onClick={saveParts}>{d('downloadCsv')}</Save>
+      </Fold>
+
     </Section>
   )
 }
