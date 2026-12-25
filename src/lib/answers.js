@@ -51,7 +51,7 @@ function loadInput(a) {
     case 'appliances': return {
       method: 'appliances',
       items: a.appliances.map(x => ({
-        id: x.id, season: applianceById(x.id)?.season ?? 'all', startHour: applianceById(x.id)?.startHour ?? 0,
+        id: x.id, season: applianceById(x.id)?.season ?? 'all', startHour: applianceById(x.id)?.[a.sector === 'residential' ? 'startHour' : 'openHour'] ?? 0,
         watts: readNumber(x.watts) ?? 0, quantity: readNumber(x.quantity) ?? 0, hoursPerDay: readNumber(x.hours) ?? 0,
       })),
     }
