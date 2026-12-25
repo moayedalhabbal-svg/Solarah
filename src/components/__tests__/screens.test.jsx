@@ -11,6 +11,7 @@ import ar from '../../locales/ar.json'
 import en from '../../locales/en.json'
 import Assumptions from '../result/Assumptions.jsx'
 import Checks from '../result/Checks.jsx'
+import Connections from '../result/Connections.jsx'
 import Details from '../result/Details.jsx'
 import Energy from '../result/Energy.jsx'
 import Money from '../result/Money.jsx'
@@ -38,6 +39,7 @@ const draw = (design, lng) => render(
   <>
     <Summary design={design} /><Options design={design} /><Energy design={design} print /><Checks design={design} />
     <Money design={design} print /><Details design={design} name="Test" print /><Assumptions design={design} /><NextSteps design={design} />
+    <Connections design={design} /><Options design={design} print /><Checks design={design} print /><NextSteps design={design} print /><Details design={design} name="Test" />
   </>, lng)
 
 const extra = {
@@ -66,6 +68,13 @@ describe('result screens', () => {
     expect(parts.find(p => p.id === 'panel').quantity).toBe(design.panelCount)
     for (const p of parts) expect(p.quantity).toBeGreaterThan(0)
   })
+})
+
+it('explains every part that can be in a system, in both languages', () => {
+  for (const words of [en, ar]) for (const part of [...Object.keys(en.connect.what)]) {
+    expect(words.connect.what[part], part).toBeTruthy()
+    expect(words.sld[part], part).toBeTruthy()
+  }
 })
 
 describe('pages without a design', () => {
